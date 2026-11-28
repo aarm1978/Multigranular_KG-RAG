@@ -14,12 +14,14 @@ function link(parent, text, href) {
   return a;
 }
 let state, token, unit, editing = false, moving = false, reachedEnd = false;
-let queue = Promise.resolve(), lastClock = performance.now(), lastInput = lastClock, active = 0;
+let queue = Promise.resolve(), lastClock = performance.now(), lastInput = lastClock, active = 0, visible = 0;
 let foreground = !document.hidden && document.hasFocus();
 function clock() {
   const now = performance.now();
-  if (editing && foreground && now-lastClock <= 20000)
+  if (editing && foreground) {
+    visible += (now - lastClock) / 1000;
     active += Math.max(0, Math.min(now, lastInput + 60000) - lastClock) / 1000;
+  }
   lastClock = now;
 }
 for (const event of ["keydown","pointerdown","pointermove","scroll"]) {
@@ -38,10 +40,10 @@ async function get(path) {
 function event(data) {
   const task = queue.then(async () => {
     clock();
-    const seconds = active;
-    active = 0;
+    const seconds = active, foregroundSeconds = visible;
+    active = 0; visible = 0;
     const response = await fetch("/api/action", {method:"POST",headers:{"Content-Type":"application/json","X-Review-Token":token},
-      body:JSON.stringify({revision:state.revision, sourceUnitID:state.cursor, activeSeconds:seconds, ...data})});
+      body:JSON.stringify({revision:state.revision, sourceUnitID:state.cursor, activeSeconds:seconds, foregroundSeconds, ...data})});
     const result = await response.json();
     if (!response.ok) throw Error(result.error);
     state = result;
@@ -74,16 +76,18 @@ function changed() {
   saves.schedule({type:"save",sourceUnitID:unit.id,...value});
   status("Saving…");
 }
-function quote(parent, id, seen) {
-  if (seen.has(id)) {link(parent,"See original excerpt "+id,"#"+id);return;}
+function quote(parent, id, seen, artifact) {
+  const anchor=artifact+"-"+id;
+  if (seen.has(id)) {link(parent,"See original excerpt "+id,"#"+anchor);return;}
   seen.add(id);
   const q=add(parent,"blockquote",unit.excerpts[id]);
-  q.id=id; q.setAttribute("aria-label","Original excerpt "+id);
+  q.id=anchor; q.setAttribute("aria-label","Original excerpt "+id);
 }
 function renderEvidence() {
-  const root=el("evidence"), seen=new Set(), contexts=new Map();
+  const root=el("evidence");
   root.replaceChildren();
   for(const art of unit.artifacts) {
+    const seen=new Set(), contexts=new Map();
     const section=add(root,"section",null,"artifact");
     add(section,"h3",art.id+" · "+art.families.join(", "));
     if (/^https?:\/\//.test(art.source || "")) link(section,art.source,art.source);
@@ -100,26 +104,34 @@ function renderEvidence() {
         const description=Object.entries(e.location).map(([k,v])=>k+" "+v).join(" · ");
         add(block,"p",[e.quote,description].filter(Boolean).join(" · "),"meta");
         if(/^https?:\/\//.test(e.location.sourceLocation || ""))link(block,"Open source location",e.location.sourceLocation);
-        if(e.quote)quote(block,e.quote,seen); else add(block,"p","Original excerpt unavailable.");
+        if(e.quote)quote(block,e.quote,seen,art.id); else add(block,"p","Original excerpt unavailable.");
         if(e.relationEvidence) {
           add(block,"p","Cited relation evidence · "+e.relationEvidence.join(", "),"meta");
-          for(const q of e.relationEvidence.filter(q=>q!==e.quote))quote(block,q,seen);
+          for(const q of e.relationEvidence.filter(q=>q!==e.quote))quote(block,q,seen,art.id);
         }
         if(e.contextID) {
-          const id=e.contextID, context=unit.contexts[id];
+          const id=e.contextID, anchor=art.id+"-"+id, context=unit.contexts[id];
+          const text=Array.from(context.before+unit.excerpts[context.quote]+context.after);
+          function highlight(body) {
+            body.replaceChildren(text.slice(0,e.quoteStartInContext).join(""));
+            add(body,"mark",text.slice(e.quoteStartInContext,e.quoteEndInContext).join(""));
+            body.append(text.slice(e.quoteEndInContext).join(""));
+          }
           if(contexts.has(id)) {
-            const a=link(block,"See surrounding source text "+id,"#"+id);
-            a.onclick=()=>{contexts.get(id).open=true;};
+            const a=link(block,"See surrounding source text "+id,"#"+anchor);
+            a.onclick=()=>{const d=contexts.get(id); highlight(d.querySelector(".context")); d.open=true;};
           } else {
-            const d=add(block,"details");d.id=id;contexts.set(id,d);
-            add(d,"summary","Surrounding source text "+id);
-            const body=add(d,"p",context.before,"context");
-            link(body," ["+context.quote+"] ","#"+context.quote);body.append(context.after);
+            const d=add(block,"details");d.id=anchor;contexts.set(id,d);
+            const summary=add(d,"summary","Surrounding source text "+id);
+            const body=add(d,"p",null,"context");highlight(body);
+            summary.onclick=()=>highlight(body);
           }
         } else if(e.context) {
           const d=add(block,"details");add(d,"summary","Surrounding source text");
           const body=add(d,"p",e.context[0],"context");
-          link(body," ["+e.quote+"] ","#"+e.quote);body.append(e.context[1]);
+          add(body,"mark",unit.excerpts[e.quote]);body.append(e.context[1]);
+        } else if(e.quote) {
+          add(block,"p","Surrounding source text unavailable.","meta");
         }
       }
     }

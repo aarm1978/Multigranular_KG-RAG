@@ -8,10 +8,11 @@ from pathlib import Path
 
 import yaml
 
-from src.annotation.alignment_review import prepare as review
+from src.annotation.alignment_review import prepare as review, workload, source_context
 from src.evaluation import step14_deduplicated_alignment as authority
 
-DEFAULT = review.DEFAULT.with_name("researcher-pilot-v2")
+DEFAULT = review.DEFAULT.with_name("researcher-pilot-v3")
+INVENTORY = review.DEFAULT.with_name("workload-v1")
 rows = authority.rows
 require = review.require
 
@@ -154,7 +155,7 @@ def representative_view(case, mapping, reps):
     return context_count
 
 
-def prepare(output=DEFAULT, evaluator="researcher", selection=None):
+def prepare(output=DEFAULT, evaluator="researcher", selection=None, *, inventory=False):
     """Build a fresh portable pilot, independently resolving the original cited source lines."""
     require(not output.exists(), "output already exists")
     root = authority.ROOT
@@ -163,7 +164,10 @@ def prepare(output=DEFAULT, evaluator="researcher", selection=None):
     groups = list(rows(align / authority.AUTO))
     relations = list(rows(align / authority.REL))
     prior = None
-    if selection is None:
+    if inventory:
+        require(selection is None, "workload inventory requires both complete frames")
+        selected = groups + relations
+    elif selection is None:
         old = review.DEFAULT
         prior = json.loads((old / "private/mapping.json").read_bytes())
         require(
@@ -222,6 +226,7 @@ def prepare(output=DEFAULT, evaluator="researcher", selection=None):
     )
     originals = review.selected_originals({o: provenance[o] for o in ids})
     units = review.wider_context(originals)
+    windows = source_context.original_windows(originals)
     signatures = {
         s["id"]: s
         for s in yaml.safe_load(review.frozen.w.SPEC.read_bytes())["relations"]
@@ -242,6 +247,7 @@ def prepare(output=DEFAULT, evaluator="researcher", selection=None):
             signatures,
             units,
             source_ids=sources.get(f.get("groupID")),
+            windows=windows,
         )
         if "groupID" in f:
             original_members = {
@@ -265,22 +271,29 @@ def prepare(output=DEFAULT, evaluator="researcher", selection=None):
             case["label"] = (
                 labels.most_common(1)[0][0] if labels else "Unnamed referent"
             )
+        measured = workload.measure(case, f, mapping["frameKey"])
+        if inventory:
+            stats.append(measured)
+            continue
         counts.update(
             representatives=len(case["occurrences"]),
-            distinctContexts=len(case["contexts"]),
-            distinctExcerptDisplays=len(case["excerpts"]),
+            distinctContexts=measured["optionalWindows"],
+            distinctExcerptDisplays=measured["evidenceDisplays"],
         )
         if prior and cid in prior["cases"]:
             mapping["previousPilotKey"] = prior["cases"][cid]["frameKey"]
         public["cases"].append(case)
         private[cid] = mapping
         stats.append(counts)
+    if inventory:
+        return workload.publish(output, stats, authority.sha(root / "manifest.json"))
     return review.publish(output, public, private, stats, root)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEFAULT)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--inventory", action="store_true", help="Measure both unsampled frames")
     parser.add_argument("--evaluator", default="researcher")
     parser.add_argument(
         "--selection",
@@ -291,9 +304,10 @@ if __name__ == "__main__":
     print(
         json.dumps(
             prepare(
-                args.output,
+                args.output or (INVENTORY if args.inventory else DEFAULT),
                 args.evaluator,
                 json.loads(args.selection.read_bytes()) if args.selection else None,
+                inventory=args.inventory,
             ),
             indent=2,
         )

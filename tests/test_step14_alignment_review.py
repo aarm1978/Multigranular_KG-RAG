@@ -209,7 +209,7 @@ def test_session_interruption_correction_export_and_clocks(tmp_path):
 
     act("open")
     times[0] += 5
-    act("tick", activeSeconds=3)
+    act("tick", foregroundSeconds=4, activeSeconds=3)
     with pytest.raises(ValueError, match="complete identity group"):
         answer("Supported")
     answer("Unsupported")
@@ -221,17 +221,17 @@ def test_session_interruption_correction_export_and_clocks(tmp_path):
         s.state()["records"]["C01"]["comment"] == "draft" and not s.state()["running"]
     )
     act("open")
-    times[0] += 90  # Lost heartbeat after interruption
-    act("tick", activeSeconds=90)
+    times[0] += 90  # Same open tab, including quiet reading and time in the background.
+    act("tick", foregroundSeconds=65, activeSeconds=0)
     act("go", target="C02")
     assert json.loads(s.export())["cases"][1]["judgment"] is None
     act("go", target="C01")
     answer("Supported", True)
     out = json.loads(s.export())
     assert out["summary"] == dict(
-        cases=2, answered=1, elapsedSeconds=5, activeSeconds=3
+        cases=2, answered=1, elapsedSeconds=95, foregroundSeconds=69, activeSeconds=3
     )
-    assert out["cases"][0]["revisits"] == 2 and out["cases"][0]["inactiveSeconds"] == 2
+    assert out["cases"][0]["revisits"] == 2 and out["cases"][0]["inactiveSeconds"] == 92
     assert [e["judgment"] for e in out["edits"]] == ["Unsupported", "Supported"]
     assert [t["action"] for t in out["transitions"]] == [
         "open",
@@ -390,3 +390,85 @@ def test_projected_citations_resolve_only_the_original_directed_witness():
     support["evidence"].pop()
     with pytest.raises(ValueError, match="original citation"):
         validate_sides(frame, reps, {})
+
+
+def test_pinned_family_windows_and_missing_primary(tmp_path, monkeypatch):
+    from src.annotation.alignment_review import source_context as ctx
+
+    monkeypatch.setattr(ctx, "BASE", tmp_path)
+    monkeypatch.setattr(ctx, "QUEUES", ("queue-v1",))
+    directory = tmp_path / "queue-v1"
+    (directory / "queue").mkdir(parents=True)
+    entries = []
+    originals = {}
+    for family in ("github", "hydroshare"):
+        text = "🌊 river in context"
+        unit = dict(
+            sourceUnitID=family + "-unit",
+            canonicalArtifactID=family + "-owner",
+            sourceLocation=family + "-location",
+            startOffsetInAuthority=11,
+            text=text,
+            authorityTextSha256=prep.digest(text),
+        )
+        evidence = dict(
+            unit,
+            artifactFamily=family,
+            startOffsetInAuthority=13,
+            endOffsetInAuthority=18,
+            evidenceText="river",
+        )
+        del evidence["text"]
+        originals[family] = dict(
+            sourceFamilies=[family],
+            evidenceReferences=[evidence, {}, dict(evidence, sourceUnitID="absent")],
+        )
+        path = directory / "queue" / family
+        path.write_text(
+            json.dumps(dict(semanticRequest=dict(request=dict(sourceUnits=[unit]))))
+        )
+        entries.append(
+            dict(
+                ownerID=unit["canonicalArtifactID"],
+                family=family,
+                bundleFile=family,
+                bundleSha256=prep.digest(path.read_text()),
+            )
+        )
+    (directory / "queue-manifest.json").write_text(json.dumps(dict(requests=entries)))
+    found = ctx.original_windows(originals)
+    assert set(found) == {("github", 0), ("hydroshare", 0)}
+    for key, (window, pin) in found.items():
+        assert window == ["🌊 ", " in context"] and pin["unit"] == key[0] + "-unit"
+        assert (pin["start"], pin["end"]) == (2, 7)
+    assert ctx.unique_span("river river", "river") is None
+    assert ctx.unique_span("older river", "river") == (6, 11)
+    originals["github"]["evidenceReferences"][0]["startOffsetInAuthority"] += 1
+    with pytest.raises(ValueError, match="offset drift"):
+        ctx.original_windows(originals)
+    (directory / "queue/github").write_text("{}")
+    with pytest.raises(ValueError, match="hash drift"):
+        ctx.original_windows(originals)
+
+
+def test_workload_counts_per_artifact_and_distinct_cited_slices():
+    from src.annotation.alignment_review.workload import measure, summarize
+
+    e = dict(quote="Q1", contextID="X1", relationEvidence=["Q1", "Q2"])
+    c = dict(
+        phase="Typed relation",
+        scope="between_families",
+        excerpts={"Q1": "the river", "Q2": "river"},
+        contexts={"X1": dict(before="At ", quote="Q1", after=".")},
+        occurrences=[dict(artifact=a, evidence=[e]) for a in ["S1", "S1", "S2"]],
+        artifacts=[{}, {}],
+    )
+    frame = dict(predicate="hasComponent", endpointSizes=[3, 10])
+    r = measure(c, frame, ["s", "hasComponent", "o"])
+    assert r["evidenceDisplays"] == 4 and r["evidenceWords"] == 6
+    assert r["optionalWindows"] == 2 and r["optionalWindowWords"] == 6
+    assert r["groupSize"] is None and r["endpointSizes"] == [3, 10]
+    assert (
+        summarize([r])["Typed relation/between_families"]["evidenceDisplays"]["median"]
+        == 4
+    )

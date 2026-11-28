@@ -60,6 +60,7 @@ class Session:
                     completeReview=False,
                     visits=0,
                     elapsedSeconds=0.0,
+                    foregroundSeconds=0.0,
                     activeSeconds=0.0,
                 )
                 for k in self.cases
@@ -107,12 +108,12 @@ class Session:
                 raise ValueError("Resume the session first")
             else:
                 seconds = max(0.0, now - s["last"])
-                # An interrupted heartbeat cannot measure the intervening time.
-                if seconds <= 20:
-                    row["elapsedSeconds"] += seconds
-                    row["activeSeconds"] += min(
-                        seconds, max(0.0, float(event.get("activeSeconds", 0)))
-                    )
+                # A fresh open after an interruption starts a new clock above.
+                # Within one open session an unpaused, background interval is elapsed time.
+                foreground = min(seconds, max(0.0, float(event.get("foregroundSeconds", 0))))
+                row["elapsedSeconds"] += seconds
+                row["foregroundSeconds"] += foreground
+                row["activeSeconds"] += min(foreground, max(0.0, float(event.get("activeSeconds", 0))))
                 if kind == "save":
                     answer = {
                         k: event[k]
@@ -195,6 +196,7 @@ class Session:
             cases=len(rows),
             answered=sum(r["judgment"] is not None for r in rows),
             elapsedSeconds=sum(r["elapsedSeconds"] for r in rows),
+            foregroundSeconds=sum(r["foregroundSeconds"] for r in rows),
             activeSeconds=sum(r["activeSeconds"] for r in rows),
         )
         return json.dumps(

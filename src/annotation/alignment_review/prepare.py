@@ -162,7 +162,7 @@ def wider_context(originals):
     return units
 
 
-def build_case(cid, frame, originals, provenance, signatures, units, *, source_ids=None):
+def build_case(cid, frame, originals, provenance, signatures, units, *, source_ids=None, windows=None):
     """Build an allowlisted public view and private reversible evidence index."""
     sides, cites = citations(frame)
     identity = "groupID" in frame
@@ -278,6 +278,9 @@ def build_case(cid, frame, originals, provenance, signatures, units, *, source_i
                 before, after = unit[max(0, start - 240) : start], unit[end : end + 240]
                 if before or after:
                     item["context"] = [before, after]
+            context_source = {}
+            if windows and (oid, n) in windows:
+                item["context"], context_source = windows[(oid, n)]
             bound = []
             for b in cites[oid]:
                 q = b["quote"]
@@ -299,7 +302,7 @@ def build_case(cid, frame, originals, provenance, signatures, units, *, source_i
                 item["relationEvidence"] = list(dict.fromkeys(bound))
             member["evidence"].append(item)
             bindings["evidence"].append(
-                dict(pointer=ptr, recordSha256=token(e), **item)
+                dict(pointer=ptr, recordSha256=token(e), **item, **({"contextSource": context_source} if context_source else {}))
             )
         require(seen_cites == len(cites[oid]), "unbound relation citation")
     case["artifacts"] = list(artifacts.values())
