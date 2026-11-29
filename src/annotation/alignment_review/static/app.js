@@ -216,6 +216,6 @@ el("export").onclick=transition(async()=>{
   a.href=url;a.download="alignment-review-results.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 setInterval(()=>{if(editing && !moving)event({type:"tick"}).catch(report);},5000);
-get("/api/state").then(s=>{state=s;token=s.csrfToken;progress();el("resume").disabled=false;
+get("/api/state").then(s=>{state=s;token=s.csrfToken;el("purpose").textContent=s.purpose;progress();el("resume").disabled=false;
   if(state.revision)el("resume").textContent="Resume review";
 }).catch(report);

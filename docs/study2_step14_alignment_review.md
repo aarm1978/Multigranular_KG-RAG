@@ -2,6 +2,28 @@
 
 The researcher pilot tests usability and workload. Its judgments stay outside alignment decisions and confirmatory evaluation. The instrument uses the verified `deduplicated-alignment/v1` automatic frames. They contain 1,629 identity groups with 7,966 retained source-local representatives, and 221 directed relations. The 29 historical approvals are excluded from automatic identity evaluation. The completed seven-case pilot remains in `researcher-pilot-v2/`, together with its original application, judgments and timing. Use the v2 bundled application for historical exports. The refined instrument is packaged separately under `researcher-pilot-v3/` with the same private frame keys and a fresh session.
 
+## Confirmatory release
+
+The [prospective protocol](study2_step14_confirmatory_evaluation_v1.md) governs the single 240-case draw from the revised frames. The case lists, exposure flags, design weights, mappings, ZIPs and returned exports are local research artifacts. Distribute only the appropriate `Reviewer-1.zip`, `Reviewer-2.zip` or `Reviewer-3.zip` from `var/study2_step14/alignment-evaluation/confirmatory-v1/`. Reviewer 1 is reserved for the researcher exposed to the pilot. Each archive contains its own English launch and export instructions and a separate copy of the common two-case calibration exercise.
+
+Run the custodian verification from the repository root:
+
+~~~bash
+python -m src.annotation.alignment_review.confirmatory verify
+~~~
+
+This rebuilds in a temporary directory and compares all ZIPs, crosswalks, the weighted assignment ledger and workload totals byte-for-byte. To reconstruct a lost release in a fresh ignored directory, run the same module with `build`. Keep the frozen inputs, seed and design fixed.
+
+After the one evaluation closes, store the three returned confirmatory exports under distinct filenames. For example, from the repository root:
+
+~~~bash
+D=var/study2_step14/alignment-evaluation/confirmatory-v1
+python -m src.annotation.alignment_review.confirmatory analyze --exports \
+  "$D/returns/Reviewer-1.json" "$D/returns/Reviewer-2.json" "$D/returns/Reviewer-3.json"
+~~~
+
+The analyzer joins each export to its reviewer, package digest and complete alias list. If a reviewer returns no export by closure, pass the available exports. All their unreturned assignments count as missing. Partial sessions retain explicit insufficient-evidence answers separately from unanswered cases. Interpret each population’s `meetsCriteria` under the frozen stopping and authorization rule.
+
 ## Run the portable pilot
 
 From the repository root, use the prepared local package:

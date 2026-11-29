@@ -1,5 +1,11 @@
 # CODEX_HANDOFF.md
 
+## Step 14 confirmatory human evaluation
+
+The [frozen protocol](../study2_step14_confirmatory_evaluation_v1.md) and design were committed before the single 135-group and 105-triple draw. Three independent review packages and their private crosswalks live under `var/study2_step14/alignment-evaluation/confirmatory-v1/`. Each reviewer assesses 45 complete identity groups and 35 directed relations. The shared calibration session has separate cases and exports. Confirmatory judgments and production gate results are pending.
+
+**Order 55 remains pending.** Measure the exact-deduplicated source-local graph under the applicable structural metrics contract and record the result as a new versioned measurement with its derivative and provenance. Historical metric records retain their original inputs and values.
+
 ## Exact source-local extraction derivative and revised frames
 
 The [offline extraction deduplication and reprojection](../study2_step14_extraction_deduplication.md) produces the pre-evaluation derivative under `var/study2_step14/deduplicated-alignment/v1/`. The revised unsampled frames contain 1,629 automatic semantic identity proposals and 221 typed relations. The 29 historical approval records retain their exact authority. Two overlapping projected proposals remain held. The existing exploratory pilot and final-alignment/v1 remain reproducible against their original inputs.

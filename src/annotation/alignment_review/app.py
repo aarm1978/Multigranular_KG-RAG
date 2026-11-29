@@ -1,4 +1,4 @@
-"""Serve or export one portable, loopback-only exploratory reviewer session."""
+"""Serve or export one portable, loopback-only reviewer session."""
 from __future__ import annotations
 
 import argparse

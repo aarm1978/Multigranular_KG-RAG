@@ -41,7 +41,7 @@ def review_handler(service, static: Path, assets: dict) -> type[BaseHTTPRequestH
             try:
                 if path == "/api/state":
                     self.reply(
-                        200, json.dumps({**service.state(), "csrfToken": csrf}).encode()
+                        200, json.dumps({**service.state(), "csrfToken": csrf, "purpose": service.purpose}).encode()
                     )
                 elif path.startswith("/api/unit/"):
                     self.reply(
