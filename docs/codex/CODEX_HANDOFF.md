@@ -2,7 +2,7 @@
 
 ## Step 14 confirmatory human evaluation
 
-The [frozen protocol](../study2_step14_confirmatory_evaluation_v1.md) and design were committed before the single 135-group and 105-triple draw. Three independent review packages and their private crosswalks live under `var/study2_step14/alignment-evaluation/confirmatory-v1/`. Each reviewer assesses 45 complete identity groups and 35 directed relations. The shared calibration session has separate cases and exports. Confirmatory judgments and production gate results are pending.
+The [frozen protocol](../study2_step14_confirmatory_evaluation_v1.md) and design were committed before the single 135-group and 105-triple draw. Three independent review packages and their private crosswalks live under `var/study2_step14/alignment-evaluation/confirmatory-v1/`. Each reviewer assesses 45 complete identity groups and 35 directed relations. The shared calibration session has separate cases and exports. The [confirmatory closure](../study2_step14_confirmatory_results.md) records the initial identity pass and relation failure, followed by revised numerical passes for both populations. The bounded quality-review inputs are prepared. Production authorization remains a separate researcher decision. Order 60 remains pending.
 
 **Order 55 remains pending.** Measure the exact-deduplicated source-local graph under the applicable structural metrics contract and record the result as a new versioned measurement with its derivative and provenance. Historical metric records retain their original inputs and values.
 
