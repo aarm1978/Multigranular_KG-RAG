@@ -528,3 +528,7 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 - Preserve the frozen pooled-validation and SciERC bindings during their separately
   authorized implementation/execution, and do not treat optional omission observations as
   completeness evidence.
+
+## Step 14 scoped consolidation reporting
+
+The eight embedding-discovery classes were defined before embedding execution. The combined CR is a retrospective descriptive summary of the frozen full-graph results. It shows how much consolidation occurred among all representatives in those classes, including those left unconsolidated, regardless of discovery or acceptance route. Summing the logical counts before division weights each baseline representative equally. The global CR remains the whole-graph measure. Neither ratio estimates embedding effectiveness or identity accuracy. [Embedding preflight](study2_step14_embedding_preflight.md) · [Counts and ratios](../results/metrics/trajectory.md#consolidation-within-the-embedding-discovery-classes)

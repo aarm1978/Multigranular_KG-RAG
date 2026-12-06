@@ -63,3 +63,20 @@ Order 50 is the evaluation-only, occurrence-level pre-alignment checkpoint, not 
 ## Orders 55 and 60
 
 Order 55 measures the frozen exact-deduplicated source-local graph. Order 60 retains those physical nodes and adds canonical nodes and alignment edges. Its logical numerator counts each unmapped representative and each materialized group once. The denominator remains the Order 55 mention population for the corresponding view.
+
+## Consolidation within the embedding-discovery classes
+
+The full-graph counts below include every unconsolidated representative. Each row has an Order 55 CR of 1.000000. Order 60 CR divides the remaining logical entities by the same row’s Order 55 count. The combined row pools counts across classes. [Saved consolidation results](snapshots/step14_materialized.json)
+
+| Scope | Order 55 logical entities | Order 60 logical entities | Order 60 CR | Reduction (entities) | Reduction (%) |
+|---|---:|---:|---:|---:|---:|
+| Global | 201,888 | 195,522 | 0.968468 | 6,366 | 3.15% |
+| Tool | 5,766 | 2,488 | 0.431495 | 3,278 | 56.85% |
+| Algorithm | 1,257 | 752 | 0.598250 | 505 | 40.18% |
+| Workflow | 123 | 118 | 0.959350 | 5 | 4.07% |
+| AgentBasedModel | 16 | 12 | 0.750000 | 4 | 25.00% |
+| ConceptualModel | 132 | 78 | 0.590909 | 54 | 40.91% |
+| MLModel | 2,163 | 1,200 | 0.554785 | 963 | 44.52% |
+| ProcessBasedModel | 2,401 | 962 | 0.400666 | 1,439 | 59.93% |
+| StatisticalModel | 243 | 150 | 0.617284 | 93 | 38.27% |
+| Eight classes combined | 12,101 | 5,760 | 0.475994 | 6,341 | 52.40% |
