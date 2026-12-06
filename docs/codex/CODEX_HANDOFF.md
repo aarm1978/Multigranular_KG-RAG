@@ -1,10 +1,18 @@
 # CODEX_HANDOFF.md
 
+## Step 14 production alignment materialized offline
+
+The researcher authorized production incorporation after the bounded quality review. The v0.1.9 derivative is `var/study2_step14/materialized-alignment/v1/snapshot.json`. Its sibling group, relation and quality-decision ledgers trace each change to the frozen frames and review evidence. Run `python -m src.evaluation.step14_materialization verify` from the repository root. On a fresh checkout with the frozen local inputs, use the same command with `build` first.
+
+The derivative retains 1,628 automatic groups and all 29 historical approvals, with 8,023 source-to-canonical links. The 39-member NWM group and its three incident typed relations remain held. Four typed proposals were removed, three additional abstentions and one unresolved Q014 relation were withheld. Of 210 incorporated typed predictions, three reuse existing triples. Fourteen distinct preferred-label refinements were applied. Five other label suggestions lost specificity or changed the denoted unit. Q014/T1–T2 passed individual validation. Q020 uses the publication’s explicit HYPE release shorthand and general-model description through a separate offline disposition. Both original failed receipts remain intact.
+
+Orders 55 and 60 are recorded in the [structural trajectory](../../results/metrics/trajectory.md). Structural metrics count physical nodes and edges. For consolidation, each unmapped source-local representative and each materialized group counts once against the fixed Order 55 denominator. The full graph retains 201,888 source-local nodes and adds 1,657 canonical nodes, representing 195,522 logical entities. Step 15 has not started.
+
 ## Step 14 confirmatory human evaluation
 
-The [frozen protocol](../study2_step14_confirmatory_evaluation_v1.md) and design were committed before the single 135-group and 105-triple draw. Three independent review packages and their private crosswalks live under `var/study2_step14/alignment-evaluation/confirmatory-v1/`. Each reviewer assesses 45 complete identity groups and 35 directed relations. The shared calibration session has separate cases and exports. The [confirmatory closure](../study2_step14_confirmatory_results.md) records the initial identity pass and relation failure, followed by revised numerical passes for both populations. The bounded quality-review inputs are prepared. Production authorization remains a separate researcher decision. Order 60 remains pending.
+The [frozen protocol](../study2_step14_confirmatory_evaluation_v1.md) and design were committed before the single 135-group and 105-triple draw. Three independent review packages and their private crosswalks live under `var/study2_step14/alignment-evaluation/confirmatory-v1/`. Each reviewer assesses 45 complete identity groups and 35 directed relations. The shared calibration session has separate cases and exports. The [confirmatory closure](../study2_step14_confirmatory_results.md) records the initial identity pass and relation failure, followed by revised numerical passes for both populations. The historical evaluations remain unchanged. Subsequent production incorporation follows the bounded decisions recorded above.
 
-**Order 55 remains pending.** Measure the exact-deduplicated source-local graph under the applicable structural metrics contract and record the result as a new versioned measurement with its derivative and provenance. Historical metric records retain their original inputs and values.
+Order 55 uses the frozen exact-deduplicated source-local graph. The earlier trajectory records retain their original inputs and values.
 
 ## Exact source-local extraction derivative and revised frames
 

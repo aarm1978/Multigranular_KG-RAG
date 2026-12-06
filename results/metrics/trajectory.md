@@ -13,6 +13,8 @@ Primary description of the complete deterministic KG at each construction point.
 | + Hub (det.) [HS v0.1.6; refs v1] | 18750 | 21037 | 5.564747 | 3.320800 | 2.243947 | 1.159680 | 1.000000 (mention level pre consolidation) |
 | + Publications (det.) [HS v0.1.6; refs v1] | 28406 | 32809 | 5.513518 | 3.203513 | 2.310005 | 1.138210 | 1.000000 (mention level pre consolidation) |
 | + Accepted semantics and approved derivations (pre-alignment) | 215653 | 337562 | 4.471021 | 1.340417 | 3.130603 | 1.617979 | 1.000000 (mention level pre consolidation) |
+| step14 exact deduplicated | 201888 | 323515 | 4.568523 | 1.363627 | 3.204896 | 1.654269 | 1.000000 (mention level pre consolidation) |
+| step14 materialized | 203545 | 331745 | 4.612199 | 1.352526 | 3.259672 | 1.689597 | 0.968468 (mapped representatives counted once per canonical group) |
 
 ## Table B — File-inventory-excluded sensitivity analysis
 
@@ -25,6 +27,8 @@ Sensitivity analysis only. File-inventory entities remain legitimate content in 
 | + Hub (det.) [HS v0.1.6; refs v1] | 6049 | 8094 | 8.694660 | 6.018515 | 2.676145 | 1.400066 | 1.000000 (mention level pre consolidation) |
 | + Publications (det.) [HS v0.1.6; refs v1] | 15705 | 19866 | 6.677619 | 4.147724 | 2.529895 | 1.213435 | 1.000000 (mention level pre consolidation) |
 | + Accepted semantics and approved derivations (pre-alignment) | 202952 | 324619 | 4.495861 | 1.296888 | 3.198973 | 1.653825 | 1.000000 (mention level pre consolidation) |
+| step14 exact deduplicated | 189187 | 310572 | 4.601717 | 1.318489 | 3.283228 | 1.695159 | 1.000000 (mention level pre consolidation) |
+| step14 materialized | 190844 | 318802 | 4.648011 | 1.307041 | 3.340970 | 1.732483 | 0.966351 (mapped representatives counted once per canonical group) |
 
 ## Table C — Sensitivity effect
 
@@ -37,6 +41,8 @@ Every delta is `file_inventory_excluded − full`. Parenthesized values are perc
 | + Hub (det.) [HS v0.1.6; refs v1] | 12701 | 12943 | 67.738667% | +3.129913 (+56.245%) | +2.697715 (+81.237%) | +0.432198 (+19.261%) | +0.240386 (+20.729%) | +0.000000 (+0.000%) |
 | + Publications (det.) [HS v0.1.6; refs v1] | 12701 | 12943 | 44.712385% | +1.164101 (+21.114%) | +0.944211 (+29.474%) | +0.219890 (+9.519%) | +0.075225 (+6.609%) | +0.000000 (+0.000%) |
 | + Accepted semantics and approved derivations (pre-alignment) | 12701 | 12943 | 5.889554% | +0.024840 (+0.556%) | -0.043529 (-3.247%) | +0.068370 (+2.184%) | +0.035846 (+2.215%) | +0.000000 (+0.000%) |
+| step14 exact deduplicated | 12701 | 12943 | 6.291112% | +0.033194 (+0.727%) | -0.045138 (-3.310%) | +0.078332 (+2.444%) | +0.040890 (+2.472%) | +0.000000 (+0.000%) |
+| step14 materialized | 12701 | 12943 | 6.239898% | +0.035812 (+0.776%) | -0.045485 (-3.363%) | +0.081298 (+2.494%) | +0.042886 (+2.538%) | -0.002117 (-0.219%) |
 
 ## Counting Policy
 
@@ -53,3 +59,7 @@ Each nonempty informative attribute key counts once. Incoming and outgoing edge 
 ## Order-50 frozen-scope interpretation
 
 Order 50 is the evaluation-only, occurrence-level pre-alignment checkpoint, not the final assembled KG. It includes approved post-acceptance relationships and retains 472 isolated nodes. Historical deterministic rows remain unchanged. See [the promotion and scope record](../../docs/study2_order50_frozen_scope_checkpoint.md) for authority hashes, residual limitations and the separate Step 15 source-provenance requirement. No new measurement was performed during promotion.
+
+## Orders 55 and 60
+
+Order 55 measures the frozen exact-deduplicated source-local graph. Order 60 retains those physical nodes and adds canonical nodes and alignment edges. Its logical numerator counts each unmapped representative and each materialized group once. The denominator remains the Order 55 mention population for the corresponding view.
