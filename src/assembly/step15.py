@@ -14,6 +14,7 @@ import zlib
 import yaml
 
 from src.assembly import INDEX, ROOT, VERSION, provenance
+from src.evaluation import materialize_step13_relationships as step13
 from src.evaluation import step14_deduplicated_alignment as d
 from src.evaluation import step14_materialization as prod
 from src.evaluation.step14_alignment_workflow import SPEC
@@ -90,6 +91,8 @@ class Index:
         """Store lossless original records, independent of backend representation."""
         payload = encoded(dict(route=route, authority=authority, **data))
         self.db.execute("INSERT INTO support VALUES (?,?,?)", (kind, key, zlib.compress(payload, 1)))
+        if kind == "suppressed":
+            return  # Historical records never count as support for a retained assertion.
         self.counts[route] += 1
         if route != "label":
             self.covered[kind].add(key)
@@ -132,7 +135,20 @@ def validate(graph: dict, signatures: Signatures) -> dict:
     return classes
 
 
-def mappings(pin: Inputs, source: dict) -> tuple:
+def derived_aliases(edges: list[dict], authority: dict) -> dict[str, list[str]]:
+    """Invert Consumer.emit's ID recipe on original directed triples before projection."""
+    aliases = defaultdict(list)
+    for inventory, signature in authority["applicableSignatures"].items():
+        for edge in edges:
+            # The producer checks triple equality, irrespective of the existing edge's inventory ID.
+            if edge["relation"] == signature["name"]:
+                values = [authority["version"], inventory, edge["source"], edge["target"]]
+                alias = "step13:derived:" + step13.digest(step13.canonical(values))
+                aliases[alias].append(edge["id"])
+    return aliases
+
+
+def mappings(pin: Inputs, source: dict, authority: dict) -> tuple:
     """Bind every original ID to a mapping line, excluding suppressed assertions from support."""
     old = prod.load(pin(Path(pin.original["snapshot"])))
     manifest = Path(pin.original["native"]).with_name("manifest.json")
@@ -180,29 +196,30 @@ def mappings(pin: Inputs, source: dict) -> tuple:
             not remaining and {k for k, _, _ in routes[kind].values() if k} == retained.keys(),
             "MAPPING_COVERAGE:" + kind,
         )
-    return routes, references, native_lines
+    return routes, references, native_lines, derived_aliases(old["edges"], authority)
 
 
-def local_support(index: Index, pin: Inputs, routes: dict, references: dict, native_lines: dict) -> None:
+def local_support(
+    index: Index, pin: Inputs, routes: dict, references: dict, native_lines: dict, aliases: dict, version: str
+) -> None:
     """Join deterministic, native and derived authority records through the exact mappings."""
     pending = {kind: {o for o, (key, _, _) in routes[kind].items() if key} for kind in KINDS}
 
-    def record(kind, oid, route, authority, resolve):
+    def record(kind, oid, route, authority, raw, resolve):
         """One original may have several independent native or derivation records."""
         key, line, disposition = routes[kind][oid]
+        mapping = dict(references[kind], line=line, disposition=disposition)
+        details = dict(original=oid, mapping=mapping)
+        if route == "derived" and raw["disposition"] == "duplicate":
+            details["binding"] = dict(calculatedEdgeID=raw["edgeID"], originalEdgeID=oid, retainedEdgeID=key)
+        else:
+            # A duplicate is additional evidence and cannot replace a missing original.
+            pending[kind].discard(oid)
         if key is None:
+            index.add("suppressed", oid, route, authority, record=raw, **details)
             return
-        pending[kind].discard(oid)
         with index.resolving(kind, key, oid):
-            index.add(
-                kind,
-                key,
-                route,
-                authority,
-                original=oid,
-                mapping=dict(references[kind], line=line, disposition=disposition),
-                **resolve(),
-            )
+            index.add(kind, key, route, authority, **details, **resolve())
 
     components = prod.load(pin(d.BASE))["input"]["cumulativeProvenance"]["components"]
     for component in components:
@@ -220,6 +237,7 @@ def local_support(index: Index, pin: Inputs, routes: dict, references: dict, nat
                     item["id"],
                     "deterministic",
                     pin.ref(path, jsonPointer=f"/{kind}/{i}"),
+                    item,
                     lambda: provenance.deterministic(item, component["label"], papers),
                 )
 
@@ -230,7 +248,7 @@ def local_support(index: Index, pin: Inputs, routes: dict, references: dict, nat
         if kind == "nodes":
             require(native_lines.pop(line, None) == oid, "NATIVE_MAPPING_DRIFT:" + oid)
         route = "vocabulary" if row["provenance"].get("origin") == "controlled_vocabulary_seed" else "native"
-        record(kind, oid, route, pin.ref(path, line=line), lambda: provenance.native(row, sources, pin))
+        record(kind, oid, route, pin.ref(path, line=line), row, lambda: provenance.native(row, sources, pin))
     for number, oid in native_lines.items():
         index.errors.append(
             dict(
@@ -239,16 +257,27 @@ def local_support(index: Index, pin: Inputs, routes: dict, references: dict, nat
         )
 
     owners = {h: p for p, h in pin.expected.items() if "/owners/" in p}
-    version = prod.load(pin(Path("docs/study2_step13_relationship_consumer_v0.1.json")))["version"]
     path = pin(Path(pin.original["derivations"]))
     for line, row in enumerate(d.rows(path), 1):
-        record(
-            "edges",
-            row["edgeID"],
-            "derived",
-            pin.ref(path, line=line),
-            lambda: provenance.derived(row, sources, owners, version),
-        )
+        calculated = row["edgeID"]
+        with index.resolving("edges", calculated, calculated):
+            oid = calculated
+            require(row["derivationVersion"] == version, f"DERIVATION_VERSION_DRIFT:line={line}")
+            if row["disposition"] == "duplicate":
+                candidates = aliases.get(calculated, [])
+                require(candidates, f"UNKNOWN_DUPLICATE_ALIAS:line={line}")
+                require(len(candidates) == 1, f"AMBIGUOUS_DUPLICATE_ALIAS:line={line}:{sorted(candidates)}")
+                (oid,) = candidates
+            else:
+                require(oid in routes["edges"], f"MISSING_EMITTED_EDGE:line={line}")
+            record(
+                "edges",
+                oid,
+                "derived",
+                pin.ref(path, line=line),
+                row,
+                lambda: provenance.derived(row, sources, owners, version),
+            )
     for kind in KINDS:
         for oid in sorted(pending[kind]):
             index.errors.append(
@@ -333,16 +362,17 @@ def assemble(index: Index, pin: Inputs, snapshot: Path) -> dict:
         for name in ("groups", "relations", "quality-decisions")
     }
     source = prod.metrics.load_snapshot(pin(d.ROOT / "graph/snapshot.json"))
-    routes, refs, lines = mappings(pin, source)
+    authority = prod.load(pin(step13.AUTHORITY))
+    routes, refs, lines, aliases = mappings(pin, source, authority)
     graph = prod.metrics.load_snapshot(snapshot)
     prod.check_derivative(
         source, graph, ledgers["groups"], ledgers["relations"], ledgers["quality-decisions"]
     )
     classes = validate(graph, signatures)
     del source
-    local_support(index, pin, routes, refs, lines)
+    local_support(index, pin, routes, refs, lines, aliases, authority["version"])
     reps = {o: key for o, (key, _, _) in routes["nodes"].items()}
-    del routes
+    del routes, aliases
     alignment_support(index, pin, graph, ledgers, reps, signatures, classes)
     return index.finish(graph)
 

@@ -1,5 +1,7 @@
 """Short offline assembly contracts using miniature, temporary, hash-pinned files."""
 from contextlib import chdir
+from io import StringIO
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -9,6 +11,7 @@ import yaml
 
 from src.assembly import Assembly, ROOT, provenance
 from src.assembly import step15 as step
+from src.evaluation import materialize_step13_relationships as historical
 from src.evaluation.step14_extraction_duplicates import PUBLICATION_UNITS, digest
 from src.evaluation.step14_identity_preview import sha
 from src.evaluation.step14_semantic_candidates import token
@@ -74,7 +77,7 @@ def publication():
     return document, span(0, 5), span(15, 19), span(0, 19)
 
 
-def fixture(missing=False, bad_quote=False):
+def fixture(missing=False, bad_quote=False, alias_case=None):
     """Build a tiny inherited graph, with duplicate and suppressed originals and one reused edge."""
     doc, alpha, beta, assertion = publication()
     frames = Path("frames")
@@ -126,6 +129,35 @@ def fixture(missing=False, bad_quote=False):
                 nativeRecordSha256=token(record),
             )
         )
+    extra_mappings, extra_rows = [], []
+    if alias_case:
+        # The original p -> copy projects to p -> a. Neither ID is the calculated alias.
+        for oid in ["existing", "other"] if alias_case == "ambiguous" else ["existing"]:
+            old_edges.append(dict(mention, id=oid, target="copy"))
+            extra_mappings.append(
+                dict(
+                    original=oid,
+                    retainedEdge="derived",
+                    disposition="duplicate_triple",
+                    projected=["p", "mentions", "a"],
+                )
+            )
+            native.append(dict(native[-1], graphID=oid))
+        native.append(dict(native[-1], graphID="weak"))
+        stream = StringIO()
+        producer = historical.Consumer(
+            dict(nodes=originals, edges=old_edges),
+            yaml.safe_load(step.SPEC.read_bytes()),
+            dict(stronger_role_relations=[], specialized_subproperties=[]),
+            stream,
+        )
+        producer.emit("D26-Paper", "D-26", "p", "copy", [alpha], pr)
+        producer.emit("D26-Paper", "D-26", "p", "b", [beta], pr)
+        extra_rows = [json.loads(line) for line in stream.getvalue().splitlines()]
+        if alias_case == "unknown":
+            extra_rows[0]["edgeID"] = "unknown"
+        if alias_case == "absent_emitted":
+            extra_rows[0]["disposition"] = "emitted"
     old_man = write("original/manifest.json", dict(inputHashes={}))
     old = write(
         "original/snapshot.json", dict(nodes=originals, edges=old_edges, authorityManifestSha256=sha(old_man))
@@ -136,15 +168,16 @@ def fixture(missing=False, bad_quote=False):
         [
             dict(
                 rule="D26-Paper",
-                derivationVersion="v",
+                derivationVersion=historical.VERSION,
                 edgeID="derived",
                 disposition="emitted",
                 evidence=[alpha],
                 provenance=pr,
             )
-        ],
+        ]
+        + extra_rows,
     )
-    version = write("docs/study2_step13_relationship_consumer_v0.1.json", dict(version="v"))
+    version = historical.AUTHORITY
     write(graph / "snapshot.json", dict(nodes=nodes, edges=edges))
     write(
         graph / "node-mapping.jsonl",
@@ -183,7 +216,8 @@ def fixture(missing=False, bad_quote=False):
                 disposition="precedence_suppressed",
                 suppressedBy=[["p", "mentionsTool", "b"]],
             ),
-        ],
+        ]
+        + extra_mappings,
     )
 
     candidates = d.CANDIDATES / "occurrences.jsonl"
@@ -318,9 +352,60 @@ class AssemblyTests(TestCase):
     def setUp(self):
         """Isolate every synthetic package and retain the real ontology signatures."""
         spec = step.SPEC.read_bytes()
+        authority = historical.AUTHORITY.read_bytes()
         self.enterContext(chdir(self.enterContext(TemporaryDirectory())))
         step.SPEC.parent.mkdir(parents=True)
         step.SPEC.write_bytes(spec)
+        historical.AUTHORITY.parent.mkdir(parents=True)
+        historical.AUTHORITY.write_bytes(authority)
+
+    def test_historical_duplicate_derivation(self):
+        """Join the producer's calculated ID before projecting, preserving suppressed history separately."""
+        with patch.object(step, "CHECKPOINT", fixture(alias_case="duplicate")):
+            before = (prod.ROOT / "snapshot.json").read_bytes()
+            _, duplicate, suppressed = d.rows(Path("original/derived.jsonl"))
+            self.assertEqual(duplicate["disposition"], "duplicate")
+            self.assertNotIn(
+                duplicate["edgeID"], {e["id"] for e in prod.load(Path("original/snapshot.json"))["edges"]}
+            )
+            self.assertTrue(step.build()["complete"])
+        self.assertEqual((ROOT / "snapshot.json").read_bytes(), before)
+        with Assembly() as reader:
+            native, emitted, additional = reader.lookup("edges", "derived")
+            self.assertEqual((native["route"], native["original"]), ("native", "existing"))
+            self.assertEqual(emitted["record"]["disposition"], "emitted")
+            self.assertEqual(additional["record"], duplicate)
+            self.assertEqual(
+                additional["binding"],
+                dict(
+                    calculatedEdgeID=duplicate["edgeID"], originalEdgeID="existing", retainedEdgeID="derived"
+                ),
+            )
+            self.assertEqual(additional["mapping"], native["mapping"])
+            self.assertEqual([s["route"] for s in reader.lookup("edges", "det")], ["deterministic"])
+            prior, archived = reader.lookup("suppressed", "weak")
+            self.assertEqual(prior["mapping"]["disposition"], "precedence_suppressed")
+            self.assertEqual(archived["record"], suppressed)
+            self.assertIsNone(archived["binding"]["retainedEdgeID"])
+
+    def assert_binding_failure(self, case, cause):
+        """Confirm that an unresolved ledger ID blocks publication as complete."""
+        with patch.object(step, "CHECKPOINT", fixture(alias_case=case)):
+            self.assertFalse(step.build()["complete"])
+        (problem,) = d.rows(ROOT / "unresolved.jsonl")
+        self.assertIn(cause, problem["cause"])
+
+    def test_unknown_duplicate_alias(self):
+        """Reject unbound IDs."""
+        self.assert_binding_failure("unknown", "UNKNOWN_DUPLICATE_ALIAS")
+
+    def test_ambiguous_duplicate_alias(self):
+        """Even two originals projecting to one edge cannot establish a unique binding."""
+        self.assert_binding_failure("ambiguous", "AMBIGUOUS_DUPLICATE_ALIAS")
+
+    def test_absent_emitted_edge(self):
+        """Never apply alias resolution to a missing emitted edge."""
+        self.assert_binding_failure("absent_emitted", "MISSING_EMITTED_EDGE")
 
     def test_round_trip(self):
         """Preserve all graph bytes and find all independent original supports."""
