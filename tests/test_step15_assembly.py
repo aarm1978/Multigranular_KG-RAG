@@ -77,7 +77,7 @@ def publication():
     return document, span(0, 5), span(15, 19), span(0, 19)
 
 
-def fixture(missing=False, bad_quote=False, alias_case=None):
+def fixture(missing=False, bad_quote=False, alias_case=None, bad_context=False):
     """Build a tiny inherited graph, with duplicate and suppressed originals and one reused edge."""
     doc, alpha, beta, assertion = publication()
     frames = Path("frames")
@@ -245,6 +245,12 @@ def fixture(missing=False, bad_quote=False, alias_case=None):
                 reference=dict(jsonPointer=pointer, evidenceRecordSha256=token(e)),
             ),
         )
+    # These context-only records are neither members nor directed witnesses.
+    for oid in ("stub", "p"):
+        occurrence = dict(occurrenceID=oid, evidenceReferences=[alpha])
+        occurrences.append(occurrence)
+        source = dict(file=str(candidates), line=len(occurrences), recordSha256=token(occurrence))
+        bindings[oid] = dict(bindings["a"], occurrenceID=oid, source=source)
     write(candidates, occurrences)
     write(align / "occurrence-provenance.jsonl", members)
     decisions = write("decisions.jsonl", [dict(occurrenceIDs=["c", "d"])])
@@ -275,12 +281,14 @@ def fixture(missing=False, bad_quote=False, alias_case=None):
     raw = write("response.json", {})
     if bad_quote:
         bindings["a"]["quote"]["literalExcerpt"] = "other"
+    if bad_context:
+        bindings["stub"]["source"]["line"] += 1
     binding = write("binding.json", dict(evidence=bindings))
     support = dict(
         signature="C-P34",
         citedEndpoints=[["a"], ["b"]],
         projectedCitedOccurrences=[["a"], ["b"]],
-        evidence=[dict(alias=o, binding=bindings[o]) for o in "ab"],
+        evidence=[dict(alias=o, binding=bindings[o]) for o in ("a", "b", "stub")],
         sourceBinding=str(binding),
         rawResponse=str(raw),
     )
@@ -325,6 +333,14 @@ def fixture(missing=False, bad_quote=False, alias_case=None):
                 disposition="refine_preferred_label",
                 affected=["g"],
                 citations={
+                    "E2": dict(
+                        occurrence="p",
+                        source=bindings["p"]["source"],
+                        pointer=pointer,
+                        evidenceRecordSha256=token(alpha),
+                        start=0,
+                        end=5,
+                    ),
                     "E1": dict(
                         occurrence="c",
                         source=bindings["c"]["source"],
@@ -332,7 +348,7 @@ def fixture(missing=False, bad_quote=False, alias_case=None):
                         evidenceRecordSha256=token(alpha),
                         start=0,
                         end=5,
-                    )
+                    ),
                 },
                 finding=dict(proposedPreferredLabel="Canonical"),
             )
@@ -426,12 +442,14 @@ class AssemblyTests(TestCase):
             supports = lookup("edges", "e")
             self.assertEqual([s["route"] for s in supports], ["native", "native", "typed"])
             self.assertEqual(supports[0]["spans"][0][1:3], [0, 19])
-            self.assertEqual([c["original"] for c in supports[2]["citations"]], ["a", "b"])
+            self.assertEqual([c["original"] for c in supports[2]["citations"]], ["a", "b", "stub"])
             (link,) = lookup("edges", "cG")
             self.assertEqual(link["route"], "membership")
             self.assertEqual(link["frame"]["groupID"], "g")
             self.assertNotIn("members", link)
             label, group = lookup("nodes", "G")
+            self.assertEqual(label["citations"]["E2"]["original"], "p")
+            self.assertEqual(supports[2]["frame"]["support"][0]["projectedCitedOccurrences"], [["a"], ["b"]])
             self.assertEqual(label["route"], "label")
             self.assertEqual(label["citations"]["E1"]["original"], "c")
             self.assertEqual(set(group["members"]), {"c", "d"})
@@ -458,6 +476,71 @@ class AssemblyTests(TestCase):
         (problem,) = d.rows(ROOT / "unresolved.jsonl")
         self.assertEqual(problem["id"], "e")
         self.assertIn("CITATION_TEXT_DRIFT", problem["cause"])
+
+    def test_invalid_context_pointer(self):
+        """A context-only citation still requires the exact pinned record location."""
+        with patch.object(step, "CHECKPOINT", fixture(bad_context=True)):
+            self.assertFalse(step.build()["complete"])
+        (problem,) = d.rows(ROOT / "unresolved.jsonl")
+        self.assertIn("CITATION_SOURCE_DRIFT", problem["cause"])
+
+    def test_null_creator_locator(self):
+        """The raw JSON omission, empty XML element and Phase A null remain distinct."""
+        resource = provenance.RESOURCE
+        raw = Path("data/raw/datasets") / resource
+        item = dict(creator_order=14, organization="Team")
+        write(raw / "meta_dump.json", dict(creators=[{}] * 13 + [item]))
+        (raw / "raw_metadata.xml").write_text(
+            '<root><dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:h="https://www.hydroshare.org/terms/">'
+            '<Description xmlns="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><h:creatorOrder>14</h:creatorOrder>'
+            "<h:organization>Team</h:organization><h:name/></Description></dc:creator></root>"
+        )
+        evidence = provenance.hydro.make_evidence(resource, None, "creators[13]").to_dict()
+        person = {
+            "id": provenance.PERSON,
+            "class": "Person",
+            "inventoryId": "A-AG01",
+            "attributes": {"identifierRegime": "name-key"},
+            "evidence": evidence,
+        }
+        edge = dict(
+            id=provenance.CREATOR_EDGE,
+            source=resource,
+            target=provenance.PERSON,
+            relation="hasCreator",
+            inventoryId="C-D03",
+            attributes=dict(creatorOrder=14),
+            evidence=evidence,
+        )
+
+        def resolve(record, creator):
+            """Bind synthetic bytes to a test-only digest."""
+            corpus = provenance.CORPUS
+            corpus.parent.mkdir(parents=True, exist_ok=True)
+            corpus.write_text(json.dumps([dict(resource_id=resource, creators=[{}] * 13 + [creator])]))
+            pin = step.Inputs.__new__(step.Inputs)
+            pin.expected, pin.used = {}, {}
+            with patch.object(provenance, "CORPUS_SHA", sha(corpus)):
+                return provenance.deterministic(record, "hydroshare", {}, pin)
+
+        for record in (person, edge):
+            result = resolve(record, dict(item, name=None))
+            self.assertEqual(result["record"]["evidence"]["evidenceText"], "")
+            locator = result["locator"]
+            self.assertEqual(
+                [locator[k]["state"] for k in ("source", "rawMetadata", "rawXML")],
+                ["null", "absent", "empty_element"],
+            )
+        for invalid in (item, dict(item, name="")):
+            with self.assertRaisesRegex(ValueError, "CREATOR_DECLARATION_DRIFT"):
+                resolve(person, invalid)
+        with self.assertRaisesRegex(ValueError, "CREATOR_RECORD_DRIFT"):
+            resolve(
+                dict(edge, evidence=dict(evidence, sourceLocation=resource + ":creators[12]")),
+                dict(item, name=None),
+            )
+        with self.assertRaisesRegex(ValueError, "MISSING_DETERMINISTIC_EVIDENCE"):
+            resolve(dict(person, id="other"), dict(item, name=None))
 
     def test_missing_document(self):
         """Report connected, canonical and derived IDs when source bytes disappear."""

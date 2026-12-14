@@ -238,7 +238,7 @@ def local_support(
                     "deterministic",
                     pin.ref(path, jsonPointer=f"/{kind}/{i}"),
                     item,
-                    lambda: provenance.deterministic(item, component["label"], papers),
+                    lambda: provenance.deterministic(item, component["label"], papers, pin),
                 )
 
     sources = Sources(pin)
@@ -292,7 +292,7 @@ def alignment_support(
     groups = ledgers["groups"]
     canonical = {g["group"]: g["canonical"] for g in groups if g["disposition"] == "materialized"}
     members = {g["group"]: set(g["members"]) for g in groups if g["group"] in canonical}
-    alignment = provenance.Alignment(pin, pin.frames, reps, members)
+    alignment = provenance.Alignment(pin, pin.frames, reps, members, ledgers)
     links = {(e["source"], e["target"]): e["id"] for e in graph["edges"] if e["relation"] == "consolidatesTo"}
     decisions = defaultdict(list)
     for line, finding in enumerate(ledgers["quality-decisions"], 1):
