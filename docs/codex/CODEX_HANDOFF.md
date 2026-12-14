@@ -1,12 +1,16 @@
 # CODEX_HANDOFF.md
 
+## Step 15 offline component prepared
+
+Step 14 is closed at `3f857c409af47328b55198f0d77d5ea0e3ae5ccf`. The [offline assembly interface and prerequisites](../study2_step15_assembly.md) are prepared. Step 15 remains open. The researcher-terminal run is pending. From the repository root in `multigranular-kg`, run `python -m src.assembly.step15 build` with a fresh `var/study2_step15/assembly/v1/` destination. Inspect the summary and any unresolved IDs before using the package. No Order 70, importer or exporter has run.
+
 ## Step 14 production alignment materialized offline
 
 The researcher authorized production incorporation after the bounded quality review. The v0.1.9 derivative is `var/study2_step14/materialized-alignment/v1/snapshot.json`. Its sibling group, relation and quality-decision ledgers trace each change to the frozen frames and review evidence. Run `python -m src.evaluation.step14_materialization verify` from the repository root. On a fresh checkout with the frozen local inputs, use the same command with `build` first.
 
 The derivative retains 1,628 automatic groups and all 29 historical approvals, with 8,023 source-to-canonical links. The 39-member NWM group and its three incident typed relations remain held. Four typed proposals were removed, three additional abstentions and one unresolved Q014 relation were withheld. Of 210 incorporated typed predictions, three reuse existing triples. Fourteen distinct preferred-label refinements were applied. Five other label suggestions lost specificity or changed the denoted unit. Q014/T1–T2 passed individual validation. Q020 uses the publication’s explicit HYPE release shorthand and general-model description through a separate offline disposition. Both original failed receipts remain intact.
 
-Orders 55 and 60 are recorded in the [structural trajectory](../../results/metrics/trajectory.md). Structural metrics count physical nodes and edges. For consolidation, each unmapped source-local representative and each materialized group counts once against the fixed Order 55 denominator. The full graph retains 201,888 source-local nodes and adds 1,657 canonical nodes, representing 195,522 logical entities. Step 15 has not started.
+Orders 55 and 60 are recorded in the [structural trajectory](../../results/metrics/trajectory.md). Structural metrics count physical nodes and edges. For consolidation, each unmapped source-local representative and each materialized group counts once against the fixed Order 55 denominator. The full graph retains 201,888 source-local nodes and adds 1,657 canonical nodes, representing 195,522 logical entities.
 
 ## Step 14 confirmatory human evaluation
 
