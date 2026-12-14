@@ -1,8 +1,10 @@
 # CODEX_HANDOFF.md
 
-## Step 15 offline component prepared
+## Step 15 offline v2 accepted, Neo4j importer prepared
 
-Step 14 is closed at `3f857c409af47328b55198f0d77d5ea0e3ae5ccf`. The [offline assembly interface and prerequisites](../study2_step15_assembly.md) are prepared. Step 15 remains open. The researcher-terminal run is pending. From the repository root in `multigranular-kg`, run `python -m src.assembly.step15 build` with a fresh `var/study2_step15/assembly/v1/` destination. Inspect the summary and any unresolved IDs before using the package. No Order 70, importer or exporter has run.
+The researcher-terminal run of `343e848464d7f9cdd29293a6ad0263d4cc6537d2` produced the accepted [offline assembly](../study2_step15_assembly.md) at `var/study2_step15/assembly/v2/` with all 203,545 nodes and 331,745 edges resolved, zero unresolved and exit 0. Preserve the failed v1 attempt and accepted v2. Step 14 remains closed.
+
+The [Neo4j importer and verifier](../study2_step15_neo4j.md) pin v2 and select `multigranularkg`. From the repository root in the existing `multigranular-kg` environment, run `python -m src.assembly.neo4j_import import` followed by `python -m src.assembly.neo4j_import verify`. Only offline checks have run. Researcher-terminal loading and verification remain pending. Step 15 remains open. No RDF export or Order 70 measurement has run.
 
 ## Step 14 production alignment materialized offline
 
