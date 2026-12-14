@@ -102,8 +102,9 @@ class Rows(list):
 class Session:
     """Model transaction results in memory. No driver or socket is opened."""
 
-    def __init__(self):
+    def __init__(self, *, cypher25=False):
         self.stored = {"nodes": {}, "edges": {}}
+        self.cypher25 = cypher25
         self.writes = []
         self.constraints = []
 
@@ -124,10 +125,12 @@ class Session:
         """Return physical labels and endpoints separately from properties."""
         if query.startswith("CREATE CONSTRAINT"):
             self.writes.append(query)
+            entity = "NODE" if "-[" not in query else "RELATIONSHIP"
+            constraint = "UNIQUENESS" if entity == "NODE" else "RELATIONSHIP_UNIQUENESS"
             self.constraints.append(
                 dict(
-                    type="UNIQUENESS" if "-[" not in query else "RELATIONSHIP_UNIQUENESS",
-                    entityType="NODE" if "-[" not in query else "RELATIONSHIP",
+                    type=f"{entity}_PROPERTY_UNIQUENESS" if self.cypher25 else constraint,
+                    entityType=entity,
                     labelsOrTypes=[query.split("`")[1]],
                     properties=["id"],
                 )
@@ -351,6 +354,32 @@ class Neo4jContracts(TestCase):
             self.assertEqual(session.call_args.kwargs["database"], "multigranularkg")
             self.assertEqual(session.call_args.kwargs["default_access_mode"], loader.READ_ACCESS)
             self.assertNotIn(config["NEO4J_PASSWORD"], str(failure.exception))
+
+    def test_constraint_formats_on_import_and_verify(self):
+        """Both Cypher 5 and 25 report usable node and relationship uniqueness."""
+        for version in (5, 25):
+            with self.subTest(cypher=version):
+                self.session = Session(cypher25=version == 25)
+                self.run_action()
+                self.run_action("verify")
+
+    def test_nonqualifying_constraints(self):
+        """One invalid row cannot cover an expected stable-ID constraint."""
+        loader.schema(self.session, self.graph, True)
+        original = self.session.constraints
+        for change in (
+            dict(type="NODE_PROPERTY_EXISTENCE"),
+            dict(type="RELATIONSHIP_PROPERTY_UNIQUENESS"),
+            dict(entityType="RELATIONSHIP"),
+            dict(labelsOrTypes=["Other"]),
+            dict(labelsOrTypes=["Tool", "Other"]),
+            dict(properties=["other"]),
+            dict(properties=["id", "other"]),
+        ):
+            with self.subTest(change=change):
+                self.session.constraints = [dict(original[0], **change), *original[1:]]
+                with self.assertRaisesRegex(loader.ImportFailure, "Missing stable-ID constraints"):
+                    loader.schema(self.session, self.graph, False)
 
     def test_missing_constraints_or_member_traversal_fail(self):
         """Verification must inspect constraints and the canonical member path."""

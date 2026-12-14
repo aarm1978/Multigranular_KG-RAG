@@ -81,12 +81,17 @@ def schema(session, graph: dict, create: bool) -> None:
             if create:
                 pattern = f"(v:{token})" if entity == "NODE" else f"()-[v:{token}]-()"
                 session.run(f"CREATE CONSTRAINT IF NOT EXISTS FOR {pattern} REQUIRE v.id IS UNIQUE").consume()
+    # SHOW CONSTRAINTS uses entity-specific PROPERTY_UNIQUENESS names in Cypher 25.
+    uniqueness = {
+        "NODE": {"UNIQUENESS", "NODE_UNIQUENESS", "NODE_PROPERTY_UNIQUENESS"},
+        "RELATIONSHIP": {"RELATIONSHIP_UNIQUENESS", "RELATIONSHIP_PROPERTY_UNIQUENESS"},
+    }
     found = set()
     for row in session.run("SHOW CONSTRAINTS YIELD type, entityType, labelsOrTypes, properties"):
-        if row["type"] in ("UNIQUENESS", "NODE_UNIQUENESS", "RELATIONSHIP_UNIQUENESS") and row[
-            "properties"
-        ] == ["id"]:
-            found.update((row["entityType"], name) for name in row["labelsOrTypes"])
+        entity = row["entityType"]
+        names = row["labelsOrTypes"] or []
+        if row["type"] in uniqueness.get(entity, ()) and row["properties"] == ["id"] and len(names) == 1:
+            found.add((entity, names[0]))
     check(expected <= found, "Missing stable-ID constraints")
 
 
