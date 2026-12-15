@@ -1,10 +1,12 @@
 # CODEX_HANDOFF.md
 
-## Step 15 offline v2 accepted, Neo4j importer prepared
+## Step 15 v2 and Neo4j verification accepted, offline source links prepared
 
 The researcher-terminal run of `343e848464d7f9cdd29293a6ad0263d4cc6537d2` produced the accepted [offline assembly](../study2_step15_assembly.md) at `var/study2_step15/assembly/v2/` with all 203,545 nodes and 331,745 edges resolved, zero unresolved and exit 0. Preserve the failed v1 attempt and accepted v2. Step 14 remains closed.
 
-The [Neo4j importer and verifier](../study2_step15_neo4j.md) pin v2 and select `multigranularkg`. From the repository root in the existing `multigranular-kg` environment, run `python -m src.assembly.neo4j_import import` followed by `python -m src.assembly.neo4j_import verify`. Only offline checks have run. Researcher-terminal loading and verification remain pending. Step 15 remains open. No RDF export or Order 70 measurement has run.
+The researcher accepted the [Neo4j import and verification](../study2_step15_neo4j.md) of v2 in `multigranularkg` at checkpoint `c57265a0b5a0dd5a40d0641d44f91912afcda094` with 203,545 nodes, 331,745 edges and 378 isolates.
+
+The bounded prospective [source-link derivative](../study2_step15_source_links.md) is prepared for researcher-terminal execution. In `multigranular-kg`, run `python -m src.assembly.source_links build` then `python -m src.assembly.source_links verify`. Review the delta and unresolved cases under `var/study2_step15/source-links/v1/` separately from isolation. No derivative corpus run or database update has been performed here. Step 15 remains open. RDF export and Order 70 remain pending.
 
 ## Step 14 production alignment materialized offline
 

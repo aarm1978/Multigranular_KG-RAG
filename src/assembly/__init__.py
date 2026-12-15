@@ -24,7 +24,17 @@ class Assembly:
         for name in ("snapshot.json", INDEX, "summary.json"):
             if sha256_file(root / name) != self.manifest["outputHashes"][name]:
                 raise ValueError("OUTPUT_DRIFT:" + name)
-        if self.manifest["outputHashes"]["snapshot.json"] != self.manifest["inheritedGraphSha256"]:
+        if "derivative" in self.manifest:
+            from src.assembly.neo4j_properties import MANIFEST, PACKAGE
+            from src.assembly.source_policy import POLICY
+
+            if (
+                self.manifest["derivative"] != POLICY
+                or self.manifest["inputHashes"].get(str(PACKAGE / "manifest.json")) != MANIFEST
+                or sha256_file(root / "edge-delta.jsonl") != self.manifest["outputHashes"]["edge-delta.jsonl"]
+            ):
+                raise ValueError("SOURCE_LINK_DRIFT")
+        elif self.manifest["outputHashes"]["snapshot.json"] != self.manifest["inheritedGraphSha256"]:
             raise ValueError("GRAPH_DRIFT")
         summary = json.loads((root / "summary.json").read_bytes())
         if summary["complete"] is not True or summary["unresolved"] != 0:
