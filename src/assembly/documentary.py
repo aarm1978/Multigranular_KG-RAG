@@ -92,11 +92,24 @@ def check_span(root: dict, span: list, evidence: dict) -> None:
     """Cross-check the resolver's literal coordinates with an independent inventory owner."""
     doc, start, end, h = span
     check_document(root, doc)
-    require(
-        evidence["sourceArtifactID"] == doc[1] and evidence.get("canonicalArtifactID", doc[1]) == doc[1],
-        "WRONG_DOCUMENT_OWNER",
-    )
-    require(evidence.get("authorityTextSha256", doc[-1]) == doc[-1], "WRONG_DOCUMENT_REVISION")
+    # Nonpublication ownership comes from the pinned request in Sources.span.
+    # Identifiers copied onto the quote are additional consistency checks.
+    family, owner = doc[:2]
+    if family == "publications":
+        require("sourceArtifactID" in evidence, "MISSING_PUBLICATION_ID")
+        if "sourceArtifact" in evidence:
+            require(evidence["sourceArtifact"] == owner, "WRONG_DOCUMENT_OWNER")
+    if "artifactFamily" in evidence:
+        require(evidence["artifactFamily"] == family, "WRONG_DOCUMENT_FAMILY")
+    for field in ("sourceArtifactID", "canonicalArtifactID", "canonicalPaperID"):
+        if field in evidence:
+            require(evidence[field] == owner, "WRONG_DOCUMENT_OWNER:" + field)
+    if family == "hydroshare" and "resource_id" in evidence:
+        require(evidence["resource_id"] == owner, "WRONG_DOCUMENT_OWNER:resource_id")
+    if family == "github" and "repo_id" in evidence:
+        require(f"github:repo:{evidence['repo_id']}" == owner, "WRONG_DOCUMENT_OWNER:repo_id")
+    if "authorityTextSha256" in evidence:
+        require(evidence["authorityTextSha256"] == doc[-1], "WRONG_DOCUMENT_REVISION")
     text = evidence["evidenceText"]
     require(
         text.strip()
@@ -222,14 +235,20 @@ class Documents:
     def native(self, s: dict):
         """Re-read the pinned source units and check every occurrence, including connected ones."""
         row = s["record"]
-        require(row["graphID"] == s["original"], "OCCURRENCE_DRIFT")
-        spans = provenance.native(row, self.sources, self.pin)["spans"]
-        require(spans == s["spans"], "SPAN_DRIFT:" + s["original"])
-        n = row["nativeRecord"]
-        for span, e in zip(spans, n.get("evidenceOccurrences", n.get("boundEvidence")), strict=True):
-            owner = self.resolve(span[0])
-            check_span(self.roots[owner], span, e)
-            yield owner, span, e
+        family = row["provenance"]["family"]
+        original = s["original"]
+        try:
+            require(row["graphID"] == original, "OCCURRENCE_DRIFT")
+            spans = provenance.native(row, self.sources, self.pin)["spans"]
+            require(spans == s["spans"], "SPAN_DRIFT")
+            n = row["nativeRecord"]
+            for span, e in zip(spans, n.get("evidenceOccurrences", n.get("boundEvidence")), strict=True):
+                owner = self.resolve(span[0])
+                check_span(self.roots[owner], span, e)
+                yield owner, span, e
+        except (ValueError, LookupError, TypeError) as exc:
+            reason = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+            raise ValueError(f"NATIVE_BINDING:{family}:{original}:{reason}") from None
 
     def edge_owners(self, s: dict) -> set:
         """Use assertion support only. Alignment hypotheses cannot certify a documentary path."""

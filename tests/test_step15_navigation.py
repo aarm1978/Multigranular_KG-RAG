@@ -14,7 +14,8 @@ import yaml
 from src.assembly import Assembly, INDEX, VERSION
 from src.assembly import navigation as nav
 from src.assembly.documentary import BASE, PARENT, Documents
-from src.evaluation.step14_extraction_duplicates import digest
+from src.evaluation.step14_extraction_duplicates import Sources, digest
+from src.evaluation.step14_semantic_candidates import token
 from src.evaluation.step14_identity_preview import encoded, sha
 
 
@@ -294,3 +295,164 @@ class Navigation(TestCase):
                 (child / "manifest.json").write_bytes(encoded(manifest))
                 with self.assertRaisesRegex(ValueError, "RECORD_DRIFT"):
                     replay()
+
+
+class NativeEvidence(TestCase):
+    """Replay the accepted evidence layouts through real source readers on miniature files."""
+
+    def setUp(self):
+        """Keep each request and publication unit local to this test."""
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+
+    def fixture(self, family: str):
+        """Build a pinned request or publication unit and a separate curated inventory entry."""
+        text = "A literal passage."
+        h = digest(text)
+        quote = "literal"
+        evidence = dict(sourceUnitID="u", evidenceText=quote, evidenceHash=digest(quote))
+        pr = dict(family=family)
+        unit = dict(sourceUnitID="u", text=text)
+        inventories = []
+        if family == "publications":
+            owner = "https://doi.org/10.1234/test"
+            path = self.folder / "paper.md"
+            path.write_bytes(text.encode())
+            unit.update(
+                canonicalArtifactID=owner,
+                textHash=h,
+                sourceFile=str(path),
+                rawFileSha256=h,
+                canonicalTextSha256=h,
+                startOffsetInDocument=0,
+                endOffsetInDocument=len(text),
+            )
+            inventory = self.folder / "units.jsonl"
+            inventory.write_bytes(encoded(unit))
+            inventories.append(inventory)
+            evidence.update(
+                valid=True,
+                canonicalPaperID=owner,
+                sourceArtifactID=owner,
+                sourceUnitTextHash=h,
+                startOffsetInDocument=2,
+                endOffsetInDocument=9,
+                startOffsetInUnit=2,
+                endOffsetInUnit=9,
+            )
+            root = dict(original="paper", artifact=owner, revision=str(path), rawFileSha256=h)
+            native = dict(evidenceOccurrences=[evidence])
+        else:
+            unit.update(authorityTextSha256=h)
+            evidence.update(
+                artifactFamily=family, startOffsetInAuthority=2, endOffsetInAuthority=9, authorityTextSha256=h
+            )
+            if family == "hydroshare":
+                # Abstract records have canonicalArtifactID and resource_id but no sourceArtifactID.
+                owner = "a" * 32
+                revision = "sha256:" + "b" * 64
+                evidence.update(
+                    canonicalArtifactID=owner,
+                    resource_id=owner,
+                    snapshotID=revision,
+                    sourceField="abstract",
+                    expectedAuthorityTextSha256=h,
+                )
+                artifact = "hydroshare:" + owner
+            elif family == "github":
+                owner, revision = "github:repo:32", "a" * 40
+                artifact = "https://github.com/team/repo"
+                evidence.update(
+                    sourceArtifactID=owner,
+                    canonicalArtifactID=owner,
+                    repo_id=32,
+                    frozenCommitSha=revision,
+                    path="README.md",
+                    cellIndex=None,
+                )
+            else:
+                owner, revision = "hub:page:1", h
+                artifact = "https://hub.ciroh.org/docs/test"
+                evidence.update(sourceArtifactID=owner, canonical_url=artifact, content_sha256=h)
+            root = dict(original=owner, artifact=artifact, revision=revision)
+            request = dict(owner=dict(endpointID=owner), sourceUnits=[unit])
+            view = dict(originalReplay=dict(requestResult=dict(request=request)))
+            path = self.folder / "owner.json"
+            path.write_bytes(encoded(dict(groupReports=[dict(requestID="r", nativeValidationView=view)])))
+            pr.update(path=str(path), sha256=sha(path), requestID="r")
+            native = dict(boundEvidence=[evidence])
+
+        def pin(path: Path, expected=None):
+            """Check the request digest or publication raw-file pin."""
+            if expected is not None:
+                self.assertEqual(sha(path), expected)
+            return path
+
+        docs = Documents.__new__(Documents)
+        docs.pin = pin
+        with patch("src.evaluation.step14_extraction_duplicates.PUBLICATION_UNITS", inventories):
+            docs.sources = Sources(pin)
+        docs.alias = {(family, owner): "retained"}
+        docs.roots = {"retained": dict(root, family=family, retained="retained")}
+        row = dict(graphID="original", provenance=pr, nativeRecord=native, nativeRecordSha256=token(native))
+        support = dict(original="original", record=row, spans=[docs.sources.span(evidence, pr)])
+        return docs, support, evidence
+
+    def test_family_round_trip(self):
+        """Use pinned owner coordinates without mutating or supplementing the original quote."""
+        for family in ("hydroshare", "github", "ciroh_hub", "publications"):
+            with self.subTest(family=family):
+                docs, s, e = self.fixture(family)
+                before = deepcopy(s)
+                ((owner, span, bound),) = docs.native(s)
+                self.assertEqual(owner, "retained")
+                node, entity, source = nav.bridge("entity", owner, docs.roots[owner], span, bound)
+                self.assertEqual(node["attributes"]["evidenceText"], "literal")
+                self.assertEqual((entity["source"], source["source"]), ("entity", "retained"))
+                self.assertEqual(s, before)
+                if family == "hydroshare":
+                    self.assertNotIn("sourceArtifactID", e)
+
+    def test_conflicts_and_invalid_coordinates(self):
+        """Rehash the fixture so the resolver and inventory checks themselves must reject drift."""
+        for family, field, value in [
+            ("hydroshare", "sourceArtifactID", "other"),
+            ("hydroshare", "canonicalArtifactID", None),
+            ("hydroshare", "resource_id", "other"),
+            ("hydroshare", "snapshotID", "stale"),
+            ("hydroshare", "authorityTextSha256", "stale"),
+            ("hydroshare", "evidenceHash", "bad"),
+            ("hydroshare", "startOffsetInAuthority", 3),
+            ("github", "repo_id", 33),
+            ("github", "canonicalArtifactID", "other"),
+            ("ciroh_hub", "sourceArtifactID", "other"),
+            ("publications", "canonicalPaperID", "other"),
+            ("publications", "sourceArtifactID", "other"),
+        ]:
+            with self.subTest(family=family, field=field):
+                docs, s, e = self.fixture(family)
+                e[field] = value
+                row = s["record"]
+                row["nativeRecordSha256"] = token(row["nativeRecord"])
+                with self.assertRaisesRegex(ValueError, f"NATIVE_BINDING:{family}:original:") as result:
+                    list(docs.native(s))
+                self.assertNotIn("literal", str(result.exception))
+
+    def test_inventory_mismatch(self):
+        """Request-derived ownership and revision must still match the independent root."""
+        for key in ("original", "revision"):
+            docs, s, _ = self.fixture("hydroshare")
+            docs.roots["retained"][key] = "other"
+            with self.assertRaisesRegex(ValueError, "NATIVE_BINDING:hydroshare:original:WRONG_DOCUMENT"):
+                list(docs.native(s))
+
+    def test_publication_requires_both_identifiers(self):
+        """The publication unit cannot substitute for an omitted publication identity."""
+        for field in ("canonicalPaperID", "sourceArtifactID"):
+            docs, s, e = self.fixture("publications")
+            del e[field]
+            row = s["record"]
+            row["nativeRecordSha256"] = token(row["nativeRecord"])
+            with self.assertRaisesRegex(ValueError, "NATIVE_BINDING:publications:original:"):
+                list(docs.native(s))
