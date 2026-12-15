@@ -1,6 +1,14 @@
 # CODEX_HANDOFF.md
 
-## Step 15 Neo4j accepted, offline RDF prepared
+## Study 2 Step 15 CLOSED / ACCEPTED (2026-12-14)
+
+The [final assembly](../study2_step15_assembly.md) is `var/study2_step15/source-navigation/v1/` (manifest SHA-256 `51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3`). Both the operational Neo4j database `multigranularkg` and the [interoperable RDF package](../study2_step15_rdf.md) at `var/study2_step15/rdf/v1/` (manifest SHA-256 `10ab2235db219de3633c35e6bc2e5fcf270427ae2f7725b14a758f1e594705f7`) match its 203,603 nodes and 332,490 directed edges.
+
+On 2026-12-14 the researcher completed RDF build and verify from `a514033a1f75d2ed8f73d7d09f797bd42a6ef23b`. Both returned `status=ok` and exit 0. The 1,717,468 auxiliary RDF resources and 17,522,856 total quads are serialization counts. Preserve the 86 authority-only cases and the Hub Paper’s bibliographic hold.
+
+Step 14 remains closed. Steps 16–18 are pending. Order 70 belongs to Step 16 and has not been calculated.
+
+### Step 15 acceptance history
 
 The researcher-terminal run of `343e848464d7f9cdd29293a6ad0263d4cc6537d2` produced the accepted [offline assembly](../study2_step15_assembly.md) at `var/study2_step15/assembly/v2/` with all 203,545 nodes and 331,745 edges resolved, zero unresolved and exit 0. Preserve the failed v1 attempt and accepted v2. Step 14 remains closed.
 
@@ -11,8 +19,6 @@ The researcher verified and accepted [source-links/v1](../study2_step15_source_l
 The researcher built and verified [source-navigation/v1](../study2_step15_navigation.md) from `7191b3eeaa320cf555a12967dcd31799e16a3b0f`. The accepted package is complete with zero unresolved navigation bindings, 203,603 nodes and 332,490 edges. Its 58 spans and 208 hasEvidence edges cover 150 missing owner paths. The Hub Paper has documentary access and retains its semantic hold. Preserve all accepted packages.
 
 The researcher completed and accepted the [Neo4j upgrade and verify-navigation](../study2_step15_neo4j.md) from `259adaf0e5e80526ad18aa0768a2ed0377745ef1` with 203,603 nodes, 332,490 edges, zero isolates, 204,455 documentary paths, 150 bridges, 1,657 canonicals and `hubPaperBridge=true`.
-
-The [offline RDF exporter and verifier](../study2_step15_rdf.md) are prepared for the accepted source-navigation/v1 package. Step 15 remains open pending researcher-terminal `python -m src.assembly.rdf build` and `python -m src.assembly.rdf verify` in `multigranular-kg`. Only focused offline tests have run here. Preserve earlier packages. Step 14 remains closed and Order 70 remains pending.
 
 ## Step 14 production alignment materialized offline
 

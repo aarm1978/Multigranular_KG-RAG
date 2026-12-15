@@ -1,6 +1,36 @@
 # Step 15 offline RDF export
 
-From the repository root, keep the accepted [source-navigation/v1](study2_step15_navigation.md) package available. Use the existing environment with RDFLib 7.6.0. Allow space for uncompressed UTF-8 N-Quads including complete evidence and repeated supports.
+## Step 15 CLOSED / ACCEPTED (2026-12-14)
+
+The researcher ran build and verify from `a514033a1f75d2ed8f73d7d09f797bd42a6ef23b` with RDFLib 7.6.0. Both returned `status=ok` and exit 0. The accepted interoperable package at `var/study2_step15/rdf/v1/` and the operational Neo4j database `multigranularkg` match the [final assembly](study2_step15_assembly.md) at `var/study2_step15/source-navigation/v1/` (manifest SHA-256 `51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3`).
+
+| Scope | Accepted count |
+|---|---:|
+| Original KG nodes | 203,603 |
+| Original KG directed edges | 332,490 |
+| Attribute resources | 452,485 |
+| Support resources | 563,587 |
+| Direct evidence items | 701,227 |
+| Review evidence items | 169 |
+| Total auxiliary RDF resources | 1,717,468 |
+| Total N-Quads statements | 17,522,856 |
+
+RDF counts each direct evidence item, including declarations without a text field. Neo4j `literalOccurrences` counts occurrences of string-valued `evidenceText` in direct evidence. Repetitions count individually. The 169 review items remain separate from direct support.
+
+The RDF alone preserves recorded evidence, source bindings and assertion associations. It does not embed the entire corpus. The 86 authority-only cases retain their locators. The Hub Paper retains its documentary bridge and bibliographic hold `NO_PUBLICATION_LINK_DOI_OR_CITATION`.
+
+The RDF manifest pin and its recorded output hashes follow.
+
+| File | SHA-256 |
+|---|---|
+| `manifest.json` | `10ab2235db219de3633c35e6bc2e5fcf270427ae2f7725b14a758f1e594705f7` |
+| `ciroh_ontology.owl` | `cf318846d977f894dad1caa07d390e2ac2253bd2a6f8ecd1e1e43058891dc89a` |
+| `data.nq` | `ddafd451770423c0accd470cef5aaecc99d639299234fd6c76ea2a61c33d9891` |
+| `summary.json` | `e1f8a151667d599cfea4ac794a24d1247da2fc5945c2c05021d67b2d1f9c6164` |
+
+## Historical execution commands
+
+Preserve the accepted output directory. These commands document the accepted run. From the repository root, keep the accepted [source-navigation/v1](study2_step15_navigation.md) package available. Use the existing environment with RDFLib 7.6.0. Allow space for uncompressed UTF-8 N-Quads including complete evidence and repeated supports.
 
 ```sh
 micromamba activate multigranular-kg
@@ -10,7 +40,7 @@ python -m src.assembly.rdf verify
 
 Build requires a fresh `var/study2_step15/rdf/v1/`. It stages `data.nq`, a byte-identical `ciroh_ontology.owl`, `summary.json` and `manifest.json` together. Both commands check the navigation manifest against `NAVIGATION`, open the hash-verified Assembly and validate signatures against the pinned v0.1.9 spec. The manifest records the navigation, spec, OWL and output hashes. No imports are fetched.
 
-Expect progress every 20,000 records, exit 0 and matching final JSON counts with `status=ok`, 203,603 nodes and 332,490 edges. The separate auxiliary count covers attribute, support, direct evidence and review evidence resources. Quad counts exclude comments and the separate OWL. Verification independently parses the emitted terms, including graph names, types, typed attributes, directed triples, proof roles, associations, ordinals, literal values and exact JSON. It rejects missing, extra or duplicate quads. Both commands hold the accepted snapshot in memory and stream proofs one record at a time. Preserve snapshot order and the `# end` record delimiters for package verification.
+Both commands report progress every 20,000 records. The separate auxiliary count covers attribute, support, direct evidence and review evidence resources. Quad counts exclude comments and the separate OWL. Verification independently parses the emitted terms, including graph names, types, typed attributes, directed triples, proof roles, associations, ordinals, literal values and exact JSON. It rejects missing, extra or duplicate quads. Both commands hold the accepted snapshot in memory and stream proofs one record at a time. Preserve snapshot order and the `# end` record delimiters for package verification.
 
 ## Dataset contract
 
