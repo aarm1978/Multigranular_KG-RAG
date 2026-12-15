@@ -532,3 +532,17 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 ## Step 14 scoped consolidation reporting
 
 The eight embedding-discovery classes were defined before embedding execution. The combined CR is a retrospective descriptive summary of the frozen full-graph results. It shows how much consolidation occurred among all representatives in those classes, including those left unconsolidated, regardless of discovery or acceptance route. Summing the logical counts before division weights each baseline representative equally. The global CR remains the whole-graph measure. Neither ratio estimates embedding effectiveness or identity accuracy. [Embedding preflight](study2_step14_embedding_preflight.md) · [Counts and ratios](../results/metrics/trajectory.md#consolidation-within-the-embedding-discovery-classes)
+
+## Step 16 Order 70 decision before measurement (2026-12-15)
+
+The researcher retains each view’s fixed Order 55 identity population for comparable
+after-assembly CR. Count each unmapped representative and each materialized canonical
+group once. Apply this rule globally, per class and to the pooled eight classes above.
+A class without an Order 55 population has `CR=null` (not applicable because the
+baseline denominator is absent).
+
+Measure the accepted [source-navigation graph](study2_step15_navigation.md) under
+the existing structural counting and file-inventory policies. Include all 58 added
+EvidenceSpan nodes and their 208 hasEvidence edges in the physical graph. Report
+these provenance-only additions separately from the 537 source links. They add no
+identity mentions or referents. Historical measurements and decisions remain fixed.

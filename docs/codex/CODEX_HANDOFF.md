@@ -1,5 +1,9 @@
 # CODEX_HANDOFF.md
 
+## Study 2 Step 16 OPEN — Order 70 consumer prepared (2026-12-15)
+
+Steps 1–15 remain closed within their accepted scopes. The [Order 70 decision](../evaluation_decisions.md#step-16-order-70-decision-before-measurement-2026-12-15) and offline consumer are prepared. Full measurement remains pending in the researcher terminal. From the repository root in `multigranular-kg`, run `python -m src.evaluation.step16_order70` with the accepted navigation package, assembly/v2 manifest, Step 14 deduplicated and materialized inputs and tracked metrics in place. The fresh destination `var/study2_step16/order70/v1/` will contain `step16_final_assembled.json`, `summary.json` and a `trajectory.md` preview. No result has been promoted.
+
 ## Study 2 Step 15 CLOSED / ACCEPTED (2026-12-14)
 
 The [final assembly](../study2_step15_assembly.md) is `var/study2_step15/source-navigation/v1/` (manifest SHA-256 `51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3`). Both the operational Neo4j database `multigranularkg` and the [interoperable RDF package](../study2_step15_rdf.md) at `var/study2_step15/rdf/v1/` (manifest SHA-256 `10ab2235db219de3633c35e6bc2e5fcf270427ae2f7725b14a758f1e594705f7`) match its 203,603 nodes and 332,490 directed edges.
