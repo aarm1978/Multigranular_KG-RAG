@@ -1,8 +1,8 @@
 # CODEX_HANDOFF.md
 
-## Study 2 Step 16 OPEN — Order 70 consumer prepared (2026-12-15)
+## Study 2 Step 16 OPEN — Order 70 measured and promoted (2026-12-15)
 
-Steps 1–15 remain closed within their accepted scopes. The [Order 70 decision](../evaluation_decisions.md#step-16-order-70-decision-before-measurement-2026-12-15) and offline consumer are prepared. Full measurement remains pending in the researcher terminal. From the repository root in `multigranular-kg`, run `python -m src.evaluation.step16_order70` with the accepted navigation package, assembly/v2 manifest, Step 14 deduplicated and materialized inputs and tracked metrics in place. The fresh destination `var/study2_step16/order70/v1/` will contain `step16_final_assembled.json`, `summary.json` and a `trajectory.md` preview. No result has been promoted.
+The researcher ran and reviewed Order 70 at `1b9f91817f429d2b4679edd27e7cfb3830b16119` (exit 0). The [promoted trajectory](../../results/metrics/trajectory.md#order-70-consolidation) records unchanged consolidation from Order 60. Report the full KG CR **0.968468** and pooled eight-class CR **0.475994** together under the [manuscript reporting decision](../evaluation_decisions.md#order-70-manuscript-reporting). The original run remains at `var/study2_step16/order70/v1/`. Applicable E-01–E-26 instance checks and intrinsic-evidence synthesis remain pending. Steps 1–15 remain closed within their accepted scopes.
 
 ## Study 2 Step 15 CLOSED / ACCEPTED (2026-12-14)
 
@@ -10,7 +10,7 @@ The [final assembly](../study2_step15_assembly.md) is `var/study2_step15/source-
 
 On 2026-12-14 the researcher completed RDF build and verify from `a514033a1f75d2ed8f73d7d09f797bd42a6ef23b`. Both returned `status=ok` and exit 0. The 1,717,468 auxiliary RDF resources and 17,522,856 total quads are serialization counts. Preserve the 86 authority-only cases and the Hub Paper’s bibliographic hold.
 
-Step 14 remains closed. Steps 16–18 are pending. Order 70 belongs to Step 16 and has not been calculated.
+At Step 15 acceptance, Step 14 was closed and Steps 16–18 were pending.
 
 ### Step 15 acceptance history
 

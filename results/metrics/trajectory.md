@@ -2,9 +2,24 @@
 
 This report implements the cumulative internal trajectory from `docs/evaluation_decisions.md`. Both variants are always reported. The full graph is the primary description of the actual KG product; the filtered view is a sensitivity analysis and does not alter graph content.
 
+## Order 70 consolidation
+
+**The full KG retained 195,522 logical referents (CR 0.968468). The eight embedding-discovery classes retained 5,760 (pooled CR 0.475994).** Assembly preserved the consolidation achieved at Order 60 in every baseline class. Each unmapped representative and each materialized canonical group counts once against the fixed Order 55 population.
+
+| Scope | Order 55 representatives | Order 60 logical referents | Order 70 logical referents | Order 60 CR | Order 70 CR | Reduction from Order 55 |
+|---|---:|---:|---:|---:|---:|---:|
+| Full KG | 201,888 | 195,522 | 195,522 | 0.968468 | 0.968468 | 6,366 (3.15%) |
+| Eight embedding-discovery classes pooled | 12,101 | 5,760 | 5,760 | 0.475994 | 0.475994 | 6,341 (52.40%) |
+
+The eight classes comprise **5.99%** of the Order 55 population and account for **99.61%** of the reduction in logical referents. The remaining 25 reductions occurred in DatasetResource (11), Paper (7) and Repository (7). Within the eight classes, reductions ranged from 4.07% for Workflow to 59.93% for ProcessBasedModel. See the [class breakdown](#consolidation-within-the-embedding-discovery-classes).
+
+The [discovery scope](../../docs/study2_step14_embedding_preflight.md) was defined prospectively. The pooled CR is a retrospective descriptive analysis. It divides summed logical counts by summed baseline counts and includes every representative in scope, even those left unconsolidated, regardless of discovery or acceptance route. Neither CR estimates identity accuracy or isolates the effect of embeddings.
+
+**File-inventory-excluded sensitivity.** At both Orders 60 and 70, 189,187 baseline representatives yielded 182,821 logical referents, a reduction of 6,366 (3.36%) and CR of 0.966351. This view tests the effect of excluding file inventories across the graph.
+
 ## Table A — Full KG
 
-Primary description of the complete deterministic KG at each construction point.
+Primary description of the complete KG at each construction point.
 
 | Construction point | Nodes | Edges | Information density | Informative attributes per node | Incident edges per node | Relational richness | Consolidation ratio |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -15,6 +30,7 @@ Primary description of the complete deterministic KG at each construction point.
 | + Accepted semantics and approved derivations (pre-alignment) | 215653 | 337562 | 4.471021 | 1.340417 | 3.130603 | 1.617979 | 1.000000 (mention level pre consolidation) |
 | step14 exact deduplicated | 201888 | 323515 | 4.568523 | 1.363627 | 3.204896 | 1.654269 | 1.000000 (mention level pre consolidation) |
 | step14 materialized | 203545 | 331745 | 4.612199 | 1.352526 | 3.259672 | 1.689597 | 0.968468 (mapped representatives counted once per canonical group) |
+| Final assembled KG | 203603 | 332490 | 4.618773 | 1.352711 | 3.266062 | 1.693369 | 0.968468 (mapped representatives counted once per canonical group) |
 
 ## Table B — File-inventory-excluded sensitivity analysis
 
@@ -29,6 +45,7 @@ Sensitivity analysis only. File-inventory entities remain legitimate content in 
 | + Accepted semantics and approved derivations (pre-alignment) | 202952 | 324619 | 4.495861 | 1.296888 | 3.198973 | 1.653825 | 1.000000 (mention level pre consolidation) |
 | step14 exact deduplicated | 189187 | 310572 | 4.601717 | 1.318489 | 3.283228 | 1.695159 | 1.000000 (mention level pre consolidation) |
 | step14 materialized | 190844 | 318802 | 4.648011 | 1.307041 | 3.340970 | 1.732483 | 0.966351 (mapped representatives counted once per canonical group) |
+| Final assembled KG | 190902 | 319547 | 4.655011 | 1.307252 | 3.347760 | 1.736493 | 0.966351 (mapped representatives counted once per canonical group) |
 
 ## Table C — Sensitivity effect
 
@@ -43,6 +60,7 @@ Every delta is `file_inventory_excluded − full`. Parenthesized values are perc
 | + Accepted semantics and approved derivations (pre-alignment) | 12701 | 12943 | 5.889554% | +0.024840 (+0.556%) | -0.043529 (-3.247%) | +0.068370 (+2.184%) | +0.035846 (+2.215%) | +0.000000 (+0.000%) |
 | step14 exact deduplicated | 12701 | 12943 | 6.291112% | +0.033194 (+0.727%) | -0.045138 (-3.310%) | +0.078332 (+2.444%) | +0.040890 (+2.472%) | +0.000000 (+0.000%) |
 | step14 materialized | 12701 | 12943 | 6.239898% | +0.035812 (+0.776%) | -0.045485 (-3.363%) | +0.081298 (+2.494%) | +0.042886 (+2.538%) | -0.002117 (-0.219%) |
+| Final assembled KG | 12701 | 12943 | 6.238120% | +0.036238 (+0.785%) | -0.045459 (-3.361%) | +0.081698 (+2.501%) | +0.043124 (+2.547%) | -0.002117 (-0.219%) |
 
 ## Counting Policy
 
@@ -80,3 +98,17 @@ The full-graph counts below include every unconsolidated representative. Each ro
 | ProcessBasedModel | 2,401 | 962 | 0.400666 | 1,439 | 59.93% |
 | StatisticalModel | 243 | 150 | 0.617284 | 93 | 38.27% |
 | Eight classes combined | 12,101 | 5,760 | 0.475994 | 6,341 | 52.40% |
+
+## Order 70 assembly contribution and provenance
+
+The [accepted assembly](../../docs/study2_step15_assembly.md) added 58 EvidenceSpan nodes and 745 edges to Order 60, comprising 537 source links and 208 hasEvidence edges. Both physical views include these additions. The spans and hasEvidence edges provide documentary access. EvidenceSpan has no Order 55 population, so its comparable CR is null. The 86 authority-only bindings remain separate. The Hub Paper retains its bibliographic hold `NO_PUBLICATION_LINK_DOI_OR_CITATION` despite its documentary bridge.
+
+The researcher ran and reviewed Order 70 on 2026-12-15 at commit `1b9f91817f429d2b4679edd27e7cfb3830b16119` (exit 0). Promotion preserved the [metric JSON](snapshots/step16_final_assembled.json) byte-for-byte. The runtime summary remains local.
+
+| Artifact | SHA-256 |
+|---|---|
+| Source-navigation v1 manifest | `51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3` |
+| Assembly snapshot | `f246e3a5ff8cf0652b8e70ac09210da9ba1bf58181f58b9513d1ffd0b934704b` |
+| Order 70 metric JSON | `4000cf722bf187057cc723fc3f3d8c68b789268217f5e96412a702d24dbff081` |
+| Local runtime summary | `aac17c2e451c123f2f1098a4541beac3b45fa934e9d99e129be07b36660919cb` |
+| Local trajectory preview | `847342687537916dcc1b2fc98b3272ea2f5198467975dc77d822bf55c396c5b3` |

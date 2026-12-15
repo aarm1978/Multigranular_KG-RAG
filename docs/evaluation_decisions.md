@@ -546,3 +546,9 @@ the existing structural counting and file-inventory policies. Include all 58 add
 EvidenceSpan nodes and their 208 hasEvidence edges in the physical graph. Report
 these provenance-only additions separately from the 537 source links. They add no
 identity mentions or referents. Historical measurements and decisions remain fixed.
+
+## Order 70 manuscript reporting
+
+Report the [full KG and pooled eight-class CR](../results/metrics/trajectory.md#order-70-consolidation) together in both the main Results text and the consolidation table. Give each Order 55 denominator, logical count, CR and absolute and percentage reduction. State that Orders 60 and 70 agree. Show class-level variation and explain how the eight classes account for 99.61% of the reduction from 5.99% of the baseline population.
+
+Distinguish the prospective discovery scope from the retrospective descriptive pooling of counts. Include unconsolidated representatives and all discovery and acceptance routes. Neither ratio measures identity accuracy or isolates embedding effectiveness. Report file-inventory exclusion separately as a sensitivity analysis.
