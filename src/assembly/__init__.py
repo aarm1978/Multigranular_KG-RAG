@@ -24,7 +24,15 @@ class Assembly:
         for name in ("snapshot.json", INDEX, "summary.json"):
             if sha256_file(root / name) != self.manifest["outputHashes"][name]:
                 raise ValueError("OUTPUT_DRIFT:" + name)
-        if "derivative" in self.manifest:
+        if self.manifest.get("derivative") == "study2-source-navigation/1":
+            from src.assembly.documentary import BASE, PARENT
+
+            if self.manifest["inputHashes"].get(str(BASE / "manifest.json")) != PARENT:
+                raise ValueError("NAVIGATION_PARENT_DRIFT")
+            for name in ("bindings.jsonl", "provenance-delta.jsonl", "edge-delta.jsonl"):
+                if sha256_file(root / name) != self.manifest["outputHashes"][name]:
+                    raise ValueError("NAVIGATION_DRIFT:" + name)
+        elif "derivative" in self.manifest:
             from src.assembly.neo4j_properties import MANIFEST, PACKAGE
             from src.assembly.source_policy import POLICY
 
