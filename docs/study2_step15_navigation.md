@@ -38,4 +38,4 @@ Vocabulary entries, source configuration and deterministic metadata with explici
 - `summary.json` separates inherited and final counts, unique spans and links, graph paths, inventory roots, authority-only bindings, canonical delegation, unresolved navigation and historical semantic holds. A structured locator can accompany a graph path. These categories do not form a node count.
 - Open `Assembly(Path("var/study2_step15/source-navigation/v1/"))` as a context manager. Use `lookup("nodes", id)` or `lookup("edges", id)` for direct support. New entries have route `navigation` and role `fragment`, `entity_occurrence` or `document_owner`. The manifest pins the parent index used for row references.
 
-Researcher review of the replay and coverage report remains pending. The accepted Neo4j database is unchanged.
+The researcher verified and accepted this offline package with 203,603 nodes, 332,490 edges and zero unresolved navigation bindings. The [Neo4j upgrade and independent verification](study2_step15_neo4j.md) remain pending.

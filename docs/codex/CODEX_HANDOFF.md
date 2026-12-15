@@ -1,6 +1,6 @@
 # CODEX_HANDOFF.md
 
-## Step 15 source-links/v1 accepted, offline source navigation prepared
+## Step 15 offline navigation accepted, Neo4j upgrade prepared
 
 The researcher-terminal run of `343e848464d7f9cdd29293a6ad0263d4cc6537d2` produced the accepted [offline assembly](../study2_step15_assembly.md) at `var/study2_step15/assembly/v2/` with all 203,545 nodes and 331,745 edges resolved, zero unresolved and exit 0. Preserve the failed v1 attempt and accepted v2. Step 14 remains closed.
 
@@ -8,7 +8,9 @@ The researcher accepted the [Neo4j import and verification](../study2_step15_neo
 
 The researcher verified and accepted [source-links/v1](../study2_step15_source_links.md) from `54055722790f2b7cf9a552bf43eb2aab14c6c174` with 203,545 nodes, 332,282 edges, 537 additions and 2,025 support decisions. Isolates fell from 378 to one. Preserve this package and the unresolved Hub Paper disposition `NO_PUBLICATION_LINK_DOI_OR_CITATION`.
 
-The [source navigation derivative](../study2_step15_navigation.md) is prepared for researcher-terminal execution in `multigranular-kg`. Run `python -m src.assembly.navigation build` then `python -m src.assembly.navigation verify`. Review owner-specific witnesses, authority cases and unresolved bindings under `var/study2_step15/source-navigation/v1/`. This offline stage leaves Neo4j at accepted assembly v2. Step 15 remains open pending execution and review. RDF export and Order 70 remain pending.
+The researcher built and verified [source-navigation/v1](../study2_step15_navigation.md) from `7191b3eeaa320cf555a12967dcd31799e16a3b0f`. The accepted package is complete with zero unresolved navigation bindings, 203,603 nodes and 332,490 edges. Its 58 spans and 208 hasEvidence edges cover 150 missing owner paths. The Hub Paper has documentary access and retains its semantic hold. Preserve all accepted packages.
+
+The bounded [Neo4j upgrade](../study2_step15_neo4j.md) is prepared for the existing v2 database. In `multigranular-kg`, run `python -m src.assembly.neo4j_import upgrade` followed by `python -m src.assembly.neo4j_import verify-navigation`. The net physical delta is 58 nodes and 745 relationships. Only offline tests have run here. Step 15 remains open pending researcher-terminal execution and verification. RDF export and Order 70 remain pending.
 
 ## Step 14 production alignment materialized offline
 

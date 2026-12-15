@@ -1,6 +1,7 @@
 """Lossless Step 15 record projection and queryable summaries of direct provenance."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
@@ -10,6 +11,23 @@ from src.assembly import Assembly
 PACKAGE = Path("var/study2_step15/assembly/v2")
 MANIFEST = "da1874c7a350996ca76a5438c1396800198d9346dc7a8eaac57ce92917e356e4"
 FORMAT = "study2-neo4j/1"
+
+
+@dataclass(frozen=True)
+class Projection:
+    """Bind every version field and lookup pointer to one accepted package."""
+
+    path: Path
+    manifest: str
+    version: str
+
+
+V2 = Projection(PACKAGE, MANIFEST, "v2")
+NAVIGATION = Projection(
+    Path("var/study2_step15/source-navigation/v1"),
+    "51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3",
+    "source-navigation/v1",
+)
 
 
 def serialized(value: object) -> str:
@@ -33,6 +51,10 @@ def evidence_items(entry: dict):
     elif route == "native":
         native = row["nativeRecord"]
         yield from native.get("evidenceOccurrences", native.get("boundEvidence", []))
+    elif route == "source_link":
+        yield from row["support"]["evidence"]
+    elif route == "navigation":
+        yield row["evidence"]
     elif route == "derived":
         for item in row["evidence"]:
             if "discourseEvidence" in item:
@@ -87,6 +109,21 @@ def provenance_properties(supports: list[dict]) -> dict:
                     values["sourceFamilies"].append(document[0])
                     values["sourceIds"].append(document[1])
                     values["sourceLocations"].append(serialized([document, start, end]))
+        elif route == "source_link":
+            support = row["support"]
+            values["sourceFamilies"].append(row["family"])
+            values["sourceIds"].extend([row["source"], support["originalOwner"]])
+            values["sourceLocations"].extend(serialized(span) for span in support.get("spans", []))
+            method = row["rule"]
+        elif route == "navigation":
+            source = row["source"]
+            values["sourceFamilies"].append(source["family"])
+            values["sourceIds"].extend([row["owner"], source["original"], source["artifact"]])
+            values["sourceLocations"].append(serialized(row["span"]))
+            props.setdefault("evidenceRoles", []).append(entry["role"])
+            props.setdefault("evidenceEntities", []).append(row["entity"])
+            props.setdefault("evidenceOwners", []).append(row["owner"])
+            method = row["evidence"].get("extractionMethod", "LLM")
         elif route in ("membership", "canonical"):
             method = row["authority"]
             values["sourceIds"].append(row["group"])
@@ -120,17 +157,17 @@ def provenance_properties(supports: list[dict]) -> dict:
     return props
 
 
-def properties(package: Assembly, kind: str, record: dict) -> dict:
+def properties(package: Assembly, kind: str, record: dict, context: Projection = V2) -> dict:
     """Encode one graph record with a versioned pointer to the complete assembly lookup."""
     key = record["id"]
     supports = [direct_support(s) for s in package.lookup(kind, key)]
     props = provenance_properties(supports)
     props.update(
         id=key,
-        assemblyVersion="v2",
-        assemblyManifestSha256=MANIFEST,
+        assemblyVersion=context.version,
+        assemblyManifestSha256=context.manifest,
         importFormat=FORMAT,
-        assemblyRef=serialized([str(PACKAGE), kind, key]),
+        assemblyRef=serialized([str(context.path), kind, key]),
         recordJson=serialized(record),
     )
     for field in ("class", "relation", "source", "target", "inventoryId", "preferredLabel", "curationStatus"):
