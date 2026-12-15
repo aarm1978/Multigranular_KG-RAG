@@ -149,14 +149,9 @@ def declaration_span(s: dict, root: dict, docs: Documents):
         if d.get("sourceArtifact") != root["artifact"] or not d.get("lineStart") or not d.get("lineEnd"):
             continue
         name = root["revision"]
-        revisions = {
-            (u["rawFileSha256"], u["canonicalTextSha256"])
-            for u in docs.sources.units.values()
-            if u["canonicalArtifactID"] == root["artifact"] and u["sourceFile"] == name
-        }
-        if len(revisions) != 1:
+        if "canonicalTextSha256" not in root:
             continue
-        raw, canonical_hash = revisions.pop()
+        raw, canonical_hash = root["rawFileSha256"], root["canonicalTextSha256"]
         text = docs.sources.document(name, raw, canonical_hash)
         lines = text.splitlines(keepends=True)
         lo, hi = d["lineStart"] - 1, d["lineEnd"]

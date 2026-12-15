@@ -1,6 +1,7 @@
 """Bind accepted Step 15 support to curated documentary inventories, never by label."""
 from __future__ import annotations
 
+from collections import defaultdict
 import json
 from pathlib import Path
 
@@ -53,6 +54,28 @@ class Pins(Inputs):
         for path, _, h in INVENTORIES.values():
             require(self.expected.setdefault(str(path), h) == h, "INVENTORY_CONFLICT")
         self.used.update({str(BASE / k): v for k, v in base.manifest["outputHashes"].items()})
+
+    def index_publications(self, sources: Sources) -> None:
+        """Index only units loaded from inventories verified through this registry."""
+        require(sources.pin is self, "PUBLICATION_REGISTRY_MISMATCH")
+        self.revisions = defaultdict(set)
+        for unit in sources.units.values():
+            self.revisions[unit["canonicalArtifactID"], unit["sourceFile"]].add(
+                (unit["rawFileSha256"], unit["canonicalTextSha256"])
+            )
+
+    def bind_publication(self, root: dict) -> None:
+        """Register a unique frozen unit revision before exposing the curated Paper root."""
+        name = root["revision"]
+        revisions = self.revisions.get((root["artifact"], name))
+        if revisions:
+            require(len(revisions) == 1, "AMBIGUOUS_PUBLICATION_REVISION:" + name)
+            raw, canonical = next(iter(revisions))
+            require(raw and canonical, "MISSING_PUBLICATION_HASH:" + name)
+            require(self.expected.setdefault(name, raw) == raw, "PIN_CONFLICT:" + name)
+            root["canonicalTextSha256"] = canonical
+        # Papers without matching units cannot authorize a textual declaration.
+        root["rawFileSha256"] = self.expected.get(name)
 
 
 def identity(family: str, item: dict, corpus: dict | list) -> tuple:
@@ -127,6 +150,7 @@ class Documents:
         """Only matched deterministic roots enter the documentary registry."""
         self.pin = pin
         self.sources = Sources(pin)
+        pin.index_publications(self.sources)
         self.reps = {}
         with pin(MAPPING).open() as f:
             for line in f:
@@ -180,7 +204,7 @@ class Documents:
                 if family == "github":
                     self.roots[owner]["metadataVersion"] = item["archive"]["downloaded_at_epoch"]
                 if family == "publications":
-                    self.roots[owner]["rawFileSha256"] = pin.expected.get(revision)
+                    pin.bind_publication(self.roots[owner])
                 for key in [oid, artifact, *aliases]:
                     require(self.alias.setdefault((family, key), owner) == owner, "AMBIGUOUS_OWNER:" + key)
 
