@@ -1,10 +1,14 @@
 # CODEX_HANDOFF.md
 
-## Study 2 Step 16 OPEN — Competency evaluation completed (2026-12-16)
+## Study 2 Step 16 CLOSED / ACCEPTED (2026-12-16)
 
-The [reviewed results](../../results/metrics/competency_questions/README.md) preserve the [original observations](../../results/metrics/competency_questions/observations.json) separately from the [reviewed dispositions](../../results/metrics/competency_questions/reviewed.json). Execution at `69ce89a9eb28fbf66c1e4c9511dc3f9fdcc400cd` covered 25 applicable questions with zero technical errors. Review resolved E-12 and E-18 as complete and E-16 as partial, yielding 17 complete, six partial and two empty. E-15 remains excluded by prior protocol. Preserve the local v1 run and private readback. Intrinsic-evidence synthesis remains pending.
+The researcher accepted the [final intrinsic evaluation](../../results/metrics/study2_step16_intrinsic_evaluation.md) within its documented scientific scopes. Step 17 is pending. Steps 1–15 remain closed within their accepted scopes.
 
-## Study 2 Step 16 OPEN — Order 70 measured and promoted (2026-12-15)
+### Step 16 history — Competency evaluation completed (2026-12-16)
+
+The [reviewed results](../../results/metrics/competency_questions/README.md) preserve the [original observations](../../results/metrics/competency_questions/observations.json) separately from the [reviewed dispositions](../../results/metrics/competency_questions/reviewed.json). Execution at `69ce89a9eb28fbf66c1e4c9511dc3f9fdcc400cd` covered 25 applicable questions with zero technical errors. Review resolved E-12 and E-18 as complete and E-16 as partial, yielding 17 complete, six partial and two empty. E-15 remains excluded by prior protocol. Preserve the local v1 run and private readback. Intrinsic-evidence synthesis was pending at this checkpoint.
+
+### Step 16 history — Order 70 measured and promoted (2026-12-15)
 
 The researcher ran and reviewed Order 70 at `1b9f91817f429d2b4679edd27e7cfb3830b16119` (exit 0). The [promoted trajectory](../../results/metrics/trajectory.md#order-70-consolidation) records unchanged consolidation from Order 60. Report the full KG CR **0.968468** and pooled eight-class CR **0.475994** together under the [manuscript reporting decision](../evaluation_decisions.md#order-70-manuscript-reporting). The original run remains at `var/study2_step16/order70/v1/`. At promotion, instance checks and intrinsic-evidence synthesis were pending. Steps 1–15 remain closed within their accepted scopes.
 
