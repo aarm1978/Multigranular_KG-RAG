@@ -130,7 +130,8 @@ PROJECTION = """RETURN [n IN nodes(path) | n{.id, details: CASE WHEN n:Tool OR n
 .attr_label,.attr_name,.attr_title,.attr_value,.attr_range,.attr_units,.attr_unit,.attr_calibrationStatus,
 .attr_idType,.attr_identifierType,.attr_normalizedValue,.attr_identifierValue,.attr_orcid,.attr_ror,
 .attr_comid,.attr_COMID,.attr_path,.attr_fileRole,.attr_pageType,.attr_launchURL,.attr_htmlUrl,
-.attr_doi,.attr_version,.attr_resourceType,.attr_geometry,.attr_type}] AS ns,
+.attr_doi,.attr_version,.attr_resourceType,.attr_geometry,.attr_type,
+.attr_east,.attr_north,.attr_eastlimit,.attr_northlimit,.attr_southlimit,.attr_westlimit,.attr_projection}] AS ns,
 [e IN relationships(path) | e{.id,.source,.target,.relation,.attr_announcementTargetType,
 .attr_pullRequestNumber,.attr_targetUrl}] AS es"""
 

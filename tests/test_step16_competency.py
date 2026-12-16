@@ -307,3 +307,112 @@ class Competency(TestCase):
         self.assertEqual(result["counts"]["resourceCollectionPairs"], 1)
         self.assertEqual(result["outcome"], "complete")
         self.assertNotIn("private", json.dumps(result))
+
+    def test_generation_requires_qualifier(self):
+        """A located software reference cannot confirm generation."""
+        self.db.add(12, "generation", "g", node("d", "DatasetResource"), node("r", "Repository"), "generatedBy")
+        with patch("builtins.print"):
+            result = cq.evaluate(self.db)[11]
+        self.assertEqual(result["outcome"], "pending review")
+        self.assertEqual(result["counts"]["generationPaths"], 1)
+        self.assertEqual(result["counts"]["generationLocated"], 1)
+        self.assertEqual(result["counts"]["generationSupported"], 0)
+        self.assertIn("g", result["assertions"])
+        row = self.db.supports["g"]
+        entries = json.loads(row["supportJson"])
+        entries[0]["record"].update(
+            source="d",
+            target="r",
+            inventoryId="D-17",
+            relation="generatedBy",
+            internalLineage={"phaseAField": "prov:wasGeneratedBy"},
+        )
+        row["supportJson"] = json.dumps(entries)
+        self.assertEqual(self.check(12)["outcome"], "complete")
+        entries[0]["record"]["target"] = "other"
+        row["supportJson"] = json.dumps(entries)
+        self.assertEqual(self.check(12)["counts"]["generationSupported"], 0)
+
+    def test_mediated_place_partial(self):
+        """An unrelated earlier paper cannot displace either side of the witness."""
+        paper, dataset = node("z", "Paper"), node("d", "DatasetResource")
+        self.db.add(21, "place", "wrong", node("a", "Paper"), node("elsewhere", "NamedPlace"), "studiesPlace")
+        self.db.add(21, "place", "right", paper, node("here", "NamedPlace"), "studiesPlace")
+        self.db.add(21, "use", "use", paper, dataset, "usesDataset")
+        result = self.check(21)
+        self.assertEqual(result["outcome"], "partial")
+        paths = result["examples"]["datasetsWithMediatedPlace"]
+        self.assertEqual([p["edges"] for p in paths], [("use",), ("right",)])
+        self.assertEqual(result["assertions"]["right"]["source"], "z")
+
+    def test_coverage_fields(self):
+        """Read point and box coordinates, including zeros, directly from the projection."""
+        for shape in [
+            dict(type="point", east=0, north=12),
+            dict(type="box", eastlimit=1, westlimit=0, northlimit=3, southlimit=-2),
+        ]:
+            self.db = Driver()
+            shape.update(projection="WGS84", units="degrees")
+            for key in shape:
+                self.assertIn(".attr_" + key, q.PROJECTION)
+            coverage = node("geo", "SpatialCoverage", **{"attr_" + k: v for k, v in shape.items()})
+            self.db.add(21, "geometry", "box", node("d", "DatasetResource"), coverage, "hasSpatialCoverage")
+            self.assertEqual(self.check(21)["attributes"]["geo"], {"class": "SpatialCoverage", **shape})
+
+    def test_metric_literals(self):
+        """Keep label, original expression and same-occurrence reporter for review."""
+        cases = {
+            "reported": [0, -1.5, ".82", "≥ 0.8", "<1e-3", "95%", "[0.7, 0.9]", "−2.5 to −1", "0.7–0.9", "85 ± 2%"],
+            "missing": [None, "", "not reported"],
+            "ambiguous": ["R2 not reported", "R2", "Table 3", "95% CI unavailable", ["0.5", "0.7"]],
+        }
+        for status, values in cases.items():
+            for value in values:
+                with self.subTest(value=value):
+                    self.db = Driver()
+                    metric = node("m", "EvaluationMetric", attr_value=value, attr_label="R2")
+                    self.db.add(24, "metric", "eval", metric, node("x", "MLModel"), "evaluates")
+                    self.db.add(24, "experiment", "producer", node("exp", "Experiment"), metric, "reportsMetric")
+                    result = self.check(24)
+                    self.assertEqual(result["outcome"] == "complete", status == "reported")
+                    self.assertEqual(bool(result["review"]), status == "ambiguous")
+                    self.assertEqual(result["attributes"]["m"]["label"], "R2")
+                    self.assertEqual(result["attributes"]["m"].get("value"), value)
+                    bucket = {"missing": "missingValues", "reported": "withValue", "ambiguous": "ambiguousValues"}[
+                        status
+                    ]
+                    self.assertEqual([p["edges"] for p in result["examples"][bucket]], [("eval",), ("producer",)])
+
+    def test_github_prose(self):
+        """Use assertion-bound GitHub metadata and retain both same-repository paths."""
+        repo = node("repo", "Repository")
+        for branch, cls in [("function", "Function"), ("algorithm", "Algorithm")]:
+            self.db.add(18, branch, branch, repo, node(cls, cls), "describes" + cls)
+            e = dict(
+                path="README.md",
+                startLine=3,
+                endLine=4,
+                startOffsetInAuthority=0,
+                endOffsetInAuthority=19,
+                codeOnly=False,
+                contentKind="prose",
+                evidenceText="private prose",
+            )
+            self.db.supports[branch].update(
+                supportRoutes=["native"],
+                supportJson=json.dumps([dict(route="native", record=dict(nativeRecord=dict(boundEvidence=[e])))]),
+            )
+        self.assertEqual(self.check(18)["outcome"], "complete")
+        row = self.db.supports["algorithm"]
+        for kind, code in [("complete_documentary_authority", False), ("prose", True), (None, False)]:
+            entries = json.loads(row["supportJson"])
+            entries[0]["record"]["nativeRecord"]["boundEvidence"][0].update(contentKind=kind, codeOnly=code)
+            row["supportJson"] = json.dumps(entries)
+            result = self.check(18)
+            self.assertTrue(result["review"])
+            self.assertEqual(result["outcome"], "partial")
+            self.assertEqual(len(result["examples"]["repositoriesForProseReview"]), 2)
+            loc = result["assertions"]["algorithm"]["supports"][0]["locations"][0]
+            self.assertEqual((loc["path"], loc["startLine"], loc["startOffsetInAuthority"]), ("README.md", 3, 0))
+            self.assertEqual((loc.get("contentKind"), loc["codeOnly"]), (kind, code))
+            self.assertNotIn("private prose", json.dumps(result))

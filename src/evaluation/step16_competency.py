@@ -91,7 +91,27 @@ def preflight(tx) -> dict:
     return ids
 
 
-def support(row: dict) -> list:
+# Full-literal checks only. Never extract a number from surrounding prose or a metric name.
+NUMBER = r"[+−-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+−-]?\d+)?"
+AMOUNT = NUMBER + r"(?:\s*%)?"
+REPORTED = re.compile(
+    rf"(?:(?:<=|>=|[<>=≤≥≈~])\s*)?{AMOUNT}(?:\s*(?:±|\+/-|to|[-–—])\s*{AMOUNT})?"
+    rf"|[\[(]\s*{AMOUNT}\s*,\s*{AMOUNT}\s*[\])]\s*%?"
+)
+
+
+def value_status(value) -> str:
+    """Separate missing literals from unsupported expressions requiring interpretation."""
+    if (
+        value is None
+        or value == []
+        or str(value).strip().casefold() in {"", "n/a", "na", "not reported", "missing", "null"}
+    ):
+        return "missing"
+    return "reported" if REPORTED.fullmatch(str(value).strip()) else "ambiguous"
+
+
+def support(row: dict, github: bool = False) -> list:
     """Preserve association by ordered support index and evidence role, never quote text."""
     entries = json.loads(row["supportJson"] or "[]")
     if not entries:
@@ -120,6 +140,37 @@ def support(row: dict) -> list:
                 ),
                 None,
             )
+            coordinates = {}
+            if github:
+                coordinates = {
+                    key: e[key]
+                    for key in (
+                        "contentKind",
+                        "codeOnly",
+                        "path",
+                        "cellIndex",
+                        "frozenCommitSha",
+                        "startLine",
+                        "endLine",
+                        "startOffsetInAuthority",
+                        "endOffsetInAuthority",
+                        "startOffsetInDocument",
+                        "endOffsetInDocument",
+                        "sourceType",
+                        "contentType",
+                        "evidenceType",
+                    )
+                    if e.get(key) is not None
+                }
+                source = source or e.get("canonicalArtifactID") or e.get("path")
+                if (
+                    loc is None
+                    and e.get("path")
+                    and any(
+                        k in coordinates for k in ("startLine", "startOffsetInAuthority", "startOffsetInDocument")
+                    )
+                ):
+                    loc = e["path"]
             if source and loc is not None and (e.get("evidenceText") or role == "declaration"):
                 item["locations"].append(
                     dict(
@@ -127,6 +178,7 @@ def support(row: dict) -> list:
                         source=str(source)[:180],
                         locator=str(loc)[:180],
                         quote=bool(str(e.get("evidenceText") or "").strip()),
+                        **coordinates,
                     )
                 )
         if not item["locations"] and s.get("spans") and any(e.get("evidenceText") for _, _, e in recover(one)):
@@ -230,7 +282,7 @@ class Check:
                         source=edge["source"],
                         target=edge["target"],
                         relation=edge["relation"],
-                        supports=support(self.raw[eid]),
+                        supports=support(self.raw[eid], github=self.i == 18),
                     )
         self.result.update(
             execution="ok",
@@ -258,6 +310,21 @@ class Check:
                         "version",
                     )
                     and self.nodes[n]["class"] not in ("Person", "Author", "Identifier")
+                    or self.nodes[n]["class"] == "SpatialCoverage"
+                    and k
+                    in (
+                        "east",
+                        "north",
+                        "eastlimit",
+                        "northlimit",
+                        "southlimit",
+                        "westlimit",
+                        "projection",
+                        "geometry",
+                    )
+                    or self.i == 24
+                    and self.nodes[n]["class"] == "EvaluationMetric"
+                    and k in ("label", "preferredLabel", "name")
                 }
                 for n in sorted(nodes)
             },
@@ -359,21 +426,29 @@ class Check:
             self.read(a for branch in p.values() for a in branch)
             valid = {}
             for name, paths in p.items():
-                valid[name] = [a for a in paths if self.explicit(a, i == 18)]
+                located, valid[name], unresolved = [], [], []
+                for a in paths:
+                    row = self.raw[a[2][-1]]
+                    items = support(row, github=i == 18)
+                    if any(loc.get("quote") for item in items for loc in item["locations"]):
+                        located.append(a)
+                    if self.explicit(row, items, prose=i == 18):
+                        valid[name].append(a)
+                    else:
+                        unresolved.append(a)
+                c(name + "Located", located)
                 c(name + "Supported", valid[name])
-                if len(valid[name]) != len(paths):
-                    out["review"].append(
-                        name
-                        + (
-                            " requires prose confirmation."
-                            if i == 18
-                            else " requires explicit generation evidence."
-                        )
-                    )
+                if c(name + "Unconfirmed", unresolved):
+                    qualifier = "prose" if i == 18 else "explicit dataset generation"
+                    out["review"].append(f"Check {name}Unconfirmed against assertion evidence for {qualifier}.")
             if i == 12:
+                c("repositoriesWithGenerationAssertions", index(p["generation"], -1))
                 return outcome(c("repositories", index(valid["generation"], -1)), p["generation"])
-            c("repositoriesWithBothAssertions", join(p["function"], p["algorithm"]))
-            return outcome(c("completeRepositories", join(valid["function"], valid["algorithm"])), any(p.values()))
+            both = join(p["function"], p["algorithm"])
+            c("repositoriesWithBothAssertions", both)
+            confirmed = join(valid["function"], valid["algorithm"])
+            c("repositoriesForProseReview", {k: v for k, v in both.items() if k not in confirmed})
+            return outcome(c("completeRepositories", confirmed), any(p.values()))
         if i == 13:
             c("papersTestingHypotheses", index(p["test"]))
             c("papersSupportingClaims", index(p["support"]))
@@ -417,7 +492,8 @@ class Check:
         if i == 20:
             return self.announcements()
         if i == 21:
-            places = defaultdict(list)
+            # Each value is one compound witness, not a list of alternative paths.
+            places = {}
             by_paper = index(p["place"])
             for a in p["use"]:
                 if a[0][0] in by_paper:
@@ -449,22 +525,21 @@ class Check:
             for a in p["experiment"] + p["finding"]:
                 producers[a[1][-1]].append(a)
             bound = [a for a in p["metric"] if n[a[1][-1]]["class"] in MODELS]
-            valued = [a for a in bound if str(n[a[1][0]].get("value", "")).strip()]
             c("modelBound", bound)
-            c("withValue", valued)
-            joint = {a[0][-1]: [a, producers[a[1][0]][0]] for a in valued if a[1][0] in producers}
-            ambiguous = [
-                a
-                for a in valued
-                if not re.search(r"\d", str(n[a[1][0]]["value"])) or isinstance(n[a[1][0]]["value"], list)
-            ]
-            if c("ambiguousValues", ambiguous):
-                out["review"].append("Verify actual performance values and run context for ambiguous occurrences.")
-                joint = {
-                    a[0][-1]: [a, producers[a[1][0]][0]]
-                    for a in valued
-                    if a not in ambiguous and a[1][0] in producers
-                }
+            joint = {}
+            cases = {"reported": {}, "missing": {}, "ambiguous": {}}
+            for a in bound:
+                metric = a[1][0]
+                status = value_status(n[metric].get("value"))
+                # Keep the same occurrence's producer even for unresolved values.
+                witness = [a] + producers[metric][:1]
+                cases[status][a[2]] = witness
+                if status == "reported" and producers[metric]:
+                    joint[a[0][-1]] = witness
+            c("withValue", cases["reported"])
+            c("missingValues", cases["missing"])
+            if c("ambiguousValues", cases["ambiguous"]):
+                out["review"].append("Verify the literal metric expression against the same occurrence's producer.")
             return outcome(c("completeModels", joint), bound)
         if i == 25:
             return self.parameters()
@@ -508,20 +583,45 @@ class Check:
         x, y = roles(self.paths[left]), roles(self.paths[right])
         return {k: x[k] + y[k] for k in x.keys() & y.keys()}
 
-    def explicit(self, a, prose=False):
-        """Require located support on the selected assertion itself."""
-        row = self.raw[a[2][-1]]
-        if not any(item["locations"] for item in support(row)):
-            return False
-        if not prose:
-            return True
-        # C-C08/C-C20 authorize prose. Leave the text modality for review
-        # if a located quote lacks an explicit prose context.
-        return any(
-            e.get("evidenceText")
-            and "prose" in {str(e.get(k, "")).casefold() for k in ("sourceType", "contentType", "evidenceType")}
-            for _, _, e in recover(row)
-        )
+    @staticmethod
+    def explicit(row, items, prose=False):
+        """Check the qualifier on the same located support. D-17 alone is insufficient."""
+        if prose:
+            return any(
+                loc.get("quote")
+                and loc.get("codeOnly") is not True
+                and (
+                    loc.get("contentKind") == "prose"
+                    or (
+                        "contentKind" not in loc
+                        and any(
+                            str(loc.get(k, "")).casefold() == "prose"
+                            for k in ("sourceType", "contentType", "evidenceType")
+                        )
+                    )
+                )
+                for item in items
+                for loc in item["locations"]
+            )
+        # Only structured generation metadata can settle this mechanically.
+        # A source-local decision or a located README passage still needs interpretation.
+        assertion = json.loads(row["record"])
+        for entry, role, evidence in recover(row):
+            if role != "deterministic" or not str(evidence.get("evidenceText") or "").strip():
+                continue
+            record = entry["record"]
+            if any(record.get(k) != assertion[k] for k in ("source", "target")):
+                continue
+            field = (record.get("internalLineage") or {}).get("phaseAField")
+            if (
+                record.get("inventoryId") == "D-17"
+                and record.get("relation") == "generatedBy"
+                and field in ("generatedBy", "prov:wasGeneratedBy")
+                and evidence.get("sourceArtifact")
+                and evidence.get("sourceLocation")
+            ):
+                return True
+        return False
 
     def provenance(self):
         """Select within fixed strata by edge ID before any evidence inspection."""
