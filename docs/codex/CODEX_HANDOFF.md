@@ -1,5 +1,9 @@
 # CODEX_HANDOFF.md
 
+## Study 2 Step 16 OPEN — Competency evaluator prepared (2026-12-15)
+
+Researcher-terminal execution remains pending under the [approved protocol](../study2_step16_competency_questions.md). From the repository root in `multigranular-kg`, use the existing Neo4j configuration for the accepted source-navigation/v1 projection in `multigranularkg`. Run `python -m src.evaluation.step16_competency` once with `var/study2_step16/competency-questions/v1/` absent. Review `evaluation.json` and `report.md` there for 25 applicable questions, the E-15 exclusion and evidence requiring interpretation. Intrinsic-evidence synthesis remains pending.
+
 ## Study 2 Step 16 OPEN — Order 70 measured and promoted (2026-12-15)
 
 The researcher ran and reviewed Order 70 at `1b9f91817f429d2b4679edd27e7cfb3830b16119` (exit 0). The [promoted trajectory](../../results/metrics/trajectory.md#order-70-consolidation) records unchanged consolidation from Order 60. Report the full KG CR **0.968468** and pooled eight-class CR **0.475994** together under the [manuscript reporting decision](../evaluation_decisions.md#order-70-manuscript-reporting). The original run remains at `var/study2_step16/order70/v1/`. Applicable E-01–E-26 instance checks and intrinsic-evidence synthesis remain pending. Steps 1–15 remain closed within their accepted scopes.
