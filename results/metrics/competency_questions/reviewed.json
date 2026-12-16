@@ -1,0 +1,174 @@
+{
+  "reviewDate": "2026-12-16",
+  "executionCommit": "69ce89a9eb28fbf66c1e4c9511dc3f9fdcc400cd",
+  "evaluationSha256": "15d4495db52d19cb8e569b6f5bcc5f992ef819cb2d5c003b40ce8dfecb0a8118",
+  "observationsSha256": "8fc5734dde1bb67cae8083107a8df698c45f8c12c2bb9b812aa2450b4c4c896f",
+  "readbackSha256": "3ea4af024d66a288a78581253ada0a1fc925eaf7daa7ae69a0c5256e7916c135",
+  "interpretation": "README.md",
+  "applicable": 25,
+  "technicalErrors": 0,
+  "summary": {
+    "complete": 17,
+    "empty": 2,
+    "partial": 6
+  },
+  "questions": [
+    {
+      "id": "E-01",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-02",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-03",
+      "applicability": "applicable",
+      "outcome": "empty",
+      "changed": false
+    },
+    {
+      "id": "E-04",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-05",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-06",
+      "applicability": "applicable",
+      "outcome": "partial",
+      "changed": false
+    },
+    {
+      "id": "E-07",
+      "applicability": "applicable",
+      "outcome": "empty",
+      "changed": false
+    },
+    {
+      "id": "E-08",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-09",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-10",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-11",
+      "applicability": "applicable",
+      "outcome": "partial",
+      "changed": false
+    },
+    {
+      "id": "E-12",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": true,
+      "readbackCase": "05"
+    },
+    {
+      "id": "E-13",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-14",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-15",
+      "applicability": "excluded by prior protocol"
+    },
+    {
+      "id": "E-16",
+      "applicability": "applicable",
+      "outcome": "partial",
+      "changed": true,
+      "evidence": "observations.json#/questions/15/NWM"
+    },
+    {
+      "id": "E-17",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-18",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": true,
+      "readbackCase": "02"
+    },
+    {
+      "id": "E-19",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-20",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-21",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-22",
+      "applicability": "applicable",
+      "outcome": "partial",
+      "changed": false
+    },
+    {
+      "id": "E-23",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-24",
+      "applicability": "applicable",
+      "outcome": "complete",
+      "changed": false
+    },
+    {
+      "id": "E-25",
+      "applicability": "applicable",
+      "outcome": "partial",
+      "changed": false
+    },
+    {
+      "id": "E-26",
+      "applicability": "applicable",
+      "outcome": "partial",
+      "changed": false
+    }
+  ]
+}

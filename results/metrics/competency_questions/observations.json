@@ -1,0 +1,2981 @@
+{
+  "commit": "69ce89a9eb28fbf66c1e4c9511dc3f9fdcc400cd",
+  "database": "multigranularkg",
+  "projection": "source-navigation/v1",
+  "manifest": "51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3",
+  "protocol": "docs/study2_step16_competency_questions.md",
+  "protocolSha256": "5300cecd8a312860bc7b6eec9bcc71ccd82f9bf1c7c3ebc77e9d7aebfbb7b3df",
+  "queries": {
+    "identity": "MATCH (a)-[r:consolidatesTo]->(b) RETURN a.id AS member,b.id AS canonical,r.id AS edge",
+    "roots": "MATCH (r:Repository) WHERE r.curationStatus='curated'\nAND r.attr_repoId IS NOT NULL AND 'github' IN r.sourceFamilies RETURN DISTINCT r.id AS id, r.attr_htmlUrl AS url",
+    "support": "MATCH ()-[r]->() WHERE r.id IN $ids\nRETURN r.id AS id, r.recordJson AS record, r.supportJson AS supportJson,\nr.supportCount AS supportCount, r.supportRoutes AS supportRoutes",
+    "template": "MATCH path = {pattern}\nRETURN [n IN nodes(path) | n{.id, details: CASE WHEN n:Tool OR n:Identifier OR n:EvaluationMetric OR n:Parameter OR n:ProcessBasedModel THEN n.recordJson END,.class,.curationStatus,.preferredLabel,\n.attr_label,.attr_name,.attr_title,.attr_value,.attr_range,.attr_units,.attr_unit,.attr_calibrationStatus,\n.attr_idType,.attr_identifierType,.attr_normalizedValue,.attr_identifierValue,.attr_orcid,.attr_ror,\n.attr_comid,.attr_COMID,.attr_path,.attr_fileRole,.attr_pageType,.attr_launchURL,.attr_htmlUrl,\n.attr_doi,.attr_version,.attr_resourceType,.attr_geometry,.attr_type,\n.attr_east,.attr_north,.attr_eastlimit,.attr_northlimit,.attr_southlimit,.attr_westlimit,.attr_projection}] AS ns,\n[e IN relationships(path) | e{.id,.source,.target,.relation,.attr_announcementTargetType,\n.attr_pullRequestNumber,.attr_targetUrl}] AS es"
+  },
+  "parameters": "All eligible anchors. Readback ids are the selected directed assertion IDs. Identity entries give canonical ID and D-16 edge ID.",
+  "limits": "Existence checks only. No recall, completeness, identity accuracy, QA performance or ABox consistency claim. Preserve 86 authority-only bindings, NO_PUBLICATION_LINK_DOI_OR_CITATION and the 39-member NWM hold. No inferred assertions.",
+  "summary": {
+    "complete": 15,
+    "empty": 2,
+    "excluded": 1,
+    "partial": 5,
+    "pending review": 3
+  },
+  "evaluationSha256": "15d4495db52d19cb8e569b6f5bcc5f992ef819cb2d5c003b40ce8dfecb0a8118",
+  "reportSha256": "4cef42e49864ad63ac0a8b347ec3d49d567cf63549d4126901d7a05fb8169c8b",
+  "questions": [
+    {
+      "id": "E-01",
+      "capability": "Methods and findings",
+      "question": "Which methods does paper X report, and what findings do they produce?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P05, C-P07",
+      "requirement": "Follow `Paper → reports → Method → produces → Finding` within the same publication. Count distinct papers with at least one complete chain and retain the three IDs.",
+      "limits": "A method reported without a linked finding is partial. A finding elsewhere in the paper, or a finding produced only by an unconnected experiment, cannot fill the gap.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "chain": "(:Paper)-[:reports]->(:Method)-[:produces]->(:Finding)",
+        "method": "(:Paper)-[:reports]->(:Method)"
+      },
+      "counts": {
+        "chainPaths": 2898,
+        "completePapers": 199,
+        "methodPaths": 25806
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "chainPaths": [
+          [
+            1,
+            0
+          ]
+        ],
+        "completePapers": [
+          [
+            1,
+            0
+          ]
+        ],
+        "methodPaths": [
+          [
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "produces",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived",
+            "derived",
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "capability": "Use versus mention across papers",
+      "question": "Which computational models are *used* (vs. merely *mentioned*) across more than one paper?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P05, C-P13, C-P23, D-16",
+      "requirement": "Group models by accepted referent. Count distinct publications with direct `usesModel` or a reported method that uses the model. Require at least two distinct using papers. Return `mentionsModel` separately and show mention-only papers after subtracting uses of that referent.",
+      "limits": "Two mentions, repeated occurrences in one paper, or one use plus one mention fail the threshold. Zero qualifying models is a valid empty result. A mention-only comparison group may be empty.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "mention": "(:Paper)-[:mentionsModel]->(x)",
+        "use": "(p:Paper)-[:reports*0..1]->(m)-[:usesModel]->(x) WHERE m:Paper OR m:Method"
+      },
+      "counts": {
+        "mentionOnlyPaperModelPairs": 927,
+        "mentionPaths": 1344,
+        "modelsWithTwoUsingPapers": 49,
+        "usePaths": 4418
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "mentionOnlyPaperModelPairs": [
+          [
+            3
+          ]
+        ],
+        "mentionPaths": [
+          [
+            3
+          ]
+        ],
+        "modelsWithTwoUsingPapers": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "usePaths": [
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "mentionsModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "capability": "Implementation of a published method",
+      "question": "Which repositories implement a method described in a given paper?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P05, C-C16, D-02",
+      "requirement": "Require the same Method as the target of `Repository → implementsMethod` and `Paper → reports`. A Hub `describesMethod` assertion does not identify the paper.",
+      "limits": "A stored implementation assertion with an unresolved [paper endpoint](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/llm/nonpublication_semantic_v041.yaml) can support E-08 on its own. It cannot establish the paper join. Method is outside the D-16 target list. Never substitute a name match or D-22.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "chain": "(:Repository)-[:implementsMethod]->(:Method)<-[:reports]-(:Paper)",
+        "implementation": "(:Repository)-[:implementsMethod]->(:Method)"
+      },
+      "counts": {
+        "chainPaths": 0,
+        "completeRepositories": 0,
+        "implementationPaths": 0
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "empty",
+      "review": [],
+      "witnesses": {},
+      "assertionLocators": []
+    },
+    {
+      "id": "E-04",
+      "capability": "Dataset use in watershed studies",
+      "question": "Which datasets are used by papers that study a given watershed?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P17, C-P20, D-01, D-18",
+      "requirement": "For one paper, require `studiesFeature` targeting a Watershed, directly or via its reported method, and `usesDataset` targeting a DatasetResource. Group distinct resources by watershed and paper.",
+      "limits": "Preserve unresolved DatasetMention objects separately. `referencesDataset`, geographic overlap and a shared named place establish neither use nor a watershed study.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "dataset": "(p:Paper)-[:usesDataset]->(d:DatasetResource)",
+        "unresolved": "(:Paper)-[:usesDataset]->(:DatasetMention)",
+        "watershed": "(p:Paper)-[:reports*0..1]->(m)-[:studiesFeature]->(:Watershed)"
+      },
+      "counts": {
+        "completePapers": 15,
+        "datasetPaths": 24,
+        "unresolvedPaths": 5644,
+        "watershedPaths": 2162
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "completePapers": [
+          [
+            5,
+            0
+          ],
+          [
+            3
+          ]
+        ],
+        "datasetPaths": [
+          [
+            3
+          ]
+        ],
+        "unresolvedPaths": [
+          [
+            1
+          ]
+        ],
+        "watershedPaths": [
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "studiesFeature",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "studiesFeature",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived",
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-05",
+      "capability": "Tool descriptions and implementations",
+      "question": "Which documentation pages describe a tool implemented by a CIROH repository?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-DC07, D-22, D-24, D-25",
+      "requirement": "Find a Hub page describing a Tool and that same tool `implementedBy` a CIROH repository. Use the 51 curated repository roots for the primary operational scope. Keep any explicitly linked external targets outside the curated result.",
+      "limits": "An explicit `describesTool`, typed `describes` or stored inverse can establish description. A catalog entry, repository link, or use of the tool alone is insufficient. Do not generalize the 51 to all CIROH software.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "description": "(p:DocumentationPage)-[:describesTool|describes|describesModel]->(x) WHERE x:Tool",
+        "implementation": "(x:Tool)-[:implementedBy]->(r:Repository)",
+        "inverse": "(x)-[:documentedBy]->(p:DocumentationPage) WHERE x:Tool"
+      },
+      "counts": {
+        "H": 185,
+        "HminusL": 172,
+        "L": 13,
+        "curatedRoots": 51,
+        "descriptionPaths": 287,
+        "implementationPaths": 121,
+        "inversePaths": 0
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "percentUnmatched": 92.97297297297297,
+      "review": [],
+      "witnesses": {
+        "H": [
+          [
+            1
+          ]
+        ],
+        "HminusL": [
+          [
+            1
+          ]
+        ],
+        "L": [
+          [
+            2
+          ],
+          [
+            4
+          ]
+        ],
+        "descriptionPaths": [
+          [
+            3
+          ]
+        ],
+        "implementationPaths": [
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-06",
+      "capability": "Dataset use and citation across artifacts",
+      "question": "For a dataset, which repositories use it and which papers cite/use it?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-C15, C-P20, C-P29, D-01, D-05",
+      "requirement": "For the same DatasetResource, return repositories with `usesDataset` and papers with either `referencesDataset` or `usesDataset`. Report bibliographic citation, use and their overlap. Check citation provenance for references. Require both artifact families for a complete example.",
+      "limits": "An explicit dataset citation suffices for the citation alternative only. Unresolved mentions and generic URLs do not identify a shared dataset. A single family yields partial evidence.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "citation": "(:Paper)-[:referencesDataset]->(:DatasetResource)",
+        "repository": "(:Repository)-[:usesDataset]->(:DatasetResource)",
+        "use": "(p:Paper)-[:usesDataset]->(d:DatasetResource)"
+      },
+      "counts": {
+        "citationPaths": 117,
+        "paperDatasetUses": 23,
+        "repositoryPaths": 28,
+        "sharedDatasets": 0,
+        "useAndCitationPairs": 9,
+        "usePaths": 24,
+        "verifiedCitationPairs": 117
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "partial",
+      "review": [],
+      "witnesses": {
+        "citationPaths": [
+          [
+            1
+          ]
+        ],
+        "paperDatasetUses": [
+          [
+            3
+          ]
+        ],
+        "repositoryPaths": [
+          [
+            0
+          ]
+        ],
+        "useAndCitationPairs": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "usePaths": [
+          [
+            3
+          ]
+        ],
+        "verifiedCitationPairs": [
+          [
+            1
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "referencesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "referencesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-07",
+      "capability": "Shared contributors",
+      "question": "Which contributors appear across both a repository and a paper?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "A-AG01, C-C04, C-P01, ID-R1",
+      "requirement": "Join repository contributors and paper authors through a common Person node or an identical verified person identifier such as a person-bound ORCID on each side. Retain both original roles. Report exact identifier comparisons separately from stored node identity.",
+      "limits": "Person is outside D-16. Names, GitHub handles and weak keys cannot establish cross-source identity. Unmatched author and contributor lists alone do not answer the question. Minimize exposed personal data.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "author": "(:Paper)-[:hasAuthor]->(a) WHERE a:Author OR a:Person",
+        "contributor": "(:Repository)-[:hasContributor]->(:Person)",
+        "identifier": "(s)-[:hasIdentifier]->(i:Identifier) WHERE s:Person OR s:Author"
+      },
+      "counts": {
+        "authorPaths": 1658,
+        "contributorPaths": 355,
+        "exactIdentifiers": 0,
+        "identifierPaths": 24,
+        "sharedNodes": 0
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "empty",
+      "review": [],
+      "witnesses": {},
+      "assertionLocators": []
+    },
+    {
+      "id": "E-08",
+      "capability": "Provenance of semantic assertions",
+      "question": "What is the provenance (source + evidence) of \"repo R implements method M\"?",
+      "operational": "What source and supporting evidence are associated with a given semantic assertion in the knowledge graph, such as a repository implementing a scientific method?",
+      "applicability": "applicable",
+      "basis": "C-C16, D-02, PROV-R1 and the [relationship evidence contract](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/docs/ontology_formalization.md#35-edge-level-evidence-lives-in-the-property-graph-not-the-tbox). The property graph stores the association between each assertion and its support. OWL class restrictions alone cannot establish this association.",
+      "requirement": "Keep a distinct result for the original `Repository → implementsMethod → Method` example. For the broader demonstration, use the fixed set `implementsMethod`, `usesModel`, `usesDataset`, `produces`, `implementedBy` and `generatedBy`. Report the distinct eligible assertion count per predicate. For each nonempty stratum, select the first eligible assertion in ascending stable edge-ID order before examining its support. For `implementsMethod`, select from Repository–Method assertions first. If only Tool implementations exist, keep that example separate and leave the original result empty. Count both signatures separately.",
+      "limits": "Recover the edge ID, directed endpoints, source and associated evidence from that relationship’s own [ordered supports](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/assembly/neo4j_readback.py#L43-L80). Preserve each route and locator. Never substitute endpoint evidence or silently replace a selected case. Report full operational demonstration when at least one case was selected and all selected cases have recoverable source and support. Show gaps by predicate. A selected assertion missing a required source or support yields partial evidence. Flag ambiguous cases for review. If no original assertion exists, report the original example as empty, even when the general demonstration succeeds. If all six strata are empty, report the general demonstration as empty. These examples do not estimate a population accuracy rate.",
+      "representation": "full for operational paths in the property graph. Ordered edge supports supply provenance beyond OWL.",
+      "execution": "ok",
+      "queries": {
+        "generatedBy": "(a)-[:generatedBy]->(b)",
+        "implementedBy": "(a)-[:implementedBy]->(b)",
+        "implementsMethod": "(a)-[:implementsMethod]->(b)",
+        "produces": "(a)-[:produces]->(b)",
+        "usesDataset": "(a)-[:usesDataset]->(b)",
+        "usesModel": "(a)-[:usesModel]->(b)"
+      },
+      "counts": {
+        "RepositoryImplementations": 0,
+        "ToolImplementations": 0,
+        "generatedByAssertions": 10,
+        "generatedBySelected": 1,
+        "implementedByAssertions": 158,
+        "implementedBySelected": 1,
+        "implementsMethodAssertions": 0,
+        "producesAssertions": 5527,
+        "producesSelected": 1,
+        "usesDatasetAssertions": 5760,
+        "usesDatasetSelected": 1,
+        "usesModelAssertions": 4460,
+        "usesModelSelected": 1
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "original": "empty",
+      "gaps": [],
+      "review": [],
+      "witnesses": {
+        "generatedBySelected": [
+          [
+            3
+          ]
+        ],
+        "implementedBySelected": [
+          [
+            0
+          ]
+        ],
+        "producesSelected": [
+          [
+            4
+          ]
+        ],
+        "usesDatasetSelected": [
+          [
+            1
+          ]
+        ],
+        "usesModelSelected": [
+          [
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "generatedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "produces",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-09",
+      "capability": "Product procedures and steps",
+      "question": "Which procedures document a given product, and what steps do they contain?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-DC07, C-DC17, C-DC20, C-DC10 · page-mediated",
+      "requirement": "Bind a product to its describing or cataloging page, then follow `hasProcedure → Procedure → hasStep → Step`. Preserve the page and procedure IDs. Require a product-specific page or explicit scope in the stored support for the procedure.",
+      "limits": "A page with several products and unassigned procedures yields page-level candidates only. A procedure without steps is partial. No direct product-to-procedure edge or step order may be inferred.",
+      "representation": "partial structured support, verify procedure scope in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "catalog": "(p:DocumentationPage)-[:catalogs]->(x)",
+        "description": "(p:DocumentationPage)-[:describesTool|describes|describesModel]->(x)",
+        "inverse": "(x)-[:documentedBy]->(p:DocumentationPage)",
+        "procedure": "(:DocumentationPage)-[:hasProcedure]->(:Procedure)",
+        "steps": "(:DocumentationPage)-[:hasProcedure]->(:Procedure)-[:hasStep]->(:Step)"
+      },
+      "counts": {
+        "catalogPaths": 33,
+        "completeProducts": 11,
+        "descriptionPaths": 320,
+        "inversePaths": 0,
+        "procedurePaths": 192,
+        "reviewPages": 55,
+        "stepsPaths": 513
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "pendingReview": true,
+      "review": [
+        "Verify explicit procedure scope outside single-product documentation pages."
+      ],
+      "witnesses": {
+        "catalogPaths": [
+          [
+            0
+          ]
+        ],
+        "completeProducts": [
+          [
+            8
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "descriptionPaths": [
+          [
+            9
+          ]
+        ],
+        "procedurePaths": [
+          [
+            7
+          ]
+        ],
+        "reviewPages": [
+          [
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "stepsPaths": [
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasStep",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasStep",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasProcedure",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasProcedure",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasStep",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasProcedure",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-10",
+      "capability": "Tools without a recorded curated implementation",
+      "question": "Which tools are documented in the Hub but absent from the curated 51 repos?",
+      "operational": "Which tools documented in the CIROH Hub have no recorded implementation relationship with any of the 51 curated GitHub repositories?",
+      "applicability": "applicable",
+      "basis": "C-DC07, D-22, D-24, D-25 and the curated GitHub inventory. Use the same definition of Hub description and accepted Tool identity as E-05.",
+      "requirement": "Establish the set of 51 distinct curated GitHub repository roots. Define H as the set of distinct Hub-documented Tool referents. Define L as the subset of H with an accepted `implementedBy` path to any of those roots, including through accepted identities on either endpoint. Return the set difference `H − L` and report `|H|`, `|L|`, `|H − L|` and `100 × |H − L| / |H|`. Reconcile the two disjoint subsets against H. Distinct tools count once, regardless of the number of pages, members or implementation links.",
+      "limits": "A page documenting a repository does not by itself prove tool implementation. No external repository survey or separate external classification is required. With a verified inventory and nonempty H, an empty difference is a complete answer with zero unmatched tools. If H is empty, report the empty population and a null percentage. A mismatched inventory is a technical issue. The result describes recorded links in the accepted graph and cannot establish physical absence of source code.",
+      "representation": "full for operational paths in the property graph. The original physical absence claim is unsupported.",
+      "execution": "ok",
+      "queries": {
+        "description": "(p:DocumentationPage)-[:describesTool|describes|describesModel]->(x) WHERE x:Tool",
+        "implementation": "(x:Tool)-[:implementedBy]->(r:Repository)",
+        "inverse": "(x)-[:documentedBy]->(p:DocumentationPage) WHERE x:Tool"
+      },
+      "counts": {
+        "H": 185,
+        "HminusL": 172,
+        "L": 13,
+        "curatedRoots": 51,
+        "descriptionPaths": 287,
+        "implementationPaths": 121,
+        "inversePaths": 0
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "percentUnmatched": 92.97297297297297,
+      "review": [],
+      "witnesses": {
+        "H": [
+          [
+            1
+          ]
+        ],
+        "HminusL": [
+          [
+            1
+          ]
+        ],
+        "L": [
+          [
+            2
+          ],
+          [
+            4
+          ]
+        ],
+        "descriptionPaths": [
+          [
+            3
+          ]
+        ],
+        "implementationPaths": [
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-11",
+      "capability": "Variables for a river reach",
+      "question": "Which variables are mentioned in papers about a given river reach (COMID)?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P17, C-P16, C-P05, A-DOM07b",
+      "requirement": "Require a RiverReach with an explicit COMID binding, a paper studying that reach directly or via its method, and `mentionsVariable` on that paper or its reported DataDescription. Return COMID, paper and variable.",
+      "limits": "A reach name, river basin or ambiguous identifier alone cannot establish COMID. Variables are mentioned in the paper. This does not establish that they were measured at the reach.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "identifier": "(s)-[:hasIdentifier]->(i:Identifier) WHERE s:RiverReach",
+        "reach": "(p:Paper)-[:reports*0..1]->(m)-[:studiesFeature]->(:RiverReach)",
+        "variable": "(:Paper)-[:reports*0..1]->(a)-[:mentionsVariable]->(:Variable) WHERE a:Paper OR a:DataDescription"
+      },
+      "counts": {
+        "completePapers": 0,
+        "reachPaths": 1745,
+        "variablePaths": 18937
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "partial",
+      "review": [],
+      "witnesses": {
+        "reachPaths": [
+          [
+            0
+          ]
+        ],
+        "variablePaths": [
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "studiesFeature",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "mentionsVariable",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-12",
+      "capability": "Explicit dataset generation",
+      "question": "Which datasets were generated by a given repository (where explicitly stated)?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "D-17",
+      "requirement": "Read `DatasetResource → generatedBy → Repository` and verify assertion-specific evidence of generation. Group by repository. Include accepted explicit metadata or prose with its locator.",
+      "limits": "Use, a software reference, download, co-occurrence and derivation from another dataset cannot demonstrate repository generation. If no generation assertion exists, the answer is empty.",
+      "representation": "partial structured support, verify generation in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "generation": "(:DatasetResource)-[:generatedBy]->(:Repository)"
+      },
+      "counts": {
+        "generationLocated": 10,
+        "generationPaths": 10,
+        "generationSupported": 0,
+        "generationUnconfirmed": 10,
+        "repositories": 0,
+        "repositoriesWithGenerationAssertions": 8
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "pending review",
+      "pendingReview": true,
+      "observedComponents": "partial",
+      "review": [
+        "Check generationUnconfirmed against assertion evidence for explicit dataset generation."
+      ],
+      "witnesses": {
+        "generationLocated": [
+          [
+            1
+          ]
+        ],
+        "generationPaths": [
+          [
+            1
+          ]
+        ],
+        "generationUnconfirmed": [
+          [
+            1
+          ]
+        ],
+        "repositoriesWithGenerationAssertions": [
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "generatedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "generatedBy",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-13",
+      "capability": "Hypotheses and supported claims",
+      "question": "Which hypotheses does a paper test, and which claims does it support — kept distinct?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P05, C-P08, C-P09",
+      "requirement": "Within one publication, find a reported Hypothesis `testedBy` a Method or Experiment and a distinct Claim receiving `supports` from a Finding or a different Claim in that paper. Report both branches and their paper intersection.",
+      "limits": "Testing is independent of positive support. Do not require the claim to be the tested hypothesis. A reported hypothesis, an unlinked claim or support for a Conclusion alone fails the respective branch.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "support": "(p:Paper)-[:reports]->(s)-[:supports]->(c:Claim)<-[:reports]-(p) WHERE s <> c AND (s:Finding OR s:Claim)",
+        "test": "(p:Paper)-[:reports]->(:Hypothesis)-[:testedBy]->(m) WHERE m:Method OR m:Experiment"
+      },
+      "counts": {
+        "completePapers": 16,
+        "papersSupportingClaims": 124,
+        "papersTestingHypotheses": 23,
+        "supportPaths": 261,
+        "testPaths": 56
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "completePapers": [
+          [
+            6,
+            1
+          ],
+          [
+            7,
+            0,
+            5
+          ]
+        ],
+        "papersSupportingClaims": [
+          [
+            3,
+            2,
+            4
+          ]
+        ],
+        "papersTestingHypotheses": [
+          [
+            6,
+            1
+          ]
+        ],
+        "supportPaths": [
+          [
+            3,
+            2,
+            4
+          ]
+        ],
+        "testPaths": [
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "supports",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "testedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "supports",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-14",
+      "capability": "Composite product hierarchy",
+      "question": "For a composite product (e.g. NGIAB), what are its components/distributions, repos, docs, dataset, and paper?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "D-06, C-DC17, C-DC19, D-22, D-23, D-25, C-DC15 · mediated dataset",
+      "requirement": "For one cataloged composite, follow `hasComponent` and report components or distributions, implementations, documentation, dataset references and papers. Require all requested roles in that hierarchy, preserving the product or component that owns each path. Report NGIAB separately and preserve missing branches.",
+      "limits": "For the dataset leg use a product-specific documentation page with `referencesDataset` and a supported link to this product or component. Label that route as mediated. D-05 does not license Tool → DatasetResource. A general catalog URL or co-listed products do not establish attribution.",
+      "representation": "partial structured support, verify dataset attribution in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "catalog": "(p:DocumentationPage)-[:catalogs]->(x)",
+        "component": "(x)-[:hasComponent]->(y)",
+        "dataset": "(:DocumentationPage)-[:referencesDataset]->(:DatasetResource)",
+        "description": "(p:DocumentationPage)-[:describesTool|describes|describesModel]->(x)",
+        "inverse": "(x)-[:documentedBy]->(p:DocumentationPage)",
+        "paper": "(x)-[:describedInPaper]->(:Paper)",
+        "repository": "(x)-[:implementedBy]->(:Repository)"
+      },
+      "counts": {
+        "catalogPaths": 33,
+        "completeProducts": 1,
+        "componentPaths": 928,
+        "datasetPaths": 14,
+        "descriptionPaths": 320,
+        "inversePaths": 0,
+        "paperPaths": 15,
+        "repositoryPaths": 158
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "pendingReview": true,
+      "NGIABStatus": "complete",
+      "productsByRole": {
+        "component": 3,
+        "documentation": 29,
+        "mediatedDataset": 1,
+        "paper": 1,
+        "repository": 5
+      },
+      "review": [
+        "Check dataset attribution on page local review item 0",
+        "Check dataset attribution on page local review item 1",
+        "Check dataset attribution on page local review item 2"
+      ],
+      "NGIAB": [
+        [
+          "documentation"
+        ],
+        [
+          "documentation"
+        ],
+        [
+          "documentation",
+          "repository"
+        ],
+        [
+          "documentation"
+        ],
+        [
+          "documentation"
+        ],
+        [
+          "documentation"
+        ],
+        [
+          "component",
+          "documentation",
+          "mediatedDataset",
+          "paper",
+          "repository"
+        ]
+      ],
+      "witnesses": {
+        "NGIAB example 0 documentation": [
+          [
+            3
+          ],
+          [
+            14
+          ]
+        ],
+        "NGIAB example 1 documentation": [
+          [
+            15
+          ],
+          [
+            13
+          ]
+        ],
+        "NGIAB example 2 documentation": [
+          [
+            19
+          ],
+          [
+            12
+          ]
+        ],
+        "NGIAB example 3 repository": [
+          [
+            19
+          ],
+          [
+            24
+          ]
+        ],
+        "NGIAB example 4 documentation": [
+          [
+            20
+          ],
+          [
+            6
+          ]
+        ],
+        "NGIAB example 5 documentation": [
+          [
+            0
+          ],
+          [
+            11
+          ]
+        ],
+        "NGIAB example 6 documentation": [
+          [
+            21
+          ],
+          [
+            8
+          ]
+        ],
+        "NGIAB example 7 component": [
+          [
+            9
+          ],
+          [
+            5
+          ]
+        ],
+        "NGIAB example 8 documentation": [
+          [
+            9
+          ],
+          [
+            10
+          ]
+        ],
+        "NGIAB example 9 mediatedDataset": [
+          [
+            9
+          ],
+          [
+            22
+          ],
+          [
+            25
+          ]
+        ],
+        "NGIAB example 10 paper": [
+          [
+            9
+          ],
+          [
+            1
+          ]
+        ],
+        "NGIAB example 11 repository": [
+          [
+            9
+          ],
+          [
+            2
+          ]
+        ],
+        "catalogPaths": [
+          [
+            3
+          ]
+        ],
+        "completeProducts": [
+          [
+            10
+          ],
+          [
+            25
+          ],
+          [
+            22
+          ],
+          [
+            9
+          ],
+          [
+            1
+          ],
+          [
+            5
+          ],
+          [
+            2
+          ]
+        ],
+        "componentPaths": [
+          [
+            4
+          ]
+        ],
+        "datasetPaths": [
+          [
+            26
+          ]
+        ],
+        "datasetScopeReview": [
+          [
+            17
+          ],
+          [
+            18
+          ],
+          [
+            26
+          ]
+        ],
+        "descriptionPaths": [
+          [
+            23
+          ]
+        ],
+        "paperPaths": [
+          [
+            16
+          ]
+        ],
+        "repositoryPaths": [
+          [
+            7
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describedInPaper",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasComponent",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasComponent",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describedInPaper",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "catalogs",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "implementedBy",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "referencesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "referencesDataset",
+          "routes": [
+            "source_link"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-15",
+      "capability": "Citation intent deferred by the Publications protocol",
+      "question": "Which papers cite a given paper *as a data source* vs. *as evidence* vs. *extend* it?",
+      "operational": null,
+      "applicability": "excluded by prior protocol",
+      "basis": "C-P21, D-08, C-P29 and the [CiTO import](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/ontology/ciroh_ontology.owl#L11). The [CiTO vocabulary](https://sparontologies.github.io/cito/current/cito.html) provides `cito:citesAsDataSource`, `cito:citesAsEvidence` and `cito:extends`. The [local property](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/ontology/ciroh_ontology.owl#L107-L121) records generic Paper-to-Paper citation. The typed references in its comments do not assign citation functions to individual assertions. C-P29 targets a DatasetResource.",
+      "requirement": " ",
+      "limits": "Retain a representation record for the imported vocabulary and the local profile. No Cypher query, empirical score, execution failure, zero or empty-match classification applies. Do not replace the question with a generic citation count. No new citation extraction is authorized.",
+      "representation": "CiTO supports intent. Local generic citation alone provides partial support.",
+      "execution": "excluded"
+    },
+    {
+      "id": "E-16",
+      "capability": "National Water Model",
+      "question": "For NWM (process-based): which papers use it, repos implement it, docs describe it?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P13, C-P05, D-22, C-DC16, D-16",
+      "requirement": "Keep NWM as the fixed target. Resolve the generic National Water Model only to supported ProcessBasedModel records. Report distinct using papers, implementing repositories and describing pages for each accepted referent. Require all three roles on the same referent. Show releases and unresolved occurrences separately.",
+      "limits": "Do not reactivate the [39-member hold or the three incident relations](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/docs/codex/CODEX_HANDOFF.md#step-14-production-alignment-materialized-offline). Do not union results by acronym, redistribute version-specific assertions or replace NWM. A repository using NWM does not establish implementation.",
+      "representation": "partial structured support, verify generic NWM granularity in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "description": "(p:DocumentationPage)-[:describesTool|describes|describesModel]->(x) WHERE x:ProcessBasedModel",
+        "inverse": "(x)-[:documentedBy]->(p:DocumentationPage) WHERE x:ProcessBasedModel",
+        "repository": "(:ProcessBasedModel)-[:implementedBy]->(:Repository)",
+        "targets": "(x:ProcessBasedModel)",
+        "use": "(p:Paper)-[:reports*0..1]->(m)-[:usesModel]->(x:ProcessBasedModel) WHERE m:Paper OR m:Method"
+      },
+      "counts": {
+        "completeReferents": 0,
+        "describingPageGenericReferents": 0,
+        "implementationGenericReferents": 0,
+        "releaseCandidates": 87,
+        "unresolvedCandidates": 324,
+        "usingPaperGenericReferents": 7
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "pending review",
+      "pendingReview": true,
+      "observedComponents": "partial",
+      "target": "National Water Model (ProcessBasedModel). Acronym-only records need source confirmation.",
+      "review": [
+        "Check unresolved model granularity without merging held NWM members."
+      ],
+      "NWM": {
+        "generic": [
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          }
+        ],
+        "release": [
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 4,
+            "repositories": 0
+          },
+          {
+            "pages": 1,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          }
+        ],
+        "unresolved": [
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 1,
+            "papers": 0,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          },
+          {
+            "pages": 2,
+            "papers": 25,
+            "repositories": 0
+          },
+          {
+            "pages": 0,
+            "papers": 1,
+            "repositories": 0
+          }
+        ]
+      },
+      "witnesses": {
+        "releaseCandidates": [
+          []
+        ],
+        "unresolvedCandidates": [
+          []
+        ],
+        "usingPaperGenericReferents": [
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-17",
+      "capability": "Repository configuration and dependencies",
+      "question": "Which configuration files / dependencies and which file roles does a repo expose?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-C01, C-C02, A-C02",
+      "requirement": "For each curated repository return `hasFile` paths and stored `fileRole` values, and independently return `dependsOn` dependencies. For configuration examples use the frozen roles `dependency_manifest`, `environment_manifest` and `dockerfile`. Require a qualifying file with role and a dependency for the same repository.",
+      "limits": "Use the [existing file-role derivation](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/preprocessing/build_github_corpus.py#L194-L236) and report other roles as observed. No new file classifier. Do not associate a dependency with a particular file without explicit support. A file may be inventoried without being downloaded.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "dependency": "(:Repository)-[:dependsOn]->(:Dependency)",
+        "file": "(:Repository)-[:hasFile]->(f) WHERE f:File OR f:RepoFile"
+      },
+      "counts": {
+        "completeRepositories": 23,
+        "configurationFiles": 74,
+        "curatedRoots": 51,
+        "dependencyPaths": 308,
+        "filePaths": 11944
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "completeRepositories": [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "configurationFiles": [
+          [
+            1
+          ]
+        ],
+        "dependencyPaths": [
+          [
+            0
+          ]
+        ],
+        "filePaths": [
+          [
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "dependsOn",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "hasFile",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "hasFile",
+          "routes": [
+            "deterministic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-18",
+      "capability": "Functions and algorithms in prose",
+      "question": "Which functions/algorithms are described in prose for a given repository?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-C08, C-C20",
+      "requirement": "For the same repository, report `describesFunction` and `describesAlgorithm` as separate result sets with prose support. A complete two-part demonstration includes a witness for each. Do not require that the function implement the algorithm.",
+      "limits": "One branch is partial. Generic mentions, file names, code-only occurrences and assumptions based on the programming language cannot fill the other branch.",
+      "representation": "partial structured support, verify prose context in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "algorithm": "(:Repository)-[:describesAlgorithm]->(:Algorithm)",
+        "function": "(:Repository)-[:describesFunction]->(:Function)"
+      },
+      "counts": {
+        "algorithmLocated": 21,
+        "algorithmPaths": 21,
+        "algorithmSupported": 0,
+        "algorithmUnconfirmed": 21,
+        "completeRepositories": 0,
+        "functionLocated": 86,
+        "functionPaths": 86,
+        "functionSupported": 0,
+        "functionUnconfirmed": 86,
+        "repositoriesForProseReview": 11,
+        "repositoriesWithBothAssertions": 11
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "pending review",
+      "pendingReview": true,
+      "observedComponents": "partial",
+      "review": [
+        "Check functionUnconfirmed against assertion evidence for prose.",
+        "Check algorithmUnconfirmed against assertion evidence for prose."
+      ],
+      "witnesses": {
+        "algorithmLocated": [
+          [
+            1
+          ]
+        ],
+        "algorithmPaths": [
+          [
+            1
+          ]
+        ],
+        "algorithmUnconfirmed": [
+          [
+            1
+          ]
+        ],
+        "functionLocated": [
+          [
+            0
+          ]
+        ],
+        "functionPaths": [
+          [
+            0
+          ]
+        ],
+        "functionUnconfirmed": [
+          [
+            0
+          ]
+        ],
+        "repositoriesForProseReview": [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "repositoriesWithBothAssertions": [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "describesFunction",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesAlgorithm",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "describesFunction",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-19",
+      "capability": "Collections and launched applications",
+      "question": "Which collections does a HydroShare resource belong to, and what app does a ToolResource launch?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-D12, C-D13, C-D10, C-D11, D-10, D-12",
+      "requirement": "Evaluate two [independent requests](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/deterministic/hydroshare_extraction_mapping.md#L143-L151). For a HydroShare resource, return its collections using `isMemberOf` or a reverse traversal of `hasMember`. For a resource of type Tool, follow `hasToolConfig → ToolConfiguration → launchesApp → Tool`. Report the stored launch URL separately.",
+      "limits": "Each branch needs a witness. The two resources need not be the same. Preserve declared collection roles and distinguish external stubs. A URL alone does not establish app identity. Deduplicate equivalent membership directions.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "collection": "(:DatasetResource)-[:hasMember]->(:DatasetResource)",
+        "config": "(d:DatasetResource)-[:hasToolConfig]->(:ToolConfiguration) WHERE d.attr_resourceType IN ['ToolResource','Tool']",
+        "launch": "(d:DatasetResource)-[:hasToolConfig]->(:ToolConfiguration)-[:launchesApp]->(:Tool) WHERE d.attr_resourceType IN ['ToolResource','Tool']",
+        "member": "(:DatasetResource)-[:isMemberOf]->(:DatasetResource)"
+      },
+      "counts": {
+        "collectionPaths": 20,
+        "configPaths": 1,
+        "launchPaths": 1,
+        "memberPaths": 18,
+        "resourceCollectionPairs": 31
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "collectionPaths": [
+          [
+            3
+          ]
+        ],
+        "configPaths": [
+          [
+            1
+          ]
+        ],
+        "launchPaths": [
+          [
+            1,
+            2
+          ]
+        ],
+        "memberPaths": [
+          [
+            0
+          ]
+        ],
+        "resourceCollectionPairs": [
+          [
+            3
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "isMemberOf",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "hasToolConfig",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "launchesApp",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "hasMember",
+          "routes": [
+            "deterministic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-20",
+      "capability": "Release notes, pull requests and documentation links",
+      "question": "Which release notes announce PRs to a given repository, and which pages did they add?",
+      "operational": "Which release notes announce pull requests for a given repository, and which documentation pages are linked from those release notes?",
+      "applicability": "applicable",
+      "basis": "C-DC18 and D-19. The [Hub mapping](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/deterministic/ciroh_hub_extraction_mapping.md#L1131-L1185) distinguishes the two roles of `announces`. Restrict the source to a Hub `release-note`. Exclude blog posts even when they announce a PR.",
+      "requirement": "Group by note and repository. For `announcementTargetType=pull_request`, retain repository identity, PR number and URL. The [extractor groups declarations](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/deterministic/extract_ciroh_hub.py#L1675-L1696) for the same note and repository. Expand all preserved `sourceDeclarations` from the assertion support, using the [existing parser](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/deterministic/extract_ciroh_hub.py#L308-L316) on each declaration’s `rawTarget`. Reconcile with the primary PR field, retain the supporting edge ID, and deduplicate by note, repository and PR number. The primary field alone can undercount. Flag conflicting or unparseable evidence. For each qualifying note, independently return its distinct linked DocumentationPage targets with [the page announcement role](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/deterministic/extract_ciroh_hub.py#L1814-L1828) `documentation_page`. Keep curated and referenced targets distinguishable. A note with no linked page stays in E-20a. Count only resolvable page targets in this branch. An arbitrary hyperlink is insufficient.",
+      "limits": "Return separate PR and page sets per note. Report how many qualifying notes have both components. A complete example requires a common note, a PR and a linked page. PRs without page links yield partial evidence. With no qualifying PR, report an empty operational result. Do not construct a PR-by-page Cartesian product or claim that any PR created a particular page.",
+      "representation": "full for operational paths in the property graph. PR-to-page creation is unsupported.",
+      "execution": "ok",
+      "queries": {
+        "announcement": "(p:DocumentationPage)-[:announces]->(x) WHERE p.attr_pageType='release-note' AND p.curationStatus='curated'"
+      },
+      "counts": {
+        "announcementPaths": 65,
+        "completeNotes": 19,
+        "notePagePairs": 28,
+        "noteRepositoryPRs": 152,
+        "notes": 29
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "announcementPaths": [
+          [
+            2
+          ]
+        ],
+        "note": [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "announces",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "announces",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "announces",
+          "routes": [
+            "deterministic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-21",
+      "capability": "Features, study places and coverage",
+      "question": "Which hydrologic features vs. named places vs. spatial-coverage geometries link to a dataset?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-D15, C-D07, C-P18, C-P20, D-18 · mediated place",
+      "requirement": "For a single DatasetResource return its directly referenced hydrologic features, its declared geometry or footprint, and separately the NamedPlace studied by a paper or its method when that paper uses the dataset. Preserve the connecting paper. For the full linked interpretation, all three categories must have evidence for this dataset.",
+      "limits": "A study place is contextual. It is not a directly asserted dataset location. Do not substitute paper coverage for dataset geometry or infer spatial overlap. If a direct dataset-to-NamedPlace assertion is required, that stronger reading has partial support.",
+      "representation": "full for operational paths in the property graph. Direct dataset-to-place support is partial.",
+      "execution": "ok",
+      "queries": {
+        "feature": "(:DatasetResource)-[:referencesFeature]->(f)",
+        "geometry": "(:DatasetResource)-[:hasSpatialCoverage]->(:SpatialCoverage)",
+        "place": "(:Paper)-[:reports*0..1]->(m)-[:studiesPlace]->(:NamedPlace) WHERE m:Paper OR m:Method",
+        "use": "(p:Paper)-[:usesDataset]->(d:DatasetResource)"
+      },
+      "counts": {
+        "completeDatasets": 1,
+        "datasetsWithMediatedPlace": 21,
+        "featurePaths": 44,
+        "geometryPaths": 31,
+        "placePaths": 4688,
+        "usePaths": 24
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "completeDatasets": [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            8
+          ],
+          [
+            6
+          ]
+        ],
+        "datasetsWithMediatedPlace": [
+          [
+            9
+          ],
+          [
+            4
+          ]
+        ],
+        "featurePaths": [
+          [
+            2
+          ]
+        ],
+        "geometryPaths": [
+          [
+            0
+          ]
+        ],
+        "placePaths": [
+          [
+            5
+          ]
+        ],
+        "usePaths": [
+          [
+            7
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "hasSpatialCoverage",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "hasSpatialCoverage",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "referencesFeature",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "referencesFeature",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "studiesPlace",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "studiesPlace",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "studiesPlace",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "usesDataset",
+          "routes": [
+            "deterministic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-22",
+      "capability": "Awards, agencies and ROR",
+      "question": "Which awards fund resources/papers, and through which agency (incl. ROR)?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "A-AG-R2, C-D09, C-D28, ID-R1",
+      "requirement": "Evaluate DatasetResource and Paper separately. Trace each artifact through `fundedBy → Award → fundedBy → Organization` and return an agency-bound ROR. Show counts with and without ROR. Demonstrate one complete chain per requested artifact family for the combined result.",
+      "limits": "Direct organization funding without an award is partial. Preserve an explicit agency even if it lacks ROR. No lookup or name-based ROR assignment. Do not require a single award to fund both families.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "agency": "(s)-[:fundedBy]->(:Award)-[:fundedBy]->(:Organization) WHERE s:Paper OR s:DatasetResource",
+        "funding": "(s)-[:fundedBy]->(t) WHERE s:Paper OR s:DatasetResource",
+        "identifier": "(s)-[:hasIdentifier]->(i:Identifier) WHERE s:Organization"
+      },
+      "counts": {
+        "DatasetResourceFunding": 49,
+        "DatasetResourceWithROR": 15,
+        "DatasetResourceWithoutROR": 46,
+        "PaperFunding": 0,
+        "PaperWithROR": 0,
+        "PaperWithoutROR": 0,
+        "agencyPaths": 61,
+        "fundingPaths": 49
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "partial",
+      "review": [],
+      "witnesses": {
+        "DatasetResourceFunding": [
+          [
+            2
+          ]
+        ],
+        "DatasetResourceWithROR": [
+          [
+            2,
+            0
+          ]
+        ],
+        "DatasetResourceWithoutROR": [
+          [
+            2,
+            1
+          ]
+        ],
+        "agencyPaths": [
+          [
+            2,
+            1
+          ]
+        ],
+        "fundingPaths": [
+          [
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "fundedBy",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "fundedBy",
+          "routes": [
+            "deterministic"
+          ]
+        },
+        {
+          "relation": "fundedBy",
+          "routes": [
+            "deterministic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-23",
+      "capability": "Models, methods and algorithms",
+      "question": "For a given model, which methods are *applied to* it, which *algorithms* do those methods use, and what type is the model?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P14, C-P28, A-DOM03a–e",
+      "requirement": "Return a concrete model subtype and a Method that both `appliesTo` that model and `usesAlgorithm` an Algorithm. Keep the same method and its evidence context across the two assertions.",
+      "limits": "`usesModel` does not substitute for `appliesTo`. An algorithm in another method or paper cannot complete the chain. An ontology superclass alone does not establish the specific model type.",
+      "representation": "full for operational paths in the property graph",
+      "execution": "ok",
+      "queries": {
+        "algorithm": "(x)<-[:appliesTo]-(:Method)-[:usesAlgorithm]->(:Algorithm)",
+        "applied": "(:Method)-[:appliesTo]->(x)"
+      },
+      "counts": {
+        "algorithmPaths": 192,
+        "appliedPaths": 1817,
+        "completeModels": 133
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "review": [],
+      "witnesses": {
+        "algorithmPaths": [
+          [
+            1,
+            2
+          ]
+        ],
+        "appliedPaths": [
+          [
+            0
+          ]
+        ],
+        "completeModels": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "appliesTo",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "appliesTo",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesAlgorithm",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-24",
+      "capability": "Metric values and producers",
+      "question": "Which performance metrics (and values) are reported for model M, and which method/experiment produced them?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P25, C-P26, C-P07, C-P14, A-DOM11",
+      "requirement": "Use a particular EvaluationMetric occurrence with an actual performance value and `evaluates` the target model. Link the reporter through `Experiment → reportsMetric` or `Method/Experiment → produces → Finding → reportsMetric`. Preserve the reported value, context and producer together.",
+      "limits": "A metric evaluating only a method is insufficient for attribution to a model unless explicit support also binds that result to the target. The same metric name or a shared canonical identity cannot transfer a value between runs. A model-bound result missing a value or producer is partial.",
+      "representation": "partial structured support, verify run-specific performance in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "experiment": "(:Experiment)-[:reportsMetric]->(:EvaluationMetric)",
+        "finding": "(s)-[:produces]->(:Finding)-[:reportsMetric]->(:EvaluationMetric) WHERE s:Method OR s:Experiment",
+        "metric": "(:EvaluationMetric)-[:evaluates]->(x)"
+      },
+      "counts": {
+        "ambiguousValues": 477,
+        "completeModels": 225,
+        "experimentPaths": 2743,
+        "findingPaths": 1862,
+        "metricPaths": 4935,
+        "missingValues": 1174,
+        "modelBound": 3752,
+        "withValue": 2101
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "complete",
+      "pendingReview": true,
+      "review": [
+        "Verify the literal metric expression against the same occurrence's producer."
+      ],
+      "witnesses": {
+        "ambiguousValues": [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "completeModels": [
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "experimentPaths": [
+          [
+            1
+          ]
+        ],
+        "findingPaths": [
+          [
+            8,
+            9
+          ]
+        ],
+        "metricPaths": [
+          [
+            0
+          ]
+        ],
+        "missingValues": [
+          [
+            7
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "modelBound": [
+          [
+            2
+          ]
+        ],
+        "withValue": [
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "evaluates",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reportsMetric",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "evaluates",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "evaluates",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reportsMetric",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "produces",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reportsMetric",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "evaluates",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "produces",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reportsMetric",
+          "routes": [
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-25",
+      "capability": "Calibrated parameters and ranges",
+      "question": "Which calibrated parameters (with physical ranges) does a process-based model use, across papers and repos?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "C-P27, C-C24, C-P05, D-16, A-DOM12",
+      "requirement": "Require a paper-grounded ProcessBasedModel with `hasParameter` and a repository with `usesParameter` for the same parameter and model context. A method or experiment route requires explicit model binding. Require calibrated status and a physical range for this model-parameter pair. Keep range, units where given and sources together.",
+      "limits": "Separate generic ranges, calibration search bounds, single values and defaults from documented physical ranges. `mentionsParameter` is insufficient. Respect the [accepted identity granularity](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/docs/study2_step14_scope_and_completion_decision_v0.1.md). A name or range match cannot create parameter identity.",
+      "representation": "partial structured support, verify physical range in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "model": "(m)-[:appliesTo|usesModel]->(:ProcessBasedModel) WHERE m:Method OR m:Paper OR m:Repository OR m:Experiment",
+        "parameter": "(m)-[:hasParameter]->(:Parameter) WHERE m:ProcessBasedModel OR m:Method OR m:Experiment",
+        "report": "(:Paper)-[:reports]->(m) WHERE m:Method OR m:Experiment",
+        "repository": "(:Repository)-[:usesParameter]->(:Parameter)"
+      },
+      "counts": {
+        "calibratedRangeCandidates": 0,
+        "modelPaths": 2783,
+        "paperModelParameters": 1288,
+        "parameterPaths": 5240,
+        "reportPaths": 29106,
+        "repositoryPaths": 158,
+        "sharedModelParameterCandidates": 0
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "partial",
+      "review": [],
+      "witnesses": {
+        "modelPaths": [
+          [
+            1
+          ]
+        ],
+        "paperModelParameters": [
+          [
+            4
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "parameterPaths": [
+          [
+            2
+          ]
+        ],
+        "reportPaths": [
+          [
+            6
+          ]
+        ],
+        "repositoryPaths": [
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "usesParameter",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasParameter",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "usesModel",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "hasParameter",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        },
+        {
+          "relation": "reports",
+          "routes": [
+            "derived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E-26",
+      "capability": "Zenodo software archives",
+      "question": "For a paper-cited Zenodo DOI, which curated corpus repository archives the same software?",
+      "operational": null,
+      "applicability": "applicable",
+      "basis": "D-20, C-C18, ID-R1, publication N10",
+      "requirement": "Start with a paper citation explicitly bound to a Zenodo software DOI. Use the [typed target and its declaration](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/docs/study2_step15_source_links.md#evidence-and-precedence), then require a curated Repository linked to that exact archive through `archivedAs` or the documented D-20 cross-identifier resolution. Preserve paper, DOI, target, repository and authority. Report stored edges separately from verified identifier joins.",
+      "limits": "A C-P31 `mentionsTool` attachment alone does not prove bibliographic citation. Exclude dataset and paper DOIs, bare README strings and [mismatched versions](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/src/extraction/deterministic/github_extraction_mapping.md#L945-L970). Retain the [deep_bucket_lab mismatch](https://github.com/aarm1978/Multigranular_KG-RAG/blob/9177ee92c048205df618a5e83d372e0469113387/docs/ontology_inventory.md#L473-L474) as a negative control. Never match on name or upgrade a held link.",
+      "representation": "partial structured support, verify software version in assertion evidence",
+      "execution": "ok",
+      "queries": {
+        "archive": "(:Repository)-[:archivedAs]->(:Identifier)",
+        "identifier": "(s)-[:hasIdentifier]->(i:Identifier) WHERE s:Repository",
+        "software": "(:Paper)-[:mentionsTool]->(:Tool)"
+      },
+      "counts": {
+        "archivePaths": 0,
+        "citedSoftwareDOIs": 20,
+        "curatedRoots": 51,
+        "identifierCandidates": 0,
+        "softwarePaths": 1693,
+        "storedArchivePairs": 0,
+        "verifiedIdentifierJoins": 0
+      },
+      "unit": "distinct source-local paths by branch, logical anchors for joins",
+      "outcome": "partial",
+      "negativeControl": "10.5281/zenodo.14538196 / deep_bucket_lab mismatch excluded",
+      "review": [],
+      "witnesses": {
+        "citedSoftwareDOIs": [
+          [
+            1
+          ]
+        ],
+        "softwarePaths": [
+          [
+            0
+          ]
+        ]
+      },
+      "assertionLocators": [
+        {
+          "relation": "mentionsTool",
+          "routes": [
+            "native"
+          ]
+        },
+        {
+          "relation": "mentionsTool",
+          "routes": [
+            "source_link"
+          ]
+        }
+      ]
+    }
+  ]
+}
