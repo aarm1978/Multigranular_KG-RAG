@@ -36,6 +36,7 @@ class Smoke(unittest.IsolatedAsyncioTestCase):
         self.calls = []
         self.fail_at = 1
         self.change = None
+        self.glean = "<|COMPLETE|>"
         self.first = '("entity"<|>BASIN<|>ORGANIZATION<|>A gauge operator)\n<|COMPLETE|>'
 
     def handle(self, request):
@@ -44,7 +45,7 @@ class Smoke(unittest.IsolatedAsyncioTestCase):
 
         self.calls.append(json.loads(request.content))
         i = len(self.calls)
-        text = [self.first, "<|COMPLETE|>", "Combined."][i - 1]
+        text = [self.first, self.glean, "Combined."][i - 1]
         raw = dict(
             id=f"response-{i}",
             model="gpt-6.1-sol",
@@ -112,6 +113,95 @@ class Smoke(unittest.IsolatedAsyncioTestCase):
         result = await self.attempt("zero")
         self.assertEqual(result["status"], "ok", result)
         self.assertTrue(result["zero_yield"])
+        self.assertEqual(result["parsing_warnings"], [])
+
+    async def diagnostic(self, name):
+        """Check successful continuation and read only the observed diagnostic and original parse."""
+        result = await self.attempt(name)
+        self.assertEqual(result["status"], "ok", result)
+        self.assertFalse(result["zero_yield"])
+        self.assertEqual(len(self.calls), 3)
+        folder = self.root / name
+        report = json.loads((folder / "parsing_diagnostic.json").read_bytes())
+        self.assertTrue(report["diagnostic_only"])
+        self.assertEqual(report["warnings"], result["parsing_warnings"])
+        for stage, text in (("initial", self.first), ("gleaning", self.glean)):
+            raw = json.loads((folder / f"{stage}.response.bin").read_bytes())
+            self.assertEqual(raw["choices"][0]["message"]["content"], text)
+        return report, json.loads((folder / "native_parse.json").read_bytes())
+
+    async def test_duplicate_glean(self):
+        """Count the lost duplicate and the changed description separately."""
+        self.glean = self.first
+        report, native = await self.diagnostic("duplicate")
+        delta = report["entities"]
+        self.assertEqual((delta["separate"], delta["native"], delta["missing"]), (2, 1, 1))
+        self.assertEqual(delta["changed_description"], 1)
+        self.assertIn("boundary_entities", report["warnings"])
+        self.assertEqual(len(native["entities"]), 1)
+
+    async def test_explicit_boundary(self):
+        """A record delimiter preserves both occurrences across the boundary."""
+        self.first = '("entity"<|>BASIN<|>ORGANIZATION<|>A gauge operator)'
+        self.glean = "##" + self.first + "##<|COMPLETE|>"
+        report, native = await self.diagnostic("delimited")
+        self.assertEqual(report["entities"]["exact_matches"], 2)
+        self.assertEqual(report["warnings"], [])
+        self.assertEqual(len(native["entities"]), 2)
+
+    async def test_lost_relationship(self):
+        """An empty initial answer can swallow the only gleaned relationship."""
+        self.first = "<|COMPLETE|>"
+        self.glean = '("relationship"<|>A<|>B<|>Connected<|>4)##<|COMPLETE|>'
+        report, native = await self.diagnostic("lost")
+        self.assertEqual(report["relationships"]["missing"], 1)
+        self.assertTrue(report["native_concat_reproduced"])
+        self.assertTrue(report["relationships"]["delimiter_restores_separate"])
+        self.assertIn("boundary_relationships", report["warnings"])
+        self.assertEqual(native["relationships"], [])
+
+    async def test_unexplained_empty(self):
+        """An unexplained empty result still blocks the third request."""
+        from graphrag.index.operations.extract_graph.graph_extractor import GraphExtractor
+
+        original = GraphExtractor.__call__
+
+        async def unexplained(extractor, *args):
+            """Simulate an empty result unrelated to the concatenation behavior."""
+            entities, edges = await original(extractor, *args)
+            return entities.iloc[:0], edges.iloc[:0]
+
+        with patch.object(GraphExtractor, "__call__", unexplained):
+            result = await self.attempt("unexplained")
+        self.assertEqual(result["failure"], "ambiguous_yield")
+        self.assertEqual(len(self.calls), 2)
+
+    async def test_empty_glean(self):
+        """A marker-only glean can change a description without losing a row."""
+        report, _ = await self.diagnostic("empty")
+        self.assertEqual(report["entities"]["missing"], 0)
+        self.assertEqual(report["entities"]["changed_description"], 1)
+
+    async def test_official_weight(self):
+        """Read the first example from the installed prompt without copying it into fixtures."""
+        prompt = self.cfg.extract_graph.resolved_prompts().extraction_prompt
+        self.first = (
+            prompt.split("Example 1:", 1)[1].split("Output:", 1)[1].split("<|COMPLETE|>", 1)[0]
+            + "<|COMPLETE|>"
+        )
+        report, native = await self.diagnostic("official")
+        self.assertEqual(native["relationships"][-1]["weight"], 1.0)
+        self.assertIn("initial_marker_weight", report["warnings"])
+        effect = report["marker_effects"][0]
+        self.assertEqual((effect["native_weight"], effect["diagnostic_weight"]), (1.0, 9.0))
+
+    async def test_boundary_weight(self):
+        """Concatenating a completion marker directly to a numeric tail changes the weight."""
+        self.first = '("relationship"<|>A<|>B<|>Connected<|>4)'
+        report, native = await self.diagnostic("tail")
+        self.assertEqual(report["relationships"]["changed_weight"], 1)
+        self.assertEqual(native["relationships"][0]["weight"], 1.0)
+        self.assertEqual(report["marker_effects"], [])
 
     async def test_failure(self):
         """Even swallowed failures stop before the next request and cannot become zero yield."""
@@ -133,6 +223,7 @@ class Smoke(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result["status"], "failed")
                 self.assertEqual(len(self.calls), 1)
                 self.assertNotIn("zero_yield", result)
+                self.assertFalse((self.root / str(i) / "parsing_diagnostic.json").exists())
                 self.assertTrue(result["native_errors"])
                 self.assertTrue((self.root / str(i) / "initial.receipt.json").exists())
 

@@ -115,6 +115,7 @@ def select_unit(folder: Path, cfg, run: Path) -> tuple[str, str]:
 
 async def smoke(cfg, text: str, uid: str, run: Path, transport: httpx.AsyncBaseTransport) -> dict:
     """Run native extraction with its own glean, then a two-description synthetic summary."""
+    from .diagnostic import observe
     import litellm
     from litellm.caching.llm_caching_handler import LLMClientCache
     from graphrag.cache.cache_key_creator import cache_key_creator
@@ -161,14 +162,23 @@ async def smoke(cfg, text: str, uid: str, run: Path, transport: httpx.AsyncBaseT
             )
             entities, edges = await extractor(text, e.entity_types, uid)
             require(not errors and not guard.failure and len(guard.contents) == 2, "extraction_failed")
-            zero = entities.empty and edges.empty
-            require(
-                zero == all(x.strip() == COMPLETION_DELIMITER for x in guard.contents), "ambiguous_yield"
+            native = dict(entities=entities.to_dict("records"), relationships=edges.to_dict("records"))
+            save(run / "native_parse.json", native)
+            diagnostic = observe(guard.parser, guard.contents, uid, native)
+            save(run / "parsing_diagnostic.json", diagnostic)
+            empty = entities.empty and edges.empty
+            zero = all(x.strip() == COMPLETION_DELIMITER for x in guard.contents)
+            # A validated nonempty separate parse can disappear at the native boundary.
+            lost = diagnostic["native_concat_reproduced"] and any(
+                diagnostic[k]["missing"] and diagnostic[k]["delimiter_restores_separate"]
+                for k in ("entities", "relationships")
             )
-            result.update(entities=len(entities), relationships=len(edges), zero_yield=zero)
-            save(
-                run / "native_parse.json",
-                dict(entities=entities.to_dict("records"), relationships=edges.to_dict("records")),
+            require(empty == zero or (empty and lost), "ambiguous_yield")
+            result.update(
+                entities=len(entities),
+                relationships=len(edges),
+                zero_yield=zero,
+                parsing_warnings=diagnostic["warnings"],
             )
             guard.extracted = True
             summary = await summarizer(
