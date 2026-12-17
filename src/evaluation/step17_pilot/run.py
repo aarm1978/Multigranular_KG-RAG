@@ -68,7 +68,7 @@ def aggregate(results, folder):
     return entities, after, report
 
 
-async def execute(cfg, sample, folder, journal, report):
+async def execute(cfg, sample, folder, journal, report, *, checkpoints=None):
     """Use native GraphExtractor per occurrence followed by the native pooled operations."""
     from graphrag.index.operations.extract_graph.graph_extractor import (
         GraphExtractor,
@@ -94,6 +94,8 @@ async def execute(cfg, sample, folder, journal, report):
             token = CURRENT.set(key)
             errors = []
             try:
+                if checkpoints and key in journal.units:
+                    return checkpoints.restore(journal, row)
                 extractor = GraphExtractor(
                     model,
                     e.resolved_prompts().extraction_prompt,
@@ -115,18 +117,19 @@ async def execute(cfg, sample, folder, journal, report):
                 diag["zero_yield"] = zero
                 empty = nodes.empty and edges.empty
                 require(empty == zero or (empty and lost), "ambiguous_yield")
-                save(
-                    folder / f"unit-{key}.json",
-                    dict(
-                        occurrence=row["occurrence"],
-                        family=row["family"],
-                        native=native,
-                        diagnostic=diag,
-                        zero_yield=zero,
-                    ),
+                record = dict(
+                    occurrence=row["occurrence"],
+                    family=row["family"],
+                    native=native,
+                    diagnostic=diag,
+                    zero_yield=zero,
                 )
                 completed += 1
-                print(f"Completed units {completed}/{len(sample)}", flush=True)
+                if checkpoints:
+                    checkpoints.persist(journal, row, record, nodes, edges)
+                else:
+                    save(folder / f"unit-{key}.json", record)
+                    print(f"Completed units {completed}/{len(sample)}", flush=True)
                 return nodes, edges, row, diag
             except Exception as exc:
                 journal.stop = True
@@ -140,11 +143,18 @@ async def execute(cfg, sample, folder, journal, report):
     results = await asyncio.gather(*(extract(x) for x in sample))
     report.update(failures=failures, completed_units=sum(x is not None for x in results))
     require(not failures and not journal.stop and all(results), "unit_failure")
-    require(all(x.name == "summary" for x in journal.pending), "unused_extraction")
+    if checkpoints:
+        require(all(key.endswith("/summary") for key in journal.pending), "unused_extraction")
+        journal.progress("aggregation")
+    else:
+        require(all(x.name == "summary" for x in journal.pending), "unused_extraction")
     entities, edges, report["aggregation"] = aggregate(results, folder)
     require(len(entities) and len(edges), "empty_native_graph")
     journal.summary = True
     ctx = context(folder / "graph")
+    if checkpoints:
+        journal.progress("summarization")
+        get_summarized_entities_relationships = checkpoints.summarize
     entities, edges = await get_summarized_entities_relationships(
         extracted_entities=entities,
         extracted_relationships=edges,
@@ -156,6 +166,8 @@ async def execute(cfg, sample, folder, journal, report):
         num_threads=4,
     )
     require(not journal.stop and not journal.pending, "unreconciled_calls")
+    if checkpoints:
+        journal.progress("finalize_graph")
     provider = ctx.output_table_provider
     await provider.write_dataframe("entities", entities)
     await provider.write_dataframe("relationships", edges)

@@ -116,6 +116,10 @@ class Guard(httpx.AsyncBaseTransport):
         """Block retries, unexpected requests and non-Flex responses at the wire boundary."""
         return await self.send_attempt(request)
 
+    def record(self, path, value):
+        """Persist one evidence component using the transport's storage contract."""
+        save(path, value)
+
     async def send_attempt(self, request, *, attempt=None, on_rejection=None, routing=None):
         """Validate and persist one physical exchange, with optional pilot capacity classification."""
         n = len(self.contents) + (2 if self.summary_only else 0)
@@ -159,13 +163,13 @@ class Guard(httpx.AsyncBaseTransport):
                 )
             request.headers["X-Client-Request-Id"] = receipt["client_request_id"]
             receipt["request_sha256"] = sha256(request.content).hexdigest()
-            save(self.folder / f"{stage}.request.json", request.content)
-            save(self.folder / f"{stage}.dispatch.json", dict(receipt, started_ns=time.time_ns()))
+            self.record(self.folder / f"{stage}.request.json", request.content)
+            self.record(self.folder / f"{stage}.dispatch.json", dict(receipt, started_ns=time.time_ns()))
             response = await self.inner.handle_async_request(request)
             receipt.update(status=response.status_code, request_id=response.headers.get("x-request-id"))
             raw = await response.aread()
             receipt["response_sha256"] = sha256(raw).hexdigest()
-            save(self.folder / f"{stage}.response.bin", raw)
+            self.record(self.folder / f"{stage}.response.bin", raw)
             if response.status_code != 200 and on_rejection is not None:
                 require(receipt["request_id"] not in self.request_ids, "ambiguous_id")
                 if on_rejection(response, raw, receipt):
@@ -191,7 +195,7 @@ class Guard(httpx.AsyncBaseTransport):
             raise
         finally:
             receipt["elapsed_ms"] = round((time.monotonic() - start) * 1000, 3)
-            save(self.folder / f"{stage}.receipt.json", receipt)
+            self.record(self.folder / f"{stage}.receipt.json", receipt)
             self.busy = False
 
     def check_extraction(self, content: str) -> None:
