@@ -80,7 +80,8 @@ async def execute(cfg, sample, folder, journal, report, *, checkpoints=None):
 
     e, s = cfg.extract_graph, cfg.summarize_descriptions
     model = create_completion(cfg.get_completion_model_config(e.completion_model_id))
-    semaphore = asyncio.Semaphore(4)
+    workers = journal.concurrency if checkpoints else 4
+    semaphore = asyncio.Semaphore(workers)
     failures = {}
     completed = 0
 
@@ -163,7 +164,7 @@ async def execute(cfg, sample, folder, journal, report, *, checkpoints=None):
         max_summary_length=s.max_length,
         max_input_tokens=s.max_input_tokens,
         summarization_prompt=s.resolved_prompts().summarize_prompt,
-        num_threads=4,
+        num_threads=workers,
     )
     require(not journal.stop and not journal.pending, "unreconciled_calls")
     if checkpoints:

@@ -1,6 +1,6 @@
 # Study 2 Step 17 production checkpoint
 
-Run from the repository root with `graphrag-baseline` activated. Use the reviewed source and the same installed packages throughout. Keep the repository-root `.env` private. The repository key loader uses `OPENAI_API_KEY` from the process or that file. The live commands send source text and descriptions to OpenAI and explicitly permit Standard service.
+Run from the repository root with `graphrag-baseline` activated. Use the reviewed source and the same installed packages throughout. The pinned transition from acdb083 is described below. Keep the repository-root `.env` private. The repository key loader uses `OPENAI_API_KEY` from the process or that file. The live commands send source text and descriptions to OpenAI and explicitly permit Standard service.
 
 ## Start once
 
@@ -12,7 +12,7 @@ Leave all three pilot roots intact. Do not run preparation again. The runner che
 
 The original three v2 and 77 v3 validated initial and gleaning responses have their own source references, dispatch records and exact bodies. Reuse requires the same occurrence, configuration and payload with only the recorded physical tier substitution. Any mismatch stops execution. The production traversal pools all occurrences afresh, applies native orphan filtering, generates new description summaries and stops at `finalize_graph`. No pilot summary or aggregated graph enters production.
 
-Four workers use GraphRAG 3.3.0, native Standard prompts and parsing, one glean, gpt-6.1-sol and medium reasoning. A verified Flex HTTP 429 with a request ID, type `resource_unavailable` and code `flex_unavailable` permits one immediate default-tier attempt. The shared Retry-After applies only to Flex. Other requests use Standard until a single successful Flex probe restores the preferred tier. The pilot's tier, truncation and extraction checks remain active. Automatic SDK and LiteLLM retries stay disabled.
+By default four workers use GraphRAG 3.3.0, native Standard prompts and parsing, one glean, gpt-6.1-sol and medium reasoning. A verified Flex HTTP 429 with a request ID, type `resource_unavailable` and code `flex_unavailable` permits one immediate default-tier attempt. The shared Retry-After applies only to Flex. Other requests use Standard until a single successful Flex probe restores the preferred tier. The pilot's tier, truncation and extraction checks remain active. Automatic SDK and LiteLLM retries stay disabled.
 
 ## Resume
 
@@ -31,6 +31,28 @@ python -B -m src.evaluation.step17_production --live --allow-standard-fallback -
 ```
 
 This permits replacement of only the unresolved ambiguous calls identified at startup, alongside normal continuation. It never invalidates a completed response. A new interruption can require a new decision. Previously dispatched concurrent requests may complete after another worker fails. A power loss between dispatch and durable receipt cannot establish what happened at the provider. Never delete a marker or edit the ledger to force a restart.
+
+## Changing production concurrency
+
+The production-only `--concurrency` option accepts 4 (default), 8, 12 or 16. It controls the extraction semaphore and both pooled summary worker pools. These phases are sequential. An occurrence still performs initial extraction followed by one glean. A summary row still completes its partial requests in order. The pilot remains at four workers. Smoke behavior is unchanged.
+
+After independent review, use the following procedure if production is still incomplete.
+
+1. Disable automatic restarts in the external supervisor. Prefer its drain mechanism if available. Otherwise wait for a natural stop or use one graceful interrupt and allow shutdown to finish. A graceful interrupt can still leave dispatched calls unresolved. Confirm the worker has exited and released `run.lock`. Never force a second writer.
+2. With the worker stopped, preserve an independent backup of the complete production directory including any SQLite journal files. Keep all three pilot roots, credentials, environment and working directory unchanged. If the checkpoint has already been published, stop here.
+3. Integrate the reviewed changes into the original checkout, including the pinned JSON file. Do not point a new worktree at the live database. The runner resolves its private paths relative to the checkout. Use the same activated Python environment.
+4. Start a single normal resume, either manually or via the supervisor.
+
+```sh
+python -B -m src.evaluation.step17_production --live --allow-standard-fallback --resume --concurrency 16
+```
+
+5. Pass `--concurrency 16` on every supervisor launch and restart. If the supervisor pins a Git revision, validates an argument list or assumes a four-request ceiling, review those checks against the new revision and desired worker count. Keep ambiguity handling explicit. Never add automatic `--retry-ambiguous`. The module, paths, lock, SQLite schema, event kinds, progress lines and existing report fields are unchanged. The monitor may now see up to 16 simultaneous dispatches. Check the new attempt's `execution.json` for the effective count and confirm recovered units advance without duplicate dispatches before re-enabling supervision.
+6. To reduce concurrency at a later safe stop, use the same reviewed code and replace 16 with 4, 8 or 12. Do not revert the code to change the worker count. Higher concurrency can increase contention, simultaneous ambiguous calls and rate-limit failures. An unrelated 429 still stops execution.
+
+The original first binding remains immutable. Ordinary exact restart matching still applies. The sole additional transition uses `production-concurrency.json` to check all 14 original implementation hashes at `acdb0838a7a96c792393deba2f696b845d889c19` and all 15 successor hashes. The predecessor map has an independent SHA-256 pin in code. Reconstructing the predecessor binding with only the implementation map substituted must reproduce the original bytes exactly. Input, configuration, version, pilot and other binding drift still block recovery, as does an invalid event chain. Future implementation changes require separate review.
+
+Before workflow dispatch, each new attempt atomically records its worker count, implementation hashes, original binding digest and starting event-chain position in `execution.json`. These fields also appear in the session report and successful result. The published checkpoint includes the successful execution record in its manifest. Prior attempts stay in place, including the execution record if a process dies before writing its session report.
 
 ## Private artifacts
 

@@ -45,7 +45,8 @@ class ProductionTest(unittest.TestCase):
         rows = []
         docs = []
         units = []
-        for i in range(6):
+        size = getattr(self, "size", 6)
+        for i in range(size):
             uid = f"unit-{i%5}"
             doc = f"d{i}"
             rows.append(
@@ -67,7 +68,7 @@ class ProductionTest(unittest.TestCase):
         (self.folder / "population.json").write_text(
             json.dumps(dict(hashes={p.name: digest(p) for p in self.folder.iterdir()}))
         )
-        self.rows = population(self.folder, (6, 5, 6, 6))
+        self.rows = population(self.folder, (size, 5, size, size))
         self.history = dict(population=digest(self.folder / "population.json"), historical={})
         self.nonce = uuid4().hex
         self.mode = ""
@@ -142,7 +143,7 @@ class ProductionTest(unittest.TestCase):
         self.saved[key] = (request.content, response.content)
         return response
 
-    def execute(self, name="run", resume=False, retry=False):
+    def execute(self, name="run", resume=False, retry=False, **options):
         """Use the production lock, store, native workflow and publication path."""
         import httpx
         from src.evaluation.step17_production.__main__ import run
@@ -157,6 +158,7 @@ class ProductionTest(unittest.TestCase):
                 httpx.MockTransport(self.handler),
                 resume=resume,
                 retry=retry,
+                **options,
             )
 
     def tables(self, name):

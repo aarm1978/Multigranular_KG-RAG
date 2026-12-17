@@ -19,7 +19,8 @@ from src.evaluation.step17_smoke import require, Stop
 from src.evaluation.step17_smoke.__main__ import ROOT, config
 from . import PRODUCTION, POP, match_imports, pilot, population, runtime
 from . import checkpoints
-from .journal import Production
+from .compatibility import WORKERS
+from .journal import Production, digest as digest_bytes
 from .store import Store, pack
 
 
@@ -127,8 +128,9 @@ def finish(stage, folder, rows, journal, report, binding):
     )
 
 
-def run(cfg, root, folder, transport, *, resume=False, retry=False):
+def run(cfg, root, folder, transport, *, resume=False, retry=False, concurrency=4):
     """Serialize processes. Seal the successful attempt before making it visible."""
+    require(type(concurrency) is int and concurrency in WORKERS, "invalid_concurrency")
     require(not retry or resume, "retry_requires_resume")
     require(not root.is_symlink(), "unsafe_root")
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -180,7 +182,17 @@ def run(cfg, root, folder, transport, *, resume=False, retry=False):
                 stage = root / "attempts" / uuid4().hex
                 stage.mkdir(parents=True)
                 sync(root)
-                report = dict(status="failed")
+                journal.concurrency = concurrency
+                execution = dict(
+                    concurrency=concurrency,
+                    implementation=settings["implementation"],
+                    initial_event=store.n,
+                    initial_chain_sha256=store.tail.hex(),
+                    original_binding_sha256=digest_bytes(store.get(1)[1]),
+                )
+                write(stage / "execution.json", execution)
+                sync(stage.parent)
+                report = dict(status="failed", execution=execution)
                 initial = journal.usage["overall"]["dispatched"]
                 done = threading.Event()
 
@@ -234,6 +246,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for flag in ("live", "allow-standard-fallback", "resume", "retry-ambiguous"):
         parser.add_argument("--" + flag, action="store_true")
+    parser.add_argument("--concurrency", type=int, choices=WORKERS, default=4)
     args = parser.parse_args()
     if not args.live or not args.allow_standard_fallback or args.retry_ambiguous and not args.resume:
         parser.error("use --live --allow-standard-fallback [--resume [--retry-ambiguous]]")
@@ -256,6 +269,7 @@ def main():
             httpx.AsyncHTTPTransport(retries=0),
             resume=args.resume,
             retry=args.retry_ambiguous,
+            concurrency=args.concurrency,
         )
         print(json.dumps({k: result[k] for k in ("status", "coverage", "finalized", "unresolved")}))
         return 0

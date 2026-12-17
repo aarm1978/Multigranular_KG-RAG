@@ -13,6 +13,7 @@ from src.evaluation.step17_smoke import Guard, require, validate, STAGES, ENDPOI
 from src.evaluation.step17_pilot.hybrid import Hybrid, encoded
 from src.evaluation.step17_pilot.capacity import REASON, capacity
 from src.evaluation.step17_pilot.journal import CURRENT
+from .compatibility import check_binding
 from .store import pack
 
 SUMMARY = ContextVar("production_summary", default=None)
@@ -93,7 +94,8 @@ class Production(httpx.AsyncBaseTransport):
                 )
             kind, key, data = event["kind"], event["key"], event["data"]
             if seq == 1:
-                require(kind == "binding" and body == pack(binding), "restart_drift")
+                require(kind == "binding", "restart_drift")
+                check_binding(body, binding)
             else:
                 require(not self.finished, "after_completion")
                 self.index(seq, kind, key, data, body)
