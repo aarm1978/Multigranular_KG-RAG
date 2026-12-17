@@ -1,8 +1,16 @@
 # CODEX_HANDOFF.md
 
+## Study 2 Step 17 IN PROGRESS (2026-12-16)
+
+**Next action is independent code review before the researcher-terminal live smoke test.** No paid execution has occurred in Step 17.
+
+Preserve the accepted local build at `var/study2_step17/inputs/v1/` with 563 artifacts and 1,065 documents (478 GitHub file documents). The [offline workload profiler](../../src/evaluation/step17_workload.py) measures document-local 1,200-token windows with 100-token overlap using `o200k_base`. Use only `documents.jsonl` as input and retain the manifest for attribution.
+
+The [GraphRAG 3.3.0 Standard configuration](../../configs/study2_step17/README.md) targets `graphrag-baseline`. Freeze Study 2 after `finalize_graph`. Study 3 continues from a separate copy without repeating extraction or regenerating graph IDs. Mocked HTTP tests verified request forwarding and the [three-request smoke safeguards](../../src/evaluation/step17_smoke/). Live model and Flex compatibility remain unverified.
+
 ## Study 2 Step 16 CLOSED / ACCEPTED (2026-12-16)
 
-The researcher accepted the [final intrinsic evaluation](../../results/metrics/study2_step16_intrinsic_evaluation.md) within its documented scientific scopes. Step 17 is pending. Steps 1–15 remain closed within their accepted scopes.
+The researcher accepted the [final intrinsic evaluation](../../results/metrics/study2_step16_intrinsic_evaluation.md) within its documented scientific scopes. Steps 1–15 remain closed within their accepted scopes.
 
 ### Step 16 history — Competency evaluation completed (2026-12-16)
 

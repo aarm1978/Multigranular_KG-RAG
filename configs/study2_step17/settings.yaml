@@ -1,0 +1,60 @@
+# GraphRAG 3.3.0 Standard prefix. Resolve paths from this settings directory.
+completion_models:
+  default_completion_model:
+    type: litellm
+    model_provider: openai
+    model: gpt-6.1-sol
+    api_base: https://api.openai.com/v1
+    api_key: "${GRAPHRAG_API_KEY}"
+    retry: null
+    call_args:
+      reasoning_effort: medium
+      service_tier: flex
+      drop_params: false
+      allowed_openai_params: [reasoning_effort]
+      timeout: 900
+      num_retries: 0
+      max_retries: 0
+
+extract_graph:
+  completion_model_id: default_completion_model
+summarize_descriptions:
+  completion_model_id: default_completion_model
+
+input_storage:
+  type: file
+  base_dir: ../../var/study2_step17/inputs/v1
+input:
+  type: jsonl
+  file_pattern: '[/\\]documents\.jsonl\Z'
+  id_column: id
+  title_column: title
+  text_column: text
+  encoding: utf-8
+chunking:
+  type: tokens
+  size: 1200
+  overlap: 100
+  encoding_model: o200k_base
+  prepend_metadata: null
+
+output_storage:
+  type: file
+  base_dir: ../../var/study2_step17/standard/${GRAPHRAG_RUN_ID}/output
+table_provider:
+  type: parquet
+cache:
+  type: json
+  storage:
+    type: file
+    base_dir: ../../var/study2_step17/standard/${GRAPHRAG_RUN_ID}/cache
+reporting:
+  type: file
+  base_dir: ../../var/study2_step17/standard/${GRAPHRAG_RUN_ID}/logs
+
+workflows:
+  - load_input_documents
+  - create_base_text_units
+  - create_final_documents
+  - extract_graph
+  - finalize_graph
