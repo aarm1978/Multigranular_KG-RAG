@@ -114,6 +114,10 @@ class Guard(httpx.AsyncBaseTransport):
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         """Block retries, unexpected requests and non-Flex responses at the wire boundary."""
+        return await self.send_attempt(request)
+
+    async def send_attempt(self, request, *, attempt=None, on_rejection=None):
+        """Validate and persist one physical exchange, with optional pilot capacity classification."""
         n = len(self.contents) + (2 if self.summary_only else 0)
         require(
             not self.failure and not self.busy and n < 3 and (n != 2 or self.extracted or self.summary_only),
@@ -122,6 +126,9 @@ class Guard(httpx.AsyncBaseTransport):
         self.busy = True
         stage = STAGES[n]
         receipt = dict(stage=stage, client_request_id=str(uuid4()))
+        if attempt is not None:
+            receipt["attempt"] = attempt
+            stage = f"{stage}-{attempt:02d}"
         start = time.monotonic()
         try:
             body = json.loads(request.content)
@@ -149,6 +156,11 @@ class Guard(httpx.AsyncBaseTransport):
             raw = await response.aread()
             receipt["response_sha256"] = sha256(raw).hexdigest()
             save(self.folder / f"{stage}.response.bin", raw)
+            if response.status_code != 200 and on_rejection is not None:
+                require(receipt["request_id"] not in self.request_ids, "ambiguous_id")
+                if on_rejection(response, raw, receipt):
+                    self.request_ids.add(receipt["request_id"])
+                    return response
             require(response.status_code == 200, "http_error")
             content = validate(json.loads(raw), receipt)
             require(

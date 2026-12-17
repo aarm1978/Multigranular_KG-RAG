@@ -82,9 +82,11 @@ async def execute(cfg, sample, folder, journal, report):
     model = create_completion(cfg.get_completion_model_config(e.completion_model_id))
     semaphore = asyncio.Semaphore(4)
     failures = {}
+    completed = 0
 
     async def extract(row):
         """Preserve the native content ID while assigning an independent occurrence ledger."""
+        nonlocal completed
         key = str(row["position"])
         async with semaphore:
             if journal.stop:
@@ -123,6 +125,8 @@ async def execute(cfg, sample, folder, journal, report):
                         zero_yield=zero,
                     ),
                 )
+                completed += 1
+                print(f"Completed units {completed}/{len(sample)}", flush=True)
                 return nodes, edges, row, diag
             except Exception as exc:
                 journal.stop = True

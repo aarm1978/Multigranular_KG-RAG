@@ -179,7 +179,7 @@ async def prepare(cfg, source: Path, folder: Path, expected: int = 1065) -> dict
     return report
 
 
-def load_sample(folder: Path) -> list:
+def load_sample(folder: Path, *, sealed: bool = False) -> list:
     """Recheck sealed selection and read only the selected native rows."""
     import pyarrow.parquet as pq
 
@@ -188,7 +188,16 @@ def load_sample(folder: Path) -> list:
     for name in ("documents.parquet", "text_units.parquet", "selection.json", "occurrences.json"):
         require(digest(folder / name) == report["hashes"][name], "population_drift")
     sample = read(folder / "selection.json")
-    require(sample == draw(read(folder / "occurrences.json")), "selection_drift")
+    rows = read(folder / "occurrences.json")
+    if sealed:
+        require(
+            len(sample) == 40
+            and all(sum(row["family"] == family for row in sample) == 10 for family in FAMILIES)
+            and all(row == rows[row["position"]] for row in sample),
+            "selection_drift",
+        )
+    else:
+        require(sample == draw(rows), "selection_drift")
     selected = {x["position"]: x for x in sample}
     require(len(selected) == 40, "duplicate_occurrence")
     offset = 0

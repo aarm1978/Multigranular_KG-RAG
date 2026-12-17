@@ -1,8 +1,8 @@
 # Study 2 Step 17 pilot
 
-Use the reviewed checkout and the dedicated GraphRAG 3.3.0 environment. All pilot files stay under ignored `var/study2_step17/pilot/v1/`. Preserve this directory, including interrupted attempts. The pilot does not change the smoke files or create a production checkpoint.
+Use the reviewed checkout and the dedicated GraphRAG 3.3.0 environment. Preserve ignored `var/study2_step17/pilot/v1/` unchanged. Recovery writes only to sibling `v2/`. The pilot does not change the smoke files or create a production checkpoint.
 
-## 1. Offline population and selection
+## 1. Historical offline population and selection (already complete, skip for recovery)
 
 ```sh
 micromamba run -n graphrag-baseline python -B -m src.evaluation.step17_pilot prepare
@@ -12,7 +12,11 @@ Requires the accepted input package and cached o200k_base encoding. The command 
 
 The strata are the four input families. The parent is the primary document of the artifact. Each occurrence is identified by document ID and zero-based window position. SHA-256 of compact JSON [20261216, identifier] ranks parents and independently ranks occurrences within each parent. Take one per parent in rank order per round until ten per family. No length, content, duplicate-ID or yield filter applies. This favors parent diversity and is not uniform sampling over all windows. Repeated native IDs remain unchanged throughout aggregation.
 
-## 2. Explicit live pilot after review
+## 2. Explicit live v2 recovery after review
+
+The command verifies four distinct recorded initial HTTP 429 Flex capacity rejections, zero completed units and zero ambiguous dispatches in v1. It checks the sealed population and loads the original selection in order. Never rebuild or resample it.
+
+Only a 429 with a request ID, error type `resource_unavailable` and code `flex_unavailable` qualifies. Each logical call gets at most six retries after 15, 30, 60, 120, 240 and 300 seconds plus 0.1–1 second jitter. Longer Retry-After instructions take precedence. All workers wait for the latest deadline. SDK and LiteLLM retries stay off. Each physical exchange has a separate numbered ledger entry. Capacity rejections count toward dispatches and have separate latency and exhaustion counts. They contribute no tokens to usage.
 
 ```sh
 micromamba run -n graphrag-baseline python -B -m src.evaluation.step17_pilot pilot --live
@@ -32,7 +36,7 @@ Only after inspecting the ledger, use the following command for a clean interrup
 micromamba run -n graphrag-baseline python -B -m src.evaluation.step17_pilot pilot --live --resume
 ```
 
-The process lock prevents concurrent sessions. The binding pins population, configuration, implementation and dependency versions. The ledger keys extraction by population position and stage, and summaries by exact request hash and occurrence number. Matching requests replay the original response locally through the native stack. Replays do not add to provider usage. A completed run, failed receipt, unmatched dispatch or evidence conflict blocks automatic re-execution. Preserve uncertain outcomes for researcher review. Do not delete markers to bypass the stop.
+Resume revalidates v1 and retains the v2 retry budget and remaining cooldown. Exhaustion blocks restart. The process lock prevents concurrent sessions. The binding pins population, configuration, implementation and dependency versions. The ledger keys extraction by population position and stage, and summaries by exact request hash and occurrence number. Matching requests replay the original response locally through the native stack. Replays do not add to provider usage. A completed run, failed receipt, unmatched dispatch or evidence conflict blocks automatic re-execution. Preserve uncertain outcomes for researcher review. Do not delete markers to bypass the stop.
 
 ## Preliminary planning
 

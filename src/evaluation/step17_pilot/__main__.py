@@ -16,16 +16,24 @@ from src.evaluation.step17_smoke.__main__ import config, ROOT
 from . import BASE, PILOT, digest, load_sample, prepare, read
 
 
-def live(cfg, root, resume, transport):
+def live(cfg, root, resume, transport, *, predecessor):
     """Lock one pilot permanently to its population and prevent blind re-entry."""
     from .run import run
 
-    population = root / "population"
-    sample = load_sample(population)
+    from .capacity import verify_v1
+
+    evidence = verify_v1(predecessor)
+    population = predecessor / "population"
+    sample = load_sample(population, sealed=True)
+    require(not root.is_symlink() and root.resolve() != predecessor.resolve(), "unsafe_root")
+    root.mkdir(mode=0o700, exist_ok=True)
     implementation = [
         root_dir / name
         for root_dir, names in [
-            (Path(__file__).parent, ("__init__.py", "__main__.py", "journal.py", "run.py")),
+            (
+                Path(__file__).parent,
+                ("__init__.py", "__main__.py", "journal.py", "run.py", "capacity.py"),
+            ),
             (
                 Path(__file__).parent.parent / "step17_smoke",
                 ("__init__.py", "__main__.py", "diagnostic.py"),
@@ -37,6 +45,7 @@ def live(cfg, root, resume, transport):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         ledger = root / "ledger"
         binding = dict(
+            predecessor=evidence,
             population=digest(population / "population.json"),
             implementation={str(p.relative_to(ROOT)): digest(p) for p in implementation},
             versions={
@@ -48,7 +57,7 @@ def live(cfg, root, resume, transport):
         if resume:
             require(read(ledger / "binding.json") == binding, "restart_drift")
         else:
-            require(not ledger.exists(), "explicit_resume_required")
+            require(not ledger.exists() and not (root / "attempts").exists(), "explicit_resume_required")
             ledger.mkdir(mode=0o700)
             save(ledger / "binding.json", binding)
         attempt = root / "attempts" / uuid4().hex
@@ -95,7 +104,13 @@ def main():
             sys.addaudithook(offline)
         cfg = config()
         if args.live:
-            result = live(cfg, PILOT, args.resume, httpx.AsyncHTTPTransport(retries=0))
+            result = live(
+                cfg,
+                PILOT.with_name("v2"),
+                args.resume,
+                httpx.AsyncHTTPTransport(retries=0),
+                predecessor=PILOT,
+            )
         else:
             PILOT.mkdir(mode=0o700, parents=True, exist_ok=True)
             result = asyncio.run(prepare(cfg, BASE / "inputs/v1", PILOT / "population"))

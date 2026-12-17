@@ -10,6 +10,46 @@ import unittest
 from unittest.mock import patch
 
 
+def rejection(i, status=429, kind="resource_unavailable", code="flex_unavailable", after="0"):
+    """Construct a synthetic HTTP error with an optional provider request ID."""
+    import httpx
+
+    headers = {"retry-after": after}
+    if i is not None:
+        headers["x-request-id"] = f"reject-{i}"
+    return httpx.Response(status, headers=headers, json={"error": {"type": kind, "code": code}})
+
+
+def request():
+    """Build a synthetic authenticated extraction payload."""
+    import httpx
+    from src.evaluation.step17_smoke import ENDPOINT, PARAMETERS
+
+    return httpx.Request(
+        "POST",
+        ENDPOINT,
+        headers={"Authorization": "Bearer synthetic"},
+        json=dict(PARAMETERS, messages=[dict(role="user", content="Same text")]),
+    )
+
+
+class Clock:
+    """Simulate both clocks without altering asyncio's event loop."""
+
+    now = 1000.0
+
+    def time(self):
+        """Return simulated seconds."""
+        return self.now
+
+    monotonic = time
+
+    async def pause(self, halt, seconds):
+        """Advance deterministically, then yield to other workers."""
+        self.now += seconds
+        await asyncio.sleep(0)
+
+
 @unittest.skipUnless(importlib.util.find_spec("graphrag"), "requires graphrag-baseline")
 class Pilot(unittest.TestCase):
     """Run the installed native implementation only on invented fixtures."""
@@ -57,6 +97,39 @@ class Pilot(unittest.TestCase):
         )
         self.report = asyncio.run(
             prepare(self.cfg, self.root, self.root / "population", expected=len(docs))
+        )
+
+        self.v2 = self.root / "v2"
+        self.clock = Clock()
+        self.enterContext(patch("src.evaluation.step17_pilot.capacity.time", self.clock))
+        self.enterContext(patch("src.evaluation.step17_pilot.capacity.pause", self.clock.pause))
+        asyncio.run(self.predecessor())
+
+    async def predecessor(self):
+        """Generate the four earlier failures using the original single-shot guard."""
+        import httpx
+        from src.evaluation.step17_pilot import digest, read
+        from src.evaluation.step17_smoke import Guard, Stop, save
+
+        ledger = self.root / "ledger"
+        ledger.mkdir()
+        save(ledger / "binding.json", dict(population=digest(self.root / "population/population.json")))
+        for row in read(self.root / "population/selection.json")[:4]:
+            folder = ledger / str(row["position"])
+            folder.mkdir()
+            guard = Guard(folder, httpx.MockTransport(lambda req: rejection(folder.name)))
+            with self.assertRaisesRegex(Stop, "http_error"):
+                await guard.handle_async_request(request())
+        attempt = self.root / "attempts" / "original"
+        attempt.mkdir(parents=True)
+        save(
+            attempt / "result.json",
+            dict(
+                status="failed",
+                completed_units=0,
+                replayed=0,
+                usage=dict(overall=dict(ambiguous=0, dispatched=4, initial_requests=4, failed=4)),
+            ),
         )
 
     async def handle(self, request):
@@ -111,7 +184,7 @@ class Pilot(unittest.TestCase):
         import httpx
         from src.evaluation.step17_pilot.__main__ import live
 
-        return live(self.cfg, self.root, resume, httpx.MockTransport(self.handle))
+        return live(self.cfg, self.v2, resume, httpx.MockTransport(self.handle), predecessor=self.root)
 
     def test_population(self):
         """Equal content retains all occurrences and family membership."""
@@ -174,7 +247,7 @@ class Pilot(unittest.TestCase):
         """A dispatch marker alone blocks every call, including calls for other units."""
         self.fail = True
         self.pilot()
-        for p in (self.root / "ledger").glob("*/*.receipt.json"):
+        for p in (self.v2 / "ledger").glob("*/*.receipt.json"):
             p.unlink()
         self.calls.clear()
         with self.assertRaisesRegex(Exception, "ambiguous_dispatch"):
@@ -195,6 +268,189 @@ class Pilot(unittest.TestCase):
     def test_tampered_selection(self):
         """Changing a selected occurrence cannot silently start a paid traversal."""
         (self.root / "population/selection.json").write_bytes(b"[]")
-        with self.assertRaisesRegex(Exception, "population_drift"):
+        with self.assertRaisesRegex(Exception, "v1_selection"):
             self.pilot()
         self.assertFalse(self.calls)
+
+    def test_recovery(self):
+        """Observe an extra exchange through the native stack with unchanged success usage."""
+        from src.evaluation.step17_pilot.capacity import verify_v1
+        from src.evaluation.step17_pilot import digest, read
+
+        before = verify_v1(self.root)
+        original = self.handle
+        attempts = []
+
+        async def once(req):
+            """Reject only the first physical exchange."""
+            attempts.append(req.headers["x-client-request-id"])
+            if len(attempts) == 1:
+                return rejection("first", after="80")
+            return await original(req)
+
+        with patch.object(self, "handle", once), patch(
+            "src.evaluation.step17_pilot.draw", side_effect=AssertionError
+        ):
+            result = self.pilot()
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(before, verify_v1(self.root))
+        counts = result["usage"]["overall"]
+        self.assertEqual(
+            (counts["dispatched"], counts["successful"], counts["capacity_rejections"]), (82, 81, 1)
+        )
+        self.assertEqual(counts["prompt_tokens"], 810)
+        self.assertEqual(len(set(attempts)), 82)
+        folder = next((self.v2 / "ledger").glob("*/initial-02.receipt.json")).parent
+        first, second = [read(folder / f"initial-{n}.receipt.json") for n in ("01", "02")]
+        self.assertEqual(first["request_sha256"], second["request_sha256"])
+        self.assertEqual(first["retry_reason"], "flex_unavailable")
+        self.assertGreater(first["delay_seconds"], 80)
+        for n, r in zip(("01", "02"), (first, second)):
+            self.assertEqual(digest(folder / f"initial-{n}.response.bin"), r["response_sha256"])
+            self.assertEqual(digest(folder / f"initial-{n}.request.json"), r["request_sha256"])
+            self.assertIn("elapsed_ms", r)
+
+    def test_predecessor_gate(self):
+        """Even a consistently rehashed different 429 must block v2 before creation."""
+        from src.evaluation.step17_pilot import digest, read
+
+        response = next((self.root / "ledger").glob("*/initial.response.bin"))
+        response.write_bytes(rejection(1, code="rate_limit").content)
+        path = response.with_name("initial.receipt.json")
+        path.write_text(json.dumps(dict(read(path), response_sha256=digest(response))))
+        with self.assertRaisesRegex(Exception, "v1_rejection"):
+            self.pilot()
+        self.assertFalse(self.v2.exists())
+        self.assertFalse(self.calls)
+
+    def journal(self, handler, name="test"):
+        """Isolate journal-only summary tests from native extraction."""
+        import httpx
+        from src.evaluation.step17_pilot.journal import Journal
+
+        folder = self.root / name
+        folder.mkdir(exist_ok=True)
+        journal = Journal(folder, httpx.MockTransport(handler), {})
+        journal.summary = True
+        return journal
+
+    def test_shared_gate(self):
+        """A later worker must wait for an earlier worker's rejection."""
+        from src.evaluation.step17_pilot.capacity import retry_after
+        import httpx
+
+        self.assertEqual(
+            retry_after(httpx.Headers({"retry-after": "Thu, 01 Jan 1970 00:20:00 GMT"}), 1000), 200
+        )
+        times = []
+        waiting = asyncio.Event()
+        release = asyncio.Event()
+
+        async def pause(halt, seconds):
+            """Hold time steady until both workers are asleep."""
+            if waiting.is_set():
+                release.set()
+                self.clock.now += seconds
+            waiting.set()
+            await release.wait()
+
+        async def handler(req):
+            """Record actual dispatch times across shared logical requests."""
+            times.append(self.clock.now)
+            if len(times) == 1:
+                return rejection(1, after="75")
+            return await self.handle(req)
+
+        async def concurrent():
+            """Start the second request with a cooldown already active."""
+            journal = self.journal(handler)
+            first = asyncio.create_task(journal.handle_async_request(request()))
+            await waiting.wait()
+            await asyncio.gather(first, journal.handle_async_request(request()))
+
+        with patch("src.evaluation.step17_pilot.capacity.pause", pause):
+            asyncio.run(asyncio.wait_for(concurrent(), 2))
+        self.assertEqual(len(times), 3)
+        self.assertGreater(min(times[1:]) - times[0], 75)
+
+    def test_budget_restart(self):
+        """A clean interruption retains remaining time and the six-retry limit."""
+        from unittest.mock import AsyncMock
+
+        times = []
+
+        def reject(req):
+            """Return distinct identifiable rejections."""
+            times.append(self.clock.now)
+            return rejection(len(times))
+
+        with patch("src.evaluation.step17_pilot.capacity.pause", AsyncMock(side_effect=RuntimeError)):
+            with self.assertRaises(RuntimeError):
+                asyncio.run(self.journal(reject).handle_async_request(request()))
+        self.clock.now += 5
+        journal = self.journal(reject)
+        with self.assertRaisesRegex(Exception, "flex_exhausted"):
+            asyncio.run(journal.handle_async_request(request()))
+        self.assertEqual(len(times), 7)
+        for i, delay in enumerate((15, 30, 60, 120, 240, 300)):
+            self.assertTrue(delay < times[i + 1] - times[i] <= delay + 1)
+        counts = journal.accounting()["overall"]
+        self.assertEqual((counts["capacity_rejections"], counts["exhausted"]), (7, 1))
+        self.assertNotIn("prompt_tokens", counts)
+        with self.assertRaisesRegex(Exception, "flex_exhausted"):
+            self.journal(reject)
+        next(journal.folder.glob("*/summary-01.response.bin")).write_bytes(b"{}")
+        with self.assertRaisesRegex(Exception, "receipt_drift"):
+            self.journal(reject)
+
+    def test_no_other_retry(self):
+        """Do not infer capacity from unrelated errors or incomplete evidence."""
+        for i, response in enumerate(
+            [
+                rejection(None),
+                rejection(1, 503),
+                rejection(2, kind="quota"),
+                rejection(3, code="rate_limit"),
+            ]
+        ):
+            with self.subTest(i=i):
+                journal = self.journal(lambda req: response, f"error-{i}")
+                with self.assertRaisesRegex(Exception, "http_error"):
+                    asyncio.run(journal.handle_async_request(request()))
+                self.assertTrue(journal.stop)
+                self.assertEqual(journal.accounting()["overall"]["dispatched"], 1)
+                with self.assertRaisesRegex(Exception, "prior_failure"):
+                    self.journal(self.handle, f"error-{i}")
+
+    def test_fatal_peer(self):
+        """A non-capacity error in flight wakes a sleeping peer without redispatch."""
+        from src.evaluation.step17_smoke import Stop
+
+        waiting = asyncio.Event()
+        calls = []
+
+        async def handler(req):
+            """Let the second response trigger cooldown before the fatal reply."""
+            calls.append(req)
+            if len(calls) == 1:
+                await waiting.wait()
+                return rejection(1, code="quota")
+            return rejection(2)
+
+        async def pause(halt, seconds):
+            """Only a stop can end this wait."""
+            waiting.set()
+            await halt.wait()
+
+        async def concurrent():
+            """Run both requests through the same gate."""
+            journal = self.journal(handler)
+            return await asyncio.gather(
+                *(journal.handle_async_request(request()) for _ in range(2)), return_exceptions=True
+            )
+
+        with patch("src.evaluation.step17_pilot.capacity.pause", pause):
+            outcomes = asyncio.run(asyncio.wait_for(concurrent(), 2))
+        self.assertTrue(all(isinstance(x, Stop) for x in outcomes))
+        self.assertEqual({str(x) for x in outcomes}, {"http_error", "dispatch_stopped"})
+        self.assertEqual(len(calls), 2)
