@@ -36,7 +36,7 @@ def save(path: Path, value: object) -> None:
             os.fsync(stream.fileno())
 
 
-def validate(raw: dict, receipt: dict) -> str:
+def validate(raw: dict, receipt: dict, *, tier: str = "flex") -> str:
     """Validate the original HTTP completion before GraphRAG consumes or caches it."""
     require(isinstance(raw, dict), "invalid_response")
     usage = raw.get("usage")
@@ -46,7 +46,7 @@ def validate(raw: dict, receipt: dict) -> str:
         service_tier=raw.get("service_tier"),
         usage=usage,
     )
-    require(raw.get("service_tier") == "flex", "unverified_tier")
+    require(tier in ("flex", "default") and raw.get("service_tier") == tier, "unverified_tier")
     require(
         not raw.get("error")
         and raw.get("object") == "chat.completion"
@@ -116,16 +116,24 @@ class Guard(httpx.AsyncBaseTransport):
         """Block retries, unexpected requests and non-Flex responses at the wire boundary."""
         return await self.send_attempt(request)
 
-    async def send_attempt(self, request, *, attempt=None, on_rejection=None):
+    async def send_attempt(self, request, *, attempt=None, on_rejection=None, routing=None):
         """Validate and persist one physical exchange, with optional pilot capacity classification."""
         n = len(self.contents) + (2 if self.summary_only else 0)
         require(
-            not self.failure and not self.busy and n < 3 and (n != 2 or self.extracted or self.summary_only),
+            not self.failure
+            and not self.busy
+            and n < 3
+            and (n != 2 or self.extracted or self.summary_only),
             "unexpected_dispatch",
         )
         self.busy = True
         stage = STAGES[n]
         receipt = dict(stage=stage, client_request_id=str(uuid4()))
+        tier = "flex"
+        if routing is not None:
+            receipt.update(routing)
+            tier = routing["requested_tier"]
+            require(tier in ("flex", "default"), "invalid_tier")
         if attempt is not None:
             receipt["attempt"] = attempt
             stage = f"{stage}-{attempt:02d}"
@@ -134,7 +142,9 @@ class Guard(httpx.AsyncBaseTransport):
             body = json.loads(request.content)
             messages = body.pop("messages")
             require(
-                request.method == "POST" and str(request.url) == ENDPOINT and body == PARAMETERS,
+                request.method == "POST"
+                and str(request.url) == ENDPOINT
+                and body == dict(PARAMETERS, service_tier=tier),
                 "request_drift",
             )
             require(
@@ -162,7 +172,7 @@ class Guard(httpx.AsyncBaseTransport):
                     self.request_ids.add(receipt["request_id"])
                     return response
             require(response.status_code == 200, "http_error")
-            content = validate(json.loads(raw), receipt)
+            content = validate(json.loads(raw), receipt, tier=tier)
             require(
                 receipt["request_id"]
                 and receipt["request_id"] not in self.request_ids

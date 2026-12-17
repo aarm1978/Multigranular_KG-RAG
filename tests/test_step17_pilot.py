@@ -103,6 +103,7 @@ class Pilot(unittest.TestCase):
         self.clock = Clock()
         self.enterContext(patch("src.evaluation.step17_pilot.capacity.time", self.clock))
         self.enterContext(patch("src.evaluation.step17_pilot.capacity.pause", self.clock.pause))
+        self.enterContext(patch("src.evaluation.step17_pilot.hybrid.time", self.clock))
         asyncio.run(self.predecessor())
 
     async def predecessor(self):
@@ -323,14 +324,14 @@ class Pilot(unittest.TestCase):
         self.assertFalse(self.v2.exists())
         self.assertFalse(self.calls)
 
-    def journal(self, handler, name="test"):
+    def journal(self, handler, name="test", *, hybrid=False):
         """Isolate journal-only summary tests from native extraction."""
         import httpx
         from src.evaluation.step17_pilot.journal import Journal
 
         folder = self.root / name
         folder.mkdir(exist_ok=True)
-        journal = Journal(folder, httpx.MockTransport(handler), {})
+        journal = Journal(folder, httpx.MockTransport(handler), {}, hybrid=hybrid)
         journal.summary = True
         return journal
 
@@ -454,3 +455,280 @@ class Pilot(unittest.TestCase):
         self.assertTrue(all(isinstance(x, Stop) for x in outcomes))
         self.assertEqual({str(x) for x in outcomes}, {"http_error", "dispatch_stopped"})
         self.assertEqual(len(calls), 2)
+
+    async def success(self, req, tier=None):
+        """Mirror the wire tier and keep the true payload for comparisons."""
+        import httpx
+        from src.evaluation.step17_smoke import ENDPOINT
+
+        body = json.loads(req.content)
+        self.assertEqual(int(req.headers["content-length"]), len(req.content))
+        native = httpx.Request("POST", ENDPOINT, json=dict(body, service_tier="flex"))
+        response = await self.handle(native)
+        return httpx.Response(
+            200,
+            headers={"x-request-id": response.headers["x-request-id"]},
+            json=dict(response.json(), service_tier=tier or body["service_tier"]),
+        )
+
+    def test_hybrid_probe(self):
+        """Route peers directly to Standard during cooldown and a single outstanding probe."""
+        tiers = []
+        probing = asyncio.Event()
+        release = asyncio.Event()
+
+        async def handler(req):
+            """Force a capacity rejection and hold the later probe open."""
+            body = json.loads(req.content)
+            tiers.append(body["service_tier"])
+            self.assertEqual(dict(body, service_tier="flex"), json.loads(request().content))
+            if len(tiers) == 1:
+                return rejection(1, after="300")
+            if len(tiers) == 4:
+                probing.set()
+                await release.wait()
+            return await self.success(req)
+
+        async def exercise():
+            """Drive the gate through fallback, cooldown, probe and restoration."""
+            journal = self.journal(handler, hybrid=True)
+            await journal.handle_async_request(request())
+            self.clock.now += 299
+            await journal.handle_async_request(request())
+            self.clock.now += 1
+            probe = asyncio.create_task(journal.handle_async_request(request()))
+            await probing.wait()
+            await journal.handle_async_request(request())
+            release.set()
+            await probe
+            await journal.handle_async_request(request())
+            return journal.accounting()
+
+        counts = asyncio.run(asyncio.wait_for(exercise(), 3))
+        self.assertEqual(tiers, ["flex", "default", "default", "flex", "default", "flex"])
+        self.assertEqual(counts["default/summary"]["prompt_tokens"], 30)
+        self.assertEqual(counts["flex/summary"]["prompt_tokens"], 20)
+        self.assertEqual(counts["flex"]["capacity_rejections"], 1)
+        restored = self.journal(handler, hybrid=True)
+        self.assertFalse(restored.hybrid.until)
+
+        async def replay():
+            """Replay all five logical requests, including Standard successes."""
+            for _ in range(5):
+                await restored.handle_async_request(request())
+
+        asyncio.run(replay())
+        self.assertEqual(restored.replayed, 5)
+        self.assertEqual(len(tiers), 6)
+
+    def test_hybrid_restart(self):
+        """An interruption between rejection and fallback cannot repeat the Flex call."""
+        from src.evaluation.step17_pilot.hybrid import Hybrid
+
+        tiers = []
+
+        async def handler(req):
+            """Reject exactly the first attempt."""
+            tiers.append(json.loads(req.content)["service_tier"])
+            if len(tiers) == 1:
+                return rejection("first", after="300")
+            return await self.success(req)
+
+        journal = self.journal(handler, hybrid=True)
+        with patch.object(Hybrid, "route", side_effect=[("flex", "preferred"), RuntimeError]):
+            with self.assertRaises(RuntimeError):
+                asyncio.run(journal.handle_async_request(request()))
+        resumed = self.journal(handler, hybrid=True)
+        asyncio.run(resumed.handle_async_request(request()))
+        asyncio.run(resumed.handle_async_request(request()))
+        self.assertEqual(tiers, ["flex", "default", "default"])
+        next(resumed.folder.glob("*/summary-02.request.json")).write_bytes(b"{}")
+        with self.assertRaises(Exception):
+            self.journal(handler, hybrid=True)
+
+    def test_hybrid_fail_closed(self):
+        """Block other errors, tier mismatches, failed fallback and uncertain dispatch."""
+        import httpx
+
+        for case in ("other", "wrong_flex", "wrong_default", "timeout", "default_rejected"):
+            with self.subTest(case=case):
+                tiers = []
+
+                async def handler(req):
+                    """Control the failure at each physical attempt."""
+                    tiers.append(json.loads(req.content)["service_tier"])
+                    if case == "other":
+                        return rejection(1, kind="rate_limit")
+                    if case == "wrong_flex":
+                        return await self.success(req, "default")
+                    if len(tiers) == 1:
+                        return rejection(1, after="300")
+                    if case == "timeout":
+                        raise httpx.ReadTimeout("synthetic")
+                    if case == "wrong_default":
+                        return await self.success(req, "flex")
+                    return rejection(2)
+
+                journal = self.journal(handler, case, hybrid=True)
+                with self.assertRaises(Exception):
+                    asyncio.run(journal.handle_async_request(request()))
+                self.assertEqual(
+                    tiers, ["flex"] if case in ("other", "wrong_flex") else ["flex", "default"]
+                )
+                with self.assertRaisesRegex(Exception, "prior_failure"):
+                    self.journal(handler, case, hybrid=True)
+
+    def test_v2_inventory(self):
+        """Reconstruct the historical dispatch pattern with invented messages and identifiers."""
+        import httpx
+        from src.evaluation.step17_pilot import digest
+        from src.evaluation.step17_pilot.capacity import verify_v1, Cooldown
+        from src.evaluation.step17_pilot.hybrid import verify_v2, SUCCESSES, REJECTIONS
+        from src.evaluation.step17_pilot.journal import Journal, CURRENT
+        from src.evaluation.step17_smoke import Guard, save, PARAMETERS, ENDPOINT
+
+        ledger = self.v2 / "ledger"
+        ledger.mkdir(parents=True)
+        v1 = verify_v1(self.root)
+        pop = digest(self.root / "population/population.json")
+        save(
+            ledger / "binding.json",
+            dict(population=pop, predecessor=v1, versions=dict(graphrag="3.3.0")),
+        )
+        owners = {key: "test" for key, stage in SUCCESSES | set(REJECTIONS)}
+
+        async def fixtures():
+            """Write original-format exchanges using the single-attempt HTTP guard."""
+            gate = Cooldown()
+            for key in sorted(owners):
+                folder = ledger / key
+                folder.mkdir()
+
+                async def handler(req):
+                    """Return only the three planned successes."""
+                    if (key, stage) in SUCCESSES:
+                        return await self.success(req)
+                    return rejection(f"{key}-{i}", after="300")
+
+                guard = Guard(folder, httpx.MockTransport(handler))
+                for stage in ("initial", "gleaning"):
+                    messages = [dict(role="user", content="fixture")]
+                    if stage == "gleaning" and guard.contents:
+                        messages.extend(
+                            [
+                                dict(role="assistant", content=guard.contents[0]),
+                                dict(role="user", content="more"),
+                            ]
+                        )
+                    for i in range(1, REJECTIONS.get((key, stage), int((key, stage) in SUCCESSES)) + 1):
+                        req = httpx.Request("POST", ENDPOINT, json=dict(PARAMETERS, messages=messages))
+                        await guard.send_attempt(req, attempt=i, on_rejection=gate.rejected)
+
+        with patch.object(Guard, "check_extraction"):
+            asyncio.run(fixtures())
+        result = self.v2 / "attempts" / "first"
+        result.mkdir(parents=True)
+        usage = Journal(ledger, None, owners, archive=True).accounting()
+        save(result / "result.json", dict(status="failed", completed_units=1, replayed=0, usage=usage))
+        archive, pins = verify_v2(self.v2, v1, pop, owners)
+        self.assertEqual(len(pins), 114)
+        target = self.root / "v3"
+        target.mkdir()
+        journal = Journal(target, None, owners, hybrid=True, source=archive)
+
+        async def replay():
+            """Use no underlying transport at all."""
+            for key, stage in [("7", "initial"), ("7", "gleaning"), ("190", "initial")]:
+                CURRENT.set(key)
+                if stage == "initial":
+                    journal.register(key, None)
+                prefix = archive.pending[ledger / key / stage]
+                response = await journal.handle_async_request(
+                    httpx.Request(
+                        "POST", ENDPOINT, content=prefix.with_suffix(".request.json").read_bytes()
+                    )
+                )
+                self.assertEqual(response.content, prefix.with_suffix(".response.bin").read_bytes())
+
+        with patch.object(Guard, "check_extraction"):
+            asyncio.run(replay())
+        self.assertEqual(len(journal.recovered), 3)
+        self.assertFalse(journal.accounting())
+        self.assertEqual(verify_v2(self.v2, v1, pop, owners)[1], pins)
+        (ledger / "7/initial-01.response.bin").write_bytes(b"{}")
+        with self.assertRaisesRegex(Exception, "receipt_drift"):
+            verify_v2(self.v2, v1, pop, owners)
+
+    def test_native_hybrid(self):
+        """Exercise native GraphRAG with three imported responses and a real tier transition."""
+        import httpx
+        from src.evaluation.step17_pilot import read
+        from src.evaluation.step17_pilot.__main__ import live
+        from src.evaluation.step17_pilot.journal import Journal
+
+        self.assertEqual(self.pilot()["status"], "ok")
+        sample = read(self.root / "population/selection.json")
+        owners = {str(row["position"]): row["family"] for row in sample}
+        ledger = self.v2 / "ledger"
+        archive = Journal(ledger, None, owners, archive=True)
+        first, second = list(owners)[:2]
+        keys = [ledger / first / "initial", ledger / first / "gleaning", ledger / second / "initial"]
+        archive.pending = {key: archive.pending[key] for key in keys}
+        tiers = []
+
+        async def handler(req):
+            """Only the first new Flex call fails. Cooldown covers the remaining run."""
+            tiers.append(json.loads(req.content)["service_tier"])
+            if len(tiers) == 1:
+                return rejection(1, after="300")
+            return await self.success(req)
+
+        with patch("src.evaluation.step17_pilot.hybrid.verify_v2", return_value=(archive, {})):
+            result = live(
+                self.cfg,
+                self.root / "v3",
+                False,
+                httpx.MockTransport(handler),
+                predecessor=self.root,
+                recovery=self.v2,
+            )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(result["v2_replayed"], 3)
+        self.assertEqual(result["completed_units"], 40)
+        self.assertEqual(tiers, ["flex"] + ["default"] * 78)
+        for stage, total in [("initial", 38), ("gleaning", 39), ("summary", 1)]:
+            self.assertEqual(result["usage"]["default/" + stage]["successful"], total)
+        self.assertEqual(result["usage"]["overall"]["prompt_tokens"], 780)
+        self.assertEqual(result["finalized"], dict(entities=2, relationships=1))
+
+    def test_opt_in(self):
+        """Refuse v3 before any credential lookup without the explicit opt-in."""
+        from src.evaluation.step17_pilot.__main__ import main
+
+        with patch("sys.argv", ["pilot", "pilot", "--live"]), self.assertRaises(SystemExit) as error:
+            main()
+        self.assertEqual(error.exception.code, 2)
+
+    def test_rejected_probe(self):
+        """A rejected probe renews the cooldown, including across a restart."""
+        tiers = []
+
+        async def handler(req):
+            """Reject both the preferred Flex attempt and its next probe."""
+            tiers.append(json.loads(req.content)["service_tier"])
+            if tiers[-1] == "flex":
+                return rejection(len(tiers), after="30")
+            return await self.success(req)
+
+        journal = self.journal(handler, hybrid=True)
+        asyncio.run(journal.handle_async_request(request()))
+        self.clock.now += 31
+        asyncio.run(journal.handle_async_request(request()))
+        restored = self.journal(handler, hybrid=True)
+        for _ in range(3):
+            asyncio.run(restored.handle_async_request(request()))
+        self.assertEqual(tiers, ["flex", "default", "flex", "default", "default"])
+        self.assertEqual(restored.replayed, 2)
+        next(restored.folder.glob("*/summary-02.receipt.json")).unlink()
+        with self.assertRaisesRegex(Exception, "ambiguous_dispatch"):
+            self.journal(handler, hybrid=True)

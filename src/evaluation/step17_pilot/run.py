@@ -165,14 +165,20 @@ async def execute(cfg, sample, folder, journal, report):
     }
 
 
-async def run(cfg, sample, folder, ledger, transport):
+async def run(cfg, sample, folder, ledger, transport, *, source=None):
     """Use a fresh HTTP client and the journal as the sole persistent replay cache."""
     import litellm
     from litellm.caching.llm_caching_handler import LLMClientCache
 
     started = time.monotonic()
     report = dict(status="failed")
-    journal = Journal(ledger, transport, {str(x["position"]): x["family"] for x in sample})
+    journal = Journal(
+        ledger,
+        transport,
+        {str(x["position"]): x["family"] for x in sample},
+        hybrid=source is not None,
+        source=source,
+    )
     old = litellm.aclient_session, litellm.in_memory_llm_clients_cache
     async with httpx.AsyncClient(transport=journal, timeout=900, follow_redirects=False) as client:
         litellm.aclient_session, litellm.in_memory_llm_clients_cache = client, LLMClientCache()
@@ -189,5 +195,8 @@ async def run(cfg, sample, folder, ledger, transport):
     report.update(
         usage=journal.accounting(), replayed=journal.replayed, seconds=time.monotonic() - started
     )
+    if source is not None:
+        save(folder / "v2_replay.json", journal.recovered)
+        report.update(v2_replayed=len(journal.recovered), v2_usage=source.accounting())
     save(folder / "result.json", report)
     return report

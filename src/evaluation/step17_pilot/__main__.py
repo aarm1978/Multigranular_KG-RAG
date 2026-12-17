@@ -16,7 +16,7 @@ from src.evaluation.step17_smoke.__main__ import config, ROOT
 from . import BASE, PILOT, digest, load_sample, prepare, read
 
 
-def live(cfg, root, resume, transport, *, predecessor):
+def live(cfg, root, resume, transport, *, predecessor, recovery=None):
     """Lock one pilot permanently to its population and prevent blind re-entry."""
     from .run import run
 
@@ -25,6 +25,17 @@ def live(cfg, root, resume, transport, *, predecessor):
     evidence = verify_v1(predecessor)
     population = predecessor / "population"
     sample = load_sample(population, sealed=True)
+    source = pins = None
+    if recovery:
+        from .hybrid import verify_v2
+
+        require(root.resolve() != recovery.resolve(), "unsafe_root")
+        source, pins = verify_v2(
+            recovery,
+            evidence,
+            digest(population / "population.json"),
+            {str(x["position"]): x["family"] for x in sample},
+        )
     require(not root.is_symlink() and root.resolve() != predecessor.resolve(), "unsafe_root")
     root.mkdir(mode=0o700, exist_ok=True)
     implementation = [
@@ -32,7 +43,7 @@ def live(cfg, root, resume, transport, *, predecessor):
         for root_dir, names in [
             (
                 Path(__file__).parent,
-                ("__init__.py", "__main__.py", "journal.py", "run.py", "capacity.py"),
+                ("__init__.py", "__main__.py", "journal.py", "run.py", "capacity.py", "hybrid.py"),
             ),
             (
                 Path(__file__).parent.parent / "step17_smoke",
@@ -46,6 +57,7 @@ def live(cfg, root, resume, transport, *, predecessor):
         ledger = root / "ledger"
         binding = dict(
             predecessor=evidence,
+            v2=pins,
             population=digest(population / "population.json"),
             implementation={str(p.relative_to(ROOT)): digest(p) for p in implementation},
             versions={
@@ -62,7 +74,7 @@ def live(cfg, root, resume, transport, *, predecessor):
             save(ledger / "binding.json", binding)
         attempt = root / "attempts" / uuid4().hex
         attempt.mkdir(parents=True)
-        result = asyncio.run(run(cfg, sample, attempt, ledger, transport))
+        result = asyncio.run(run(cfg, sample, attempt, ledger, transport, source=source))
         if result["status"] == "ok":
             save(
                 root / "completed.json",
@@ -73,13 +85,16 @@ def live(cfg, root, resume, transport, *, predecessor):
 
 def main():
     """Default to no execution. The offline command never loads a credential."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("mode", choices=["prepare", "pilot"])
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--allow-standard-fallback", action="store_true")
     args = parser.parse_args()
+    if args.allow_standard_fallback != args.live:
+        parser.error("pilot v3 requires --live --allow-standard-fallback")
     if args.live != (args.mode == "pilot") or args.resume and not args.live:
-        parser.error("use prepare or pilot --live [--resume]")
+        parser.error("use prepare or pilot --live --allow-standard-fallback [--resume]")
     logging.disable(logging.CRITICAL)
     try:
         os.environ.update(
@@ -106,10 +121,11 @@ def main():
         if args.live:
             result = live(
                 cfg,
-                PILOT.with_name("v2"),
+                PILOT.with_name("v3"),
                 args.resume,
                 httpx.AsyncHTTPTransport(retries=0),
                 predecessor=PILOT,
+                recovery=PILOT.with_name("v2"),
             )
         else:
             PILOT.mkdir(mode=0o700, parents=True, exist_ok=True)

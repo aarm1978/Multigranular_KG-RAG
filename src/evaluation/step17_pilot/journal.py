@@ -10,6 +10,7 @@ import httpx
 
 from src.evaluation.step17_smoke import Guard, require, validate, STAGES
 from . import digest, read
+from .hybrid import Hybrid, encoded
 from .capacity import Cooldown, DELAYS, REASON, capacity
 
 CURRENT = ContextVar("pilot_unit", default=None)
@@ -18,10 +19,14 @@ CURRENT = ContextVar("pilot_unit", default=None)
 class Journal(httpx.AsyncBaseTransport):
     """Route concurrent native calls by occurrence, never by text-unit hash alone."""
 
-    def __init__(self, folder: Path, inner, owners: dict):
+    def __init__(self, folder: Path, inner, owners: dict, *, archive=False, hybrid=False, source=None):
         """Reject ambiguous or changed evidence before allowing any new request."""
         self.folder, self.inner, self.owners = folder, inner, owners
         self.cooldown = Cooldown()
+        self.hybrid = Hybrid() if hybrid else None
+        self.archive = archive
+        self.recovered = {}
+        events = []
         self.summary = False
         self.guards = {}
         self.sequence = Counter()
@@ -33,6 +38,14 @@ class Journal(httpx.AsyncBaseTransport):
         clients = set()
         self.active = set()
         self.replayed = 0
+        if source is not None:
+            self.ids.update(source.ids)
+            self.request_ids.update(source.request_ids)
+            for old, physical in source.pending.items():
+                logical = folder / old.parent.name / old.name
+                self.payloads[logical] = source.payloads[old]
+                if physical:
+                    self.pending[logical] = physical
         for artifact in folder.glob("*/*"):
             stem = artifact.name.split(".")[0]
             require((artifact.parent / f"{stem}.dispatch.json").is_file(), "incomplete_journal")
@@ -59,15 +72,39 @@ class Journal(httpx.AsyncBaseTransport):
             d = read(path)
             require(not r.get("failure") and r.get("status"), "prior_failure")
             payload = digest(prefix.with_suffix(".request.json"))
+            logical_sha = payload
+            tier = "flex"
+            if self.hybrid:
+                tier = d["requested_tier"]
+                route = d["route"]
+                require(
+                    (n, tier, route)
+                    in {
+                        (1, "flex", "preferred"),
+                        (1, "flex", "probe"),
+                        (1, "default", "cooldown"),
+                        (2, "default", "fallback"),
+                    }
+                    and all(d[k] == r[k] for k in ("requested_tier", "route", "probe_cutoff")),
+                    "route_drift",
+                )
+                body = read(prefix.with_suffix(".request.json"))
+                require(body["service_tier"] == tier, "tier_drift")
+                body["service_tier"] = "flex"
+                native = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+                require(
+                    encoded(native, tier) == prefix.with_suffix(".request.json").read_bytes(),
+                    "payload_drift",
+                )
+                logical_sha = sha256(native).hexdigest()
+                events.append(r)
             require(
                 d["stage"] == r["stage"] == stage
                 and d["attempt"] == r["attempt"] == n
                 and d["client_request_id"] == r["client_request_id"]
                 and r["client_request_id"]
-                and payload
-                == self.payloads.setdefault(logical, payload)
-                == d["request_sha256"]
-                == r["request_sha256"]
+                and logical_sha == self.payloads.setdefault(logical, logical_sha)
+                and payload == d["request_sha256"] == r["request_sha256"]
                 and digest(prefix.with_suffix(".response.bin")) == r["response_sha256"],
                 "receipt_drift",
             )
@@ -88,6 +125,9 @@ class Journal(httpx.AsyncBaseTransport):
                     ),
                     "prior_failure",
                 )
+                if self.hybrid or (archive and n > len(DELAYS)):
+                    self.pending[logical] = None
+                    continue
                 require(n <= len(DELAYS), "flex_exhausted")
                 require(
                     r["delay_seconds"] > max(DELAYS[n - 1], r["retry_after_seconds"])
@@ -97,12 +137,15 @@ class Journal(httpx.AsyncBaseTransport):
                 self.cooldown.restore(r)
                 self.pending[logical] = None
                 continue
+            require("retry_reason" not in r, "receipt_drift")
             require(r["response_id"] not in self.ids, "duplicate_id")
             self.ids.add(r["response_id"])
             checked = {}
-            validate(read(prefix.with_suffix(".response.bin")), checked)
+            validate(read(prefix.with_suffix(".response.bin")), checked, tier=tier)
             require(all(r.get(k) == v for k, v in checked.items()), "receipt_drift")
             self.pending[logical] = prefix
+        if self.hybrid:
+            self.hybrid.restore(events)
         for logical in self.pending:
             if logical.name == "gleaning":
                 require(self.pending.get(logical.with_name("initial")), "orphan_glean")
@@ -131,7 +174,7 @@ class Journal(httpx.AsyncBaseTransport):
 
     async def handle_async_request(self, request):
         """Replay verified identical payloads and block all further calls on failure."""
-        require(not self.stop, "dispatch_stopped")
+        require(not self.stop and not self.archive, "dispatch_stopped")
         task = asyncio.current_task()
         self.active.add(task)
         try:
@@ -152,12 +195,24 @@ class Journal(httpx.AsyncBaseTransport):
             require(self.payloads.get(logical, payload) == payload, "replay_drift")
             prefix = self.pending.pop(logical, None)
             if prefix is not None:
-                require(
-                    request.content == prefix.with_suffix(".request.json").read_bytes(), "replay_drift"
-                )
                 r = read(prefix.with_suffix(".receipt.json"))
+                tier = r.get("requested_tier", "flex")
+                expected = encoded(request.content, tier) if self.hybrid else request.content
+                require(expected == prefix.with_suffix(".request.json").read_bytes(), "replay_drift")
+                if prefix.parent.parent != self.folder:
+                    self.recovered[str(logical.relative_to(self.folder))] = dict(
+                        source="v2",
+                        receipt=str(
+                            prefix.with_suffix(".receipt.json").relative_to(prefix.parent.parent)
+                        ),
+                        request_id=r["request_id"],
+                        response_id=r["response_id"],
+                        request_sha256=r["request_sha256"],
+                        response_sha256=r["response_sha256"],
+                    )
                 data = prefix.with_suffix(".response.bin").read_bytes()
-                content = validate(json.loads(data), {})
+                require(sha256(data).hexdigest() == r["response_sha256"], "replay_drift")
+                content = validate(json.loads(data), {}, tier=tier)
                 if not self.summary:
                     guard.check_extraction(content)
                     if stage == "initial":
@@ -171,6 +226,8 @@ class Journal(httpx.AsyncBaseTransport):
                 )
             auth = request.headers.get("Authorization", "")
             require(auth.startswith("Bearer ") and auth[7:].strip(), "unauthenticated")
+            if self.hybrid:
+                return await self.hybrid.send(guard, request, self.attempts[logical], self.cooldown.halt)
             for n in range(self.attempts[logical] + 1, len(DELAYS) + 2):
                 await self.cooldown.wait()
                 physical = httpx.Request(
@@ -205,7 +262,12 @@ class Journal(httpx.AsyncBaseTransport):
             r = read(receipt) if receipt.exists() else {}
             usage = r.get("usage") or {}
             details = usage.get("prompt_tokens_details") or {}
-            for label in ("overall", self.owners.get(path.parent.name, "pooled_summary")):
+            labels = ["overall", self.owners.get(path.parent.name, "pooled_summary")]
+            if self.hybrid or self.archive:
+                d = read(path)
+                tier = d.get("requested_tier", "flex")
+                labels.extend([tier, tier + "/" + d["stage"]])
+            for label in labels:
                 c = groups[label]
                 c["dispatched"] += 1
                 c[path.name.split("-")[0] + "_requests"] += 1
