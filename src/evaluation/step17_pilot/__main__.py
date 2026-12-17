@@ -1,0 +1,109 @@
+"""Prepare the native population offline or explicitly execute the fixed pilot."""
+import argparse
+import asyncio
+import fcntl
+from importlib.metadata import version
+import json
+import logging
+import os
+from pathlib import Path
+from uuid import uuid4
+
+import httpx
+
+from src.evaluation.step17_smoke import Stop, require, save
+from src.evaluation.step17_smoke.__main__ import config, ROOT
+from . import BASE, PILOT, digest, load_sample, prepare, read
+
+
+def live(cfg, root, resume, transport):
+    """Lock one pilot permanently to its population and prevent blind re-entry."""
+    from .run import run
+
+    population = root / "population"
+    sample = load_sample(population)
+    implementation = [
+        root_dir / name
+        for root_dir, names in [
+            (Path(__file__).parent, ("__init__.py", "__main__.py", "journal.py", "run.py")),
+            (
+                Path(__file__).parent.parent / "step17_smoke",
+                ("__init__.py", "__main__.py", "diagnostic.py"),
+            ),
+        ]
+        for name in names
+    ]
+    with (root / "pilot.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        ledger = root / "ledger"
+        binding = dict(
+            population=digest(population / "population.json"),
+            implementation={str(p.relative_to(ROOT)): digest(p) for p in implementation},
+            versions={
+                p: version(p)
+                for p in ("graphrag", "graphrag-llm", "litellm", "openai", "httpx", "tiktoken")
+            },
+        )
+        require(not (root / "completed.json").exists(), "already_completed")
+        if resume:
+            require(read(ledger / "binding.json") == binding, "restart_drift")
+        else:
+            require(not ledger.exists(), "explicit_resume_required")
+            ledger.mkdir(mode=0o700)
+            save(ledger / "binding.json", binding)
+        attempt = root / "attempts" / uuid4().hex
+        attempt.mkdir(parents=True)
+        result = asyncio.run(run(cfg, sample, attempt, ledger, transport))
+        if result["status"] == "ok":
+            save(
+                root / "completed.json",
+                dict(attempt=attempt.name, result=digest(attempt / "result.json")),
+            )
+        return result
+
+
+def main():
+    """Default to no execution. The offline command never loads a credential."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["prepare", "pilot"])
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
+    if args.live != (args.mode == "pilot") or args.resume and not args.live:
+        parser.error("use prepare or pilot --live [--resume]")
+    logging.disable(logging.CRITICAL)
+    try:
+        os.environ.update(
+            LITELLM_LOCAL_MODEL_COST_MAP="True",
+            HF_HUB_OFFLINE="1",
+            TRANSFORMERS_OFFLINE="1",
+            GRAPHRAG_RUN_ID="pilot",
+            GRAPHRAG_API_KEY="offline",
+        )
+        if args.live:
+            from src.extraction.llm.publications.openai_provider import load_openai_api_key
+
+            os.environ["GRAPHRAG_API_KEY"] = load_openai_api_key(env_path=ROOT / ".env")
+        else:
+            import sys
+
+            def offline(event, args):
+                """Prevent network access even on a missing tokenizer cache."""
+                if event in ("socket.connect", "socket.getaddrinfo"):
+                    raise Stop("offline")
+
+            sys.addaudithook(offline)
+        cfg = config()
+        if args.live:
+            result = live(cfg, PILOT, args.resume, httpx.AsyncHTTPTransport(retries=0))
+        else:
+            PILOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+            result = asyncio.run(prepare(cfg, BASE / "inputs/v1", PILOT / "population"))
+    except Exception as exc:
+        result = dict(status="failed", failure=str(exc) if isinstance(exc, Stop) else type(exc).__name__)
+    print(json.dumps(result, indent=2))
+    return int(result.get("status") == "failed")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

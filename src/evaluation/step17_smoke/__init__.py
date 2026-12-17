@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import time
 from uuid import uuid4
@@ -30,6 +31,9 @@ def save(path: Path, value: object) -> None:
         stream.write(
             value if isinstance(value, bytes) else json.dumps(value, allow_nan=False).encode() + b"\n"
         )
+        if path.name.endswith((".dispatch.json", ".receipt.json")):
+            stream.flush()
+            os.fsync(stream.fileno())
 
 
 def validate(raw: dict, receipt: dict) -> str:
@@ -93,7 +97,7 @@ def validate(raw: dict, receipt: dict) -> str:
 class Guard(httpx.AsyncBaseTransport):
     """One ordered sequence, with a durable dispatch marker before each HTTP attempt."""
 
-    def __init__(self, folder: Path, inner: httpx.AsyncBaseTransport):
+    def __init__(self, folder: Path, inner: httpx.AsyncBaseTransport, *, summary_only: bool = False):
         """Start a clean single-use transport."""
         self.folder, self.inner = folder, inner
         self.contents = []
@@ -102,6 +106,7 @@ class Guard(httpx.AsyncBaseTransport):
         self.failure = None
         self.busy = False
         self.extracted = False
+        self.summary_only = summary_only
 
     async def aclose(self):
         """Release the underlying transport."""
@@ -109,9 +114,9 @@ class Guard(httpx.AsyncBaseTransport):
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         """Block retries, unexpected requests and non-Flex responses at the wire boundary."""
-        n = len(self.contents)
+        n = len(self.contents) + (2 if self.summary_only else 0)
         require(
-            not self.failure and not self.busy and n < 3 and (n != 2 or self.extracted),
+            not self.failure and not self.busy and n < 3 and (n != 2 or self.extracted or self.summary_only),
             "unexpected_dispatch",
         )
         self.busy = True
