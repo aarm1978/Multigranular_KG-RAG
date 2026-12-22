@@ -1,6 +1,6 @@
 # Study 2 · Fact recoverability
 
-Step 17.2 · CLOSED and ACCEPTED. Step 17 remains open. The researcher selected these patterns after competency assessment and exploratory queries. The full Order 70 graph contains 203,603 nodes and 332,490 directed edges.
+Step 17.2 · CLOSED and ACCEPTED. Step 17 is CLOSED and ACCEPTED. The researcher selected these patterns after competency assessment and exploratory queries. The full Order 70 graph contains 203,603 nodes and 332,490 directed edges.
 
 ## Directed searches and documentary support
 

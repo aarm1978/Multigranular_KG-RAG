@@ -2,7 +2,9 @@
 
 **Multi-Granular Knowledge Graph for Heterogeneous CIROH Artifacts — Intrinsic Evaluation Strategy**
 
-**Current reporting authorities.** The researcher accepted the Step 17.1 measurements under policy 1.1.0. Use the [structural trajectory](../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md). The [metrics index](../results/metrics/README.md) separates these reports from historical evidence. [Step 17.2 fact recoverability](../results/metrics/fact_recoverability/README.md) is closed and accepted. The [Step 17.3 characterization](../results/metrics/step17_3/v1/README.md) awaits independent researcher review. Step 17 and Study 2 remain open.
+**Final technical status.** Steps 17.1, 17.2, 17.3 and Step 17 are CLOSED and ACCEPTED. Study 2 experimental and technical work is COMPLETE. Step 18 remains pending for manuscript preparation and Study 3 handoff. Earlier plans and pending-status notes describe their original checkpoints. Citation checks and manuscript choices remain with Step 18.
+
+**Current reporting authorities.** The [final results inventory](STUDY2_FINAL_RESULTS_INVENTORY.md) indexes the [structural trajectory](../results/metrics/study2_structural_trajectory.md), [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md), [fact recoverability results](../results/metrics/fact_recoverability/README.md) and [GraphRAG characterization](../results/metrics/step17_3/v1/README.md).
 
 **Purpose.** This document records the evaluation design for Study 2: which metrics are
 computed, at which points in KG construction, and how structural comparison against
@@ -414,7 +416,7 @@ lab OpenAI-credit item).
 
 ## 5. External comparison vs. Microsoft GraphRAG
 
-**Step 17.3 · Researcher-approved scope, measurement pending independent review.**
+**Step 17.3 · CLOSED and ACCEPTED.** The researcher accepted the independently reviewed characterization measured at `6f883582`. The reporting update changes the status and generator digest only.
 Compare the frozen Microsoft GraphRAG 3.3.0 Standard graph through `finalize_graph`
 with the [Order 70 full record](../results/metrics/step17_1/v1.1.0/trajectory.json)
 under policy 1.1.0. Both populations cover all four artifact families. This decision

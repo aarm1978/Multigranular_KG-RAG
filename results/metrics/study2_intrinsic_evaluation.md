@@ -1,7 +1,7 @@
 # Study 2 | Intrinsic evaluation
 
 **RQ2 · Representing relationships within and across scientific artifacts in operational hydrology**\
-Accepted Step 17.1 structural revision · Step 16 evidence through 16 December 2026 · Step 17.2 accepted
+Accepted Step 17.1 structural revision · Step 16 evidence through 16 December 2026 · Steps 17.2 and 17.3 accepted
 
 The graph connects source-specific assertions through shared referents while preserving which artifact supplied each claim. In [E-21](https://github.com/aarm1978/Multigranular_KG-RAG/blob/6b8d165f4926b774d61cca3084b3c4675497da45/results/metrics/competency_questions/observations.json), a HydroShare resource supplied a gauge and spatial coverage. A paper using the resource supplied the study place. The two dataset records resolved to one referent. The query could therefore recover all three facts while keeping the study place distinct from the dataset’s declared coverage. One dataset satisfied this full pattern.
 
@@ -136,4 +136,6 @@ The researcher subsequently approved [documentary classifications](fact_recovera
 - **FR-05** yielded four attributed products, three generation workflows, two documented stages and one collection. These attributions cannot verify a particular execution. E-12 retains its original single-assertion scope.
 - **FR-06** yielded eight documented derivations, one explicit version and one area selection. Documentary interpretation adds no missing source predicates.
 
-These observations do not estimate fact recall or QA accuracy. Step 17 remains open with Step 17.3 GraphRAG structural characterization next.
+These observations do not estimate fact recall or QA accuracy. The independently reviewed [Step 17.3 characterization](step17_3/v1/README.md) is descriptive. GraphRAG manuscript inclusion remains undecided.
+
+**Step 17 CLOSED and ACCEPTED.** Study 2 experimental and technical work is COMPLETE. Step 18 remains pending for manuscript preparation and Study 3 handoff. See the [final results inventory](../../docs/STUDY2_FINAL_RESULTS_INVENTORY.md).

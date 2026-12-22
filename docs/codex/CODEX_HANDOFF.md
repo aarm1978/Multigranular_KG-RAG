@@ -1,14 +1,16 @@
 # CODEX_HANDOFF.md
 
-## Study 2 Step 17 IN PROGRESS — Step 17.3 pending independent review
+## Study 2 experimental and technical work COMPLETE
 
-**Next action is independent researcher review of the [Step 17.3 comparison](../../results/metrics/step17_3/v1/README.md).** Both Step 17 and Study 2 remain open. The [approved mapping](../evaluation_decisions.md#5-external-comparison-vs-microsoft-graphrag) gives GraphRAG ID 10.891551 and Order 70 full ID 4.826422. Native GraphRAG RR is unavailable. Order 70 RR remains 1.693369. The sealed checkpoint, input bindings, graph counts and supplied reconciliation references matched. From the repository root in `graphrag-baseline`, verify both aggregate files with `python -B -m src.evaluation.step17_graphrag_structure`. Keep the production checkpoint and sibling state file unchanged.
+**Step 17 and Steps 17.1, 17.2 and 17.3 are CLOSED and ACCEPTED.** The researcher accepted the independently reviewed [Step 17.3 characterization](../../results/metrics/step17_3/v1/README.md) measured at `6f883582`. The [final results inventory](../STUDY2_FINAL_RESULTS_INVENTORY.md) is the navigation authority.
 
-Steps 17.1 and 17.2 are closed and accepted. The [fact recoverability report](../../results/metrics/fact_recoverability/README.md) preserves all eight structural outcomes and separates the [approved documentary counts](../../results/metrics/fact_recoverability/documentary.json) for 43 logical pairs. The retrospective review leaves the original E-12 decision intact. All seven flagged locators matched the stored line numbers under newline counting.
+**Step 18 remains pending** for manuscript preparation and Study 3 handoff. No scientific or reproducibility blocker is known within the accepted scopes. Retain the private evidence and verify its bindings before any later transfer. Publication-repository preparation and optional repository cleanup are separate tasks.
+
+The [approved comparison](../evaluation_decisions.md#5-external-comparison-vs-microsoft-graphrag) gives GraphRAG ID 10.891551 and Order 70 full ID 4.826422. Order 70 RR remains 1.693369. GraphRAG supplies no discrete native relationship types. Preserve its unavailable RR and full view. GraphRAG manuscript inclusion remains undecided.
+
+The [fact recoverability report](../../results/metrics/fact_recoverability/README.md) preserves all eight structural outcomes and separates the [approved documentary counts](../../results/metrics/fact_recoverability/documentary.json) for 43 logical pairs. The retrospective review leaves the original E-12 decision intact. All seven flagged locators matched the stored line numbers under newline counting.
 
 Preserve the private approval file, original readback, frozen inputs and ignored Step 17.2 witness and review bundles. See the [reconciliation and verification instructions](../evaluation_decisions.md#step-172-documentary-review).
-
-The comparison remains open. GraphRAG has textual relationship descriptions and no discrete relation-type field. Do not infer predicates or apply the Multigranular KG file-inventory filter to GraphRAG.
 
 Use the current [structural trajectory](../../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../../results/metrics/study2_intrinsic_evaluation.md). The researcher accepted the revised measurements at `1743f207`. The current report reconciles full CR 0.968468 and pooled CR 0.475994 from historical class counts. Order 70 file-inventory exclusion changes ID by −0.140389 (−2.909%). Verify with `python -B -m src.evaluation.study2_structural_report` using tracked aggregates only.
 

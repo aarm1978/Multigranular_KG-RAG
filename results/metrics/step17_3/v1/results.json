@@ -57,7 +57,7 @@
     },
     "evaluatorSha256": "bc5b09075e2424f96bdec74d32026d67755e1e29f88b2d7b6c60708d1dd864e3",
     "graphRAGVersion": "3.3.0",
-    "implementationSha256": "d98bfa459a21488c817e067d81ef6aea4ea33e1ee9150e61ac466b308f709063",
+    "implementationSha256": "bd5a84e7dcdb179ebb37cbbe98b6d8571b3295e6a2949b39d3b3a1b5d8747abb",
     "inputFiles": {
       "documents.jsonl": "7b8a9ab2b5bf56292c7fcee42d8e23b18a81372ffcd3f5603a5861eec7b5189a",
       "manifest.jsonl": "eaf750ff6072a9b39c6069224034b25b8f7f88d273357dfe549cb8f2ceab7e01"

@@ -1,5 +1,7 @@
 # Study 2 metrics
 
+Start with the [Study 2 final results inventory](../../docs/STUDY2_FINAL_RESULTS_INVENTORY.md) for accepted findings, denominators and interpretation limits.
+
 ## Current reports
 
 - [Intrinsic evaluation](study2_intrinsic_evaluation.md) integrates the accepted structural revision with competency questions, extraction, human review, alignment and evidence limits.
@@ -7,7 +9,7 @@
 - [Fact recoverability](fact_recoverability/README.md) reports eight directed searches, eligible anchors, assertion traceability and evidence limits. See the [approved documentary counts](fact_recoverability/documentary.json), [original structural observations](fact_recoverability/results.json) and [approved protocol](../../docs/study2_step17_2_fact_recoverability_v1.md).
 - [GraphRAG structural characterization](step17_3/v1/README.md) compares both full graphs and explains the unavailable native GraphRAG RR. The [versioned aggregate](step17_3/v1/results.json) includes integrity checks, counting rules and input hashes.
 
-Steps 17.1 and 17.2 are closed and accepted. Step 17.3 awaits independent researcher review. Step 17 and Study 2 remain open.
+Steps 17.1, 17.2, 17.3 and Step 17 are CLOSED and ACCEPTED. Study 2 experimental and technical work is COMPLETE. Step 18 remains pending for manuscript preparation and Study 3 handoff. GraphRAG manuscript inclusion remains undecided.
 
 ## Reproduction and evidence
 

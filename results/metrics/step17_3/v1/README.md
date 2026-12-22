@@ -1,6 +1,6 @@
 # Study 2 · Final full-graph structural characterization
 
-Step 17.3 v1 · Pending independent researcher review. Both graphs cover the four-family corpus. GraphRAG uses the native Microsoft GraphRAG 3.3.0 Standard checkpoint through `finalize_graph`. The Multigranular KG uses [Order 70 full](../../step17_1/v1.1.0/trajectory.json) under policy 1.1.0.
+Step 17.3 v1 · CLOSED and ACCEPTED after independent researcher review. Step 17 is CLOSED and ACCEPTED. Both graphs cover the four-family corpus. GraphRAG uses the native Microsoft GraphRAG 3.3.0 Standard checkpoint through `finalize_graph`. The Multigranular KG uses [Order 70 full](../../step17_1/v1.1.0/trajectory.json) under policy 1.1.0.
 
 | Measure | GraphRAG | Multigranular KG |
 |---|---:|---:|
