@@ -2,6 +2,8 @@
 
 **Multi-Granular Knowledge Graph for Heterogeneous CIROH Artifacts — Intrinsic Evaluation Strategy**
 
+**Current reporting authorities.** The researcher accepted the Step 17.1 measurements under policy 1.1.0. Use the [structural trajectory](../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md). The [metrics index](../results/metrics/README.md) separates these reports from historical evidence. Step 17 remains open for Step 17.2 fact recoverability followed by Step 17.3 GraphRAG structural characterization.
+
 **Purpose.** This document records the evaluation design for Study 2: which metrics are
 computed, at which points in KG construction, and how structural comparison against
 Microsoft GraphRAG is framed.
@@ -513,7 +515,7 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 
 ---
 
-## 7. What is measurable now vs. later
+## 7. Historical measurement plan
 
 - **Now:** information density, relational richness, and mention-level counts at the
   HydroShare deterministic point and the cumulative HydroShare + GitHub deterministic
@@ -526,7 +528,7 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 
 ---
 
-## 8. Open items / pending decisions
+## 8. Planning notes and comparison constraints
 
 - `[CITE-NEEDED]` items above: MINE [97] verification; GraphRAG reference; and IE-metrics
   references appropriate to the amended architecture.
@@ -542,7 +544,7 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 
 ## Step 14 scoped consolidation reporting
 
-The eight embedding-discovery classes were defined before embedding execution. The combined CR is a retrospective descriptive summary of the frozen full-graph results. It shows how much consolidation occurred among all representatives in those classes, including those left unconsolidated, regardless of discovery or acceptance route. Summing the logical counts before division weights each baseline representative equally. The global CR remains the whole-graph measure. Neither ratio estimates embedding effectiveness or identity accuracy. [Embedding preflight](study2_step14_embedding_preflight.md) · [Counts and ratios](../results/metrics/trajectory.md#consolidation-within-the-embedding-discovery-classes)
+The eight embedding-discovery classes were defined before embedding execution. The combined CR is a retrospective descriptive summary of the frozen full-graph results. It shows how much consolidation occurred among all representatives in those classes, including those left unconsolidated, regardless of discovery or acceptance route. Summing the logical counts before division weights each baseline representative equally. The global CR remains the whole-graph measure. Neither ratio estimates embedding effectiveness or identity accuracy. [Embedding preflight](study2_step14_embedding_preflight.md) · [Counts and ratios](../results/metrics/study2_structural_trajectory.md#discovery-classes)
 
 ## Step 16 Order 70 decision before measurement (2026-12-15)
 
@@ -560,7 +562,7 @@ identity mentions or referents. Historical measurements and decisions remain fix
 
 ## Order 70 manuscript reporting
 
-Report the [full KG and pooled eight-class CR](../results/metrics/trajectory.md#order-70-consolidation) together in both the main Results text and the consolidation table. Give each Order 55 denominator, logical count, CR and absolute and percentage reduction. State that Orders 60 and 70 agree. Show class-level variation and explain how the eight classes account for 99.61% of the reduction from 5.99% of the baseline population.
+Report the [full KG and pooled eight-class CR](../results/metrics/study2_structural_trajectory.md#consolidation-at-assembly) together in both the main Results text and the consolidation table. Give each Order 55 denominator, logical count, CR and absolute and percentage reduction. State that Orders 60 and 70 agree. Show class-level variation and explain how the eight classes account for 99.61% of the reduction from 5.99% of the baseline population.
 
 Distinguish the prospective discovery scope from the retrospective descriptive pooling of counts. Include unconsolidated representatives and all discovery and acceptance routes. Neither ratio measures identity accuracy or isolates embedding effectiveness. Report file-inventory exclusion separately as a sensitivity analysis.
 
@@ -604,7 +606,11 @@ and incident edge occurrences by all retained nodes, including those with no
 counted properties. Round only the resulting averages. Keep the §2.1 incidence,
 self-loop, distinct predicate and file-inventory rules. Consolidation is unaffected.
 The revised JSON carries forward the accepted global consolidation values for
-context. The original trajectory retains the authoritative class and pooled results.
+context. The current report independently sums historical per-class counts at
+Orders 55, 60 and 70 and checks the pooled result against the saved Order 70
+record. Compute sensitivity as excluded minus full using unrounded ratios of
+counts, with percentage change relative to full. At Order 70 the revised ID
+change is negative (−0.140389, −2.909%).
 
 With the frozen inputs available, run `python -B -m src.evaluation.step17_trajectory`
 in `multigranular-kg` from the repository root to recompute and verify both published
