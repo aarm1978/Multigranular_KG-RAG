@@ -225,6 +225,10 @@ It is one leg of the argument, not the whole.
 
 ### 2.1 Structural metrics (schema-agnostic) — measurable now
 
+The definitions below document the original Step 16 policy. The
+[Step 17.1 refinement](#step-171-revised-attribute-policy) governs the separate
+retrospective Multigranular KG trajectory.
+
 Inspired by the Measure of Information in Nodes and Edges (MINE) benchmark (proposal ref
 [97]). `[CITE-NEEDED: confirm MINE citation [97] resolves to the correct reference in
 references.bib.]`
@@ -408,6 +412,13 @@ lab OpenAI-credit item).
 
 ## 5. External comparison vs. Microsoft GraphRAG
 
+**Step 17 status.** GraphRAG 3.3.0 Standard production completed through
+`finalize_graph` on the four-family corpus. The native relationship table has
+descriptions and no discrete predicate field. The Step 17.1 policy covers the
+Multigranular KG only. Before comparing graphs, approve a compatible interpretation
+of GraphRAG attributes and decide how to handle the absence of typed relations.
+No predicates have been inferred from descriptions.
+
 **Current authority:** GraphRAG is a structural-only comparator under the amendment. It is
 not a human-reference, semantic-correctness, or model-robustness baseline. The earlier
 paired per-model design is superseded.
@@ -437,7 +448,7 @@ both Multigranular KG variants for consistency.
 | final assembled same-corpus graphs | | | | |
 
 *Reading:* “Multi-granular KG” is the final assembled KG. The comparison supports only
-structural interpretation. `[VERIFY: confirm GraphRAG's exact configuration/version used.]`
+structural interpretation. See the [production configuration](../configs/study2_step17/PRODUCTION.md).
 
 ---
 
@@ -519,9 +530,9 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 
 - `[CITE-NEEDED]` items above: MINE [97] verification; GraphRAG reference; and IE-metrics
   references appropriate to the amended architecture.
-- Confirm GraphRAG configuration/version and that its run uses the same corpus (§5).
-- Preserve the ratified global and class-specific administrative/identifier exclusion
-  policy for information density (§2.1) and apply it identically to both KGs.
+- GraphRAG 3.3.0 Standard and full corpus coverage were verified at Step 17 (§5).
+- Retain the historical attribute policy (§2.1) and approve a common interpretation
+  of informative properties for the external comparison after Step 17.1.
 - Preserve the frozen Multigranular KG file-inventory class policy and endpoint-derived
   edge filtering as a supporting sensitivity analysis; do not claim symmetric GraphRAG
   filtering without a pre-defined common cross-schema identification protocol.
@@ -554,3 +565,51 @@ Report the [full KG and pooled eight-class CR](../results/metrics/trajectory.md#
 Distinguish the prospective discovery scope from the retrospective descriptive pooling of counts. Include unconsolidated representatives and all discovery and acceptance routes. Neither ratio measures identity accuracy or isolates embedding effectiveness. Report file-inventory exclusion separately as a sensitivity analysis.
 
 See the [accepted Step 16 intrinsic evaluation](../results/metrics/study2_step16_intrinsic_evaluation.md) for the synthesis and reporting limits across evidence sources.
+
+## Step 17.1 revised attribute policy
+
+The researcher reviewed all 370 observed direct class–attribute pairs **after**
+seeing the historical structural results. On 2026-12-22 the researcher also
+approved the top-level label supplement after reviewing the full-graph diagnostic.
+Disclose this timing when reporting the [revised trajectory](../results/metrics/step17_1/v1.1.0/trajectory.md).
+The [Step 16 trajectory](../results/metrics/trajectory.md), its snapshot records
+and the original evaluator 1.2.0 remain historical evidence. Differences between
+the two series at the same order reflect a measurement change on the same graph.
+
+The [approved policy 1.1.0](../configs/study2_step17/step17_attribute_policy_v1_1.json)
+has SHA-256 `50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3`.
+Its 291 inclusions and 79 exclusions govern individual fields by class. A property
+can convey descriptive, scientific, structural, contextual or externally actionable
+information. For example, a paper DOI and URL can support identification and access.
+Both count when populated. Internal processing records such as
+`Paper.sourceDeclarations` remain excluded. Apply the explicit decisions even when
+another class uses a similar key.
+
+Count **property occurrences**. Several representations can describe one fact,
+so a higher count alone establishes neither more independent facts nor greater
+semantic accuracy. A nonempty included direct key contributes one regardless of
+the length of a string, list or nested object. Nulls, whitespace-only strings and
+empty containers contribute zero. False and numeric zero are populated values.
+An absent pair contributes zero within a view. Any unrecognized direct pair stops
+publication for review, even when empty. The union over the trajectory must match
+the entire reviewed inventory.
+
+Across all classes, count one supplemental top-level `preferredLabel` only if
+populated and the direct `attributes.preferredLabel` is absent or empty. A populated
+direct field takes precedence even if the two values differ. No other top-level
+key contributes. Report the supplement separately from the 370 direct pairs.
+
+For each order and view, divide the sum of direct occurrences, supplemental labels
+and incident edge occurrences by all retained nodes, including those with no
+counted properties. Round only the resulting averages. Keep the §2.1 incidence,
+self-loop, distinct predicate and file-inventory rules. Consolidation is unaffected.
+The revised JSON carries forward the accepted global consolidation values for
+context. The original trajectory retains the authoritative class and pooled results.
+
+With the frozen inputs available, run `python -B -m src.evaluation.step17_trajectory`
+in `multigranular-kg` from the repository root to recompute and verify both published
+files byte for byte. Adding `--publish` writes the separate version directory only
+after checking all source digests, view partitions, counts, incidences, relational
+richness and the pair union. The [JSON report](../results/metrics/step17_1/v1.1.0/trajectory.json)
+records source and policy hashes for each view, historical record hashes by order
+and the reused evaluator digest.

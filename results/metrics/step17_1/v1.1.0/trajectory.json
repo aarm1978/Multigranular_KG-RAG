@@ -1,0 +1,431 @@
+{
+  "historicalEvaluatorSha256": "bc5b09075e2424f96bdec74d32026d67755e1e29f88b2d7b6c60708d1dd864e3",
+  "historicalEvaluatorVersion": "1.2.0",
+  "observedUnion": {
+    "excluded": 79,
+    "included": 291,
+    "pairs": 370
+  },
+  "policy": "configs/study2_step17/step17_attribute_policy_v1_1.json",
+  "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+  "policyVersion": "1.1.0",
+  "schemaVersion": "1.0",
+  "stages": [
+    {
+      "historicalRecordSha256": "f170423aef593bfb7d5832b7139c181512f216c0d73fe2aa77ac0da92e41c3fd",
+      "label": "hydroshare_deterministic",
+      "order": 10,
+      "source": "data/interim/datasets/hydroshare_nodes_edges_v016.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 3.190476,
+          "averageInformativeAttributesPerNode": 2.584249,
+          "direct": 1411,
+          "edges": 871,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 546,
+            "uniqueCanonicalEntities": 546
+          },
+          "informationDensity": 5.774725,
+          "nodes": 546,
+          "nodesWithAttributes": 545,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.747253,
+          "sourceSha256": "4fbfcb2548f51323e9bfc83a0ea9ffa76bfa8344f9c86c4550efce7373515576",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 1742,
+          "totalInformativeAttributes": 1411,
+          "totalPerNodeDistinctRelationTypes": 954
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 2.498849,
+          "averageInformativeAttributesPerNode": 2.825019,
+          "direct": 3681,
+          "edges": 1628,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 1303,
+            "uniqueCanonicalEntities": 1303
+          },
+          "informationDensity": 5.323868,
+          "nodes": 1303,
+          "nodesWithAttributes": 1302,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.342287,
+          "sourceSha256": "4fbfcb2548f51323e9bfc83a0ea9ffa76bfa8344f9c86c4550efce7373515576",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 3256,
+          "totalInformativeAttributes": 3681,
+          "totalPerNodeDistinctRelationTypes": 1749
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "504dfd9e5c6f97fdf4de83b7d4f33f917b98e34769a83d5c1cd6afd4dace8f73",
+      "label": "hydroshare_github_deterministic",
+      "order": 20,
+      "source": "data/interim/evaluation/hydroshare_github_deterministic_refs_v1.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 2.381773,
+          "averageInformativeAttributesPerNode": 4.152709,
+          "direct": 6744,
+          "edges": 1934,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 1624,
+            "uniqueCanonicalEntities": 1624
+          },
+          "informationDensity": 6.534483,
+          "nodes": 1624,
+          "nodesWithAttributes": 1623,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.394089,
+          "sourceSha256": "57e60ab935fe1041fc80e9aca87feee024a9c28163b00776bf20f90a0bb3154c",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 3868,
+          "totalInformativeAttributes": 6744,
+          "totalPerNodeDistinctRelationTypes": 2264
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 2.044025,
+          "averageInformativeAttributesPerNode": 4.776326,
+          "direct": 67265,
+          "edges": 14393,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 14083,
+            "uniqueCanonicalEntities": 14083
+          },
+          "informationDensity": 6.820351,
+          "nodes": 14083,
+          "nodesWithAttributes": 14082,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.051765,
+          "sourceSha256": "57e60ab935fe1041fc80e9aca87feee024a9c28163b00776bf20f90a0bb3154c",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 28786,
+          "totalInformativeAttributes": 67265,
+          "totalPerNodeDistinctRelationTypes": 14812
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "dd26b5913e678373ebda899fca0a41d4fb3d5e2eb3b847c3bad891b468fb6569",
+      "label": "hydroshare_github_hub_deterministic",
+      "order": 30,
+      "source": "data/interim/evaluation/hydroshare_github_hub_deterministic_refs_v1.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 2.676145,
+          "averageInformativeAttributesPerNode": 5.705075,
+          "direct": 34510,
+          "edges": 8094,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 6049,
+            "uniqueCanonicalEntities": 6049
+          },
+          "informationDensity": 8.38122,
+          "nodes": 6049,
+          "nodesWithAttributes": 6048,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.400066,
+          "sourceSha256": "5a3230fe1170713cc39a43802fb7970c6af55d1ad1598a3bfc5ccd3c59a4f03b",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 16188,
+          "totalInformativeAttributes": 34510,
+          "totalPerNodeDistinctRelationTypes": 8469
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 2.243947,
+          "averageInformativeAttributesPerNode": 5.158667,
+          "direct": 96725,
+          "edges": 21037,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 18750,
+            "uniqueCanonicalEntities": 18750
+          },
+          "informationDensity": 7.402613,
+          "nodes": 18750,
+          "nodesWithAttributes": 18749,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.15968,
+          "sourceSha256": "5a3230fe1170713cc39a43802fb7970c6af55d1ad1598a3bfc5ccd3c59a4f03b",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 42074,
+          "totalInformativeAttributes": 96725,
+          "totalPerNodeDistinctRelationTypes": 21744
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "3e5529be4338455098da92b0edbf2db9f6ef9c79f802496a2fec34ab4d6a9ba3",
+      "label": "hydroshare_github_hub_publications_deterministic",
+      "order": 40,
+      "source": "data/interim/evaluation/hydroshare_github_hub_publications_deterministic_refs_v1.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 2.529895,
+          "averageInformativeAttributesPerNode": 4.422413,
+          "direct": 69454,
+          "edges": 19866,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 15705,
+            "uniqueCanonicalEntities": 15705
+          },
+          "informationDensity": 6.952308,
+          "nodes": 15705,
+          "nodesWithAttributes": 15704,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.213435,
+          "sourceSha256": "b5e28c5437be2df9a615f2e17c919279dae262515def4f69458bf3547e17e127",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 39732,
+          "totalInformativeAttributes": 69454,
+          "totalPerNodeDistinctRelationTypes": 19057
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 2.310005,
+          "averageInformativeAttributesPerNode": 4.635253,
+          "direct": 131669,
+          "edges": 32809,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 28406,
+            "uniqueCanonicalEntities": 28406
+          },
+          "informationDensity": 6.945258,
+          "nodes": 28406,
+          "nodesWithAttributes": 28405,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.13821,
+          "sourceSha256": "b5e28c5437be2df9a615f2e17c919279dae262515def4f69458bf3547e17e127",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 65618,
+          "totalInformativeAttributes": 131669,
+          "totalPerNodeDistinctRelationTypes": 32332
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "d98c065cc0f0bc78aa40e7552bdb809de2a44a11d02bf19abe2a0c77e137a43e",
+      "label": "step13_semantic_pre_alignment",
+      "order": 50,
+      "source": "var/study2_step13/pre-alignment-metrics/v4/snapshot.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 3.198973,
+          "averageInformativeAttributesPerNode": 1.318144,
+          "direct": 267520,
+          "edges": 324619,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 202952,
+            "uniqueCanonicalEntities": 202952
+          },
+          "informationDensity": 4.517117,
+          "nodes": 202952,
+          "nodesWithAttributes": 202951,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.653825,
+          "sourceSha256": "1f3e3ca0ba8d6e012652ab986875a994aa2ba700cb0cdd8ddb409d99c6238209",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 649238,
+          "totalInformativeAttributes": 267520,
+          "totalPerNodeDistinctRelationTypes": 335647
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 3.130603,
+          "averageInformativeAttributesPerNode": 1.529007,
+          "direct": 329735,
+          "edges": 337562,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 215653,
+            "uniqueCanonicalEntities": 215653
+          },
+          "informationDensity": 4.659611,
+          "nodes": 215653,
+          "nodesWithAttributes": 215652,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.617979,
+          "sourceSha256": "1f3e3ca0ba8d6e012652ab986875a994aa2ba700cb0cdd8ddb409d99c6238209",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 675124,
+          "totalInformativeAttributes": 329735,
+          "totalPerNodeDistinctRelationTypes": 348922
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "b793d1bb2f1cd89fd3d8ac5ecd91e20f0a78cb16f4fa56b391e27c50f2681923",
+      "label": "step14_exact_deduplicated",
+      "order": 55,
+      "source": "var/study2_step14/deduplicated-alignment/v1/graph/snapshot.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 3.283228,
+          "averageInformativeAttributesPerNode": 1.341292,
+          "direct": 253755,
+          "edges": 310572,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 189187,
+            "uniqueCanonicalEntities": 189187
+          },
+          "informationDensity": 4.62452,
+          "nodes": 189187,
+          "nodesWithAttributes": 189186,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.695159,
+          "sourceSha256": "97b56e29000cca2390faf15d2a359705d5378faee57e9aad0d1546f0a63e8173",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 621144,
+          "totalInformativeAttributes": 253755,
+          "totalPerNodeDistinctRelationTypes": 320702
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 3.204896,
+          "averageInformativeAttributesPerNode": 1.565076,
+          "direct": 315970,
+          "edges": 323515,
+          "historicalConsolidation": {
+            "ratio": 1.0,
+            "totalEntityMentions": 201888,
+            "uniqueCanonicalEntities": 201888
+          },
+          "informationDensity": 4.769971,
+          "nodes": 201888,
+          "nodesWithAttributes": 201887,
+          "nodesWithoutAttributes": 1,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.654269,
+          "sourceSha256": "97b56e29000cca2390faf15d2a359705d5378faee57e9aad0d1546f0a63e8173",
+          "supplementalPreferredLabel": 0,
+          "totalIncidentEdgeOccurrences": 647030,
+          "totalInformativeAttributes": 315970,
+          "totalPerNodeDistinctRelationTypes": 333977
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "eb0d4f487687169ed5b6fb9055a6409ed88fccd0bb81b104398d4472ad6193c7",
+      "label": "step14_materialized",
+      "order": 60,
+      "source": "var/study2_step14/materialized-alignment/v1/snapshot.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 3.34097,
+          "averageInformativeAttributesPerNode": 1.338376,
+          "direct": 253755,
+          "edges": 318802,
+          "historicalConsolidation": {
+            "ratio": 0.966351,
+            "totalEntityMentions": 189187,
+            "uniqueCanonicalEntities": 182821
+          },
+          "informationDensity": 4.679345,
+          "nodes": 190844,
+          "nodesWithAttributes": 190841,
+          "nodesWithoutAttributes": 3,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.732483,
+          "sourceSha256": "301aa30e62dcc59620d338fd7ef9e437a59bc56e78e7c3294ee9d1f6ab21deac",
+          "supplementalPreferredLabel": 1666,
+          "totalIncidentEdgeOccurrences": 637604,
+          "totalInformativeAttributes": 255421,
+          "totalPerNodeDistinctRelationTypes": 330634
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 3.259672,
+          "averageInformativeAttributesPerNode": 1.56052,
+          "direct": 315970,
+          "edges": 331745,
+          "historicalConsolidation": {
+            "ratio": 0.968468,
+            "totalEntityMentions": 201888,
+            "uniqueCanonicalEntities": 195522
+          },
+          "informationDensity": 4.820192,
+          "nodes": 203545,
+          "nodesWithAttributes": 203542,
+          "nodesWithoutAttributes": 3,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.689597,
+          "sourceSha256": "301aa30e62dcc59620d338fd7ef9e437a59bc56e78e7c3294ee9d1f6ab21deac",
+          "supplementalPreferredLabel": 1666,
+          "totalIncidentEdgeOccurrences": 663490,
+          "totalInformativeAttributes": 317636,
+          "totalPerNodeDistinctRelationTypes": 343909
+        }
+      }
+    },
+    {
+      "historicalRecordSha256": "4000cf722bf187057cc723fc3f3d8c68b789268217f5e96412a702d24dbff081",
+      "label": "step16_final_assembled",
+      "order": 70,
+      "source": "var/study2_step15/source-navigation/v1/snapshot.json",
+      "views": {
+        "fileInventoryExcluded": {
+          "averageIncidentEdgesPerNode": 3.34776,
+          "averageInformativeAttributesPerNode": 1.338273,
+          "direct": 253813,
+          "edges": 319547,
+          "historicalConsolidation": {
+            "ratio": 0.966351,
+            "totalEntityMentions": 189187,
+            "uniqueCanonicalEntities": 182821
+          },
+          "informationDensity": 4.686033,
+          "nodes": 190902,
+          "nodesWithAttributes": 190899,
+          "nodesWithoutAttributes": 3,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.736493,
+          "sourceSha256": "f246e3a5ff8cf0652b8e70ac09210da9ba1bf58181f58b9513d1ffd0b934704b",
+          "supplementalPreferredLabel": 1666,
+          "totalIncidentEdgeOccurrences": 639094,
+          "totalInformativeAttributes": 255479,
+          "totalPerNodeDistinctRelationTypes": 331500
+        },
+        "full": {
+          "averageIncidentEdgesPerNode": 3.266062,
+          "averageInformativeAttributesPerNode": 1.56036,
+          "direct": 316028,
+          "edges": 332490,
+          "historicalConsolidation": {
+            "ratio": 0.968468,
+            "totalEntityMentions": 201888,
+            "uniqueCanonicalEntities": 195522
+          },
+          "informationDensity": 4.826422,
+          "nodes": 203603,
+          "nodesWithAttributes": 203600,
+          "nodesWithoutAttributes": 3,
+          "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+          "relationalRichness": 1.693369,
+          "sourceSha256": "f246e3a5ff8cf0652b8e70ac09210da9ba1bf58181f58b9513d1ffd0b934704b",
+          "supplementalPreferredLabel": 1666,
+          "totalIncidentEdgeOccurrences": 664980,
+          "totalInformativeAttributes": 317694,
+          "totalPerNodeDistinctRelationTypes": 344775
+        }
+      }
+    }
+  ]
+}

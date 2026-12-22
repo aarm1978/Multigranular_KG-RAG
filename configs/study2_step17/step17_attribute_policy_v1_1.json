@@ -1,0 +1,808 @@
+{
+  "policy_id": "study2.step17.1.information_density",
+  "version": "1.1.0",
+  "scope": "Multigranular KG, direct node.attributes fields plus one top-level preferredLabel rule, independently in each listed view and order.",
+  "orders": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    55,
+    60,
+    70
+  ],
+  "views": [
+    "full",
+    "fileInventoryExcluded"
+  ],
+  "historical_reference": "Preserve the original Step 16 measurements. This policy was reviewed after observing the historical results.",
+  "source": {
+    "workbook": "Step17_revision_integral_370.xlsx",
+    "sha256": "22350e5bedbce0a0d679198d5542c132790829f05e308fa6496f762867f09426",
+    "sheet": "Política 370",
+    "columns": [
+      "Clase",
+      "Campo",
+      "Propuesta"
+    ],
+    "supersedes_policy_sha256": "572149252a4b11a15db4c050376354c18f48838930d3614559a6cec81cc8f985",
+    "supplement": "Researcher approved the additional preferredLabel rule on 2026-12-22 after reviewing the full-graph diagnostic. The 370 direct-field decisions are unchanged."
+  },
+  "definition": "Count nonempty properties conveying descriptive, scientific, structural, contextual or externally actionable information about the represented entity. An external identifier or locator may count. Exclude purely internal keys and technical processing records. The explicit class and field lists govern all individual decisions.",
+  "counting": {
+    "unit": "One per included nonempty direct key per node. Multiple representations of one fact can count separately.",
+    "empty": "Null, blank string or empty container. False and numeric zero count.",
+    "scope": "Evaluate the class-specific direct fields and the following supplemental rule separately. Do not add the supplemental key to the 370-pair inventory.",
+    "denominator": "All nodes in the view, including nodes without eligible attributes.",
+    "incidence": "Preserve Step 16 edge incidences and predicate counting. Each self-loop counts once at its node.",
+    "unknown_pair": "Report and stop for review. A known key absent from an individual stage or view contributes zero.",
+    "supplement": {
+      "node_field": "preferredLabel",
+      "all_node_classes": true,
+      "all_orders_and_views": true,
+      "add_one_if": "is_nonempty(node.get(\"preferredLabel\")) and not is_nonempty(node.get(\"attributes\", {}).get(\"preferredLabel\"))",
+      "semantics": "Use the historical is_nonempty predicate. If both locations are populated, the direct field takes precedence even if values differ. An empty direct field does not block a populated top-level label. A direct pair outside the inventory still triggers the unknown-pair rule.",
+      "accounting": "Sum the supplement separately, once per eligible node in each view. Report direct count, supplemental count and their sum. No other top-level fields count."
+    }
+  },
+  "expected_union": {
+    "pairs": 370,
+    "include": 291,
+    "exclude": 79
+  },
+  "classes": {
+    "AgentBasedModel": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Algorithm": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Aquifer": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Award": {
+      "include": [
+        "fundingAgencyName",
+        "fundingAgencyUrl",
+        "number",
+        "title"
+      ],
+      "exclude": []
+    },
+    "Background": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Claim": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Concept": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ConceptualModel": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Conclusion": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Contribution": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "DataDescription": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "DatasetFile": {
+      "include": [
+        "extension",
+        "fileName",
+        "filePath"
+      ],
+      "exclude": [
+        "checksum"
+      ]
+    },
+    "DatasetMention": {
+      "include": [
+        "identifierScheme",
+        "identifierUri",
+        "identifierValue",
+        "label",
+        "sectionCategory",
+        "sectionTitle"
+      ],
+      "exclude": [
+        "sourcePaperCanonicalKey"
+      ]
+    },
+    "DatasetResource": {
+      "include": [
+        "abstract",
+        "citation",
+        "documentation",
+        "doi",
+        "host",
+        "identifier",
+        "label",
+        "language",
+        "originalTargets",
+        "referenceStub",
+        "resourceId",
+        "resourceType",
+        "resourceUrl",
+        "targetType",
+        "title",
+        "url"
+      ],
+      "exclude": [
+        "identifierRegime",
+        "sourceDeclarations",
+        "sourceRepoId"
+      ]
+    },
+    "Definition": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Dependency": {
+      "include": [
+        "canonicalName",
+        "depGroup",
+        "dependencyKind",
+        "ecosystem",
+        "egg",
+        "isVcs",
+        "name",
+        "raw",
+        "ref",
+        "subdirectory"
+      ],
+      "exclude": [
+        "sourceDeclarations",
+        "sourceRepoId"
+      ]
+    },
+    "Discussion": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "DocumentationPage": {
+      "include": [
+        "authorCount",
+        "canonicalUrl",
+        "description",
+        "externalContentSourceCount",
+        "generatedFromJs",
+        "headingCount",
+        "lastUpdatedDate",
+        "lastUpdatedDateRaw",
+        "linkCount",
+        "pageType",
+        "path",
+        "slug",
+        "sourceGroup",
+        "sourcePath",
+        "tagCount",
+        "title"
+      ],
+      "exclude": [
+        "contentSha256",
+        "corpusPath",
+        "fileSha256",
+        "titleSource"
+      ]
+    },
+    "EvaluationMetric": {
+      "include": [
+        "label",
+        "value"
+      ],
+      "exclude": []
+    },
+    "EvidenceSpan": {
+      "include": [
+        "evidenceText"
+      ],
+      "exclude": [
+        "extractionMethod",
+        "sourceArtifact",
+        "sourceLocation",
+        "version"
+      ]
+    },
+    "Example": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Examples": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ExecutionEnvironment": {
+      "include": [
+        "channels",
+        "isLock",
+        "kind",
+        "name",
+        "pinnedCount",
+        "pythonVersion"
+      ],
+      "exclude": [
+        "metricExclusion",
+        "pinnedSetEvidence",
+        "prefix",
+        "sourcePath",
+        "sourceRepoId"
+      ]
+    },
+    "Experiment": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "File": {
+      "include": [
+        "extension",
+        "fileName",
+        "fileRole",
+        "path",
+        "sizeBytes"
+      ],
+      "exclude": [
+        "contentAvailable",
+        "downloaded",
+        "selectionReason",
+        "sourceRepoId"
+      ]
+    },
+    "Finding": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Function": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "FutureWork": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Gauge": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "HydrologicFeature": {
+      "include": [
+        "identifierValue",
+        "name"
+      ],
+      "exclude": [
+        "identifierRegime"
+      ]
+    },
+    "Hypothesis": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Identifier": {
+      "include": [
+        "idType",
+        "identifierType",
+        "identifierValue",
+        "normalizedValue",
+        "scheme",
+        "uri",
+        "value"
+      ],
+      "exclude": [
+        "sourceDeclarations",
+        "sourceRepoId"
+      ]
+    },
+    "License": {
+      "include": [
+        "declaration",
+        "declarationKind",
+        "declarationScope",
+        "isSpdx",
+        "key",
+        "name",
+        "originalValue",
+        "spdxId",
+        "statement",
+        "url"
+      ],
+      "exclude": [
+        "sourceDeclarations",
+        "sourcePath",
+        "sourceRepoId",
+        "sourceType"
+      ]
+    },
+    "Limitation": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Link": {
+      "include": [
+        "anchorText",
+        "headingOrdinal",
+        "linkType",
+        "ordinal",
+        "pageUrl",
+        "rawTarget",
+        "resolvedUrl"
+      ],
+      "exclude": [
+        "sectionId",
+        "sourceLine"
+      ]
+    },
+    "MLModel": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Measurement": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Method": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ModelVersion": {
+      "include": [
+        "dateReleased",
+        "softwareName",
+        "version"
+      ],
+      "exclude": [
+        "sourcePath",
+        "sourceRepoId",
+        "sourceType",
+        "toolId"
+      ]
+    },
+    "NamedPlace": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Organization": {
+      "include": [
+        "authorOrdinal",
+        "label",
+        "name",
+        "normalizedName",
+        "ror",
+        "url"
+      ],
+      "exclude": [
+        "alignmentCandidateKey",
+        "identifierRegime",
+        "sourceRepoId"
+      ]
+    },
+    "Paper": {
+      "include": [
+        "abstract",
+        "canonicalArtifactId",
+        "citation",
+        "doi",
+        "endPage",
+        "headingCount",
+        "headings",
+        "issue",
+        "journal",
+        "label",
+        "language",
+        "number",
+        "pageCount",
+        "pages",
+        "publisher",
+        "recordType",
+        "referenceStub",
+        "startPage",
+        "tableOfContents",
+        "tableOfContentsEntryCount",
+        "title",
+        "type",
+        "url",
+        "volume",
+        "year"
+      ],
+      "exclude": [
+        "abstractSourceType",
+        "identifierRegime",
+        "sourceDeclarations",
+        "sourceRepoId"
+      ]
+    },
+    "Parameter": {
+      "include": [
+        "calibrationStatus",
+        "label",
+        "range",
+        "value"
+      ],
+      "exclude": []
+    },
+    "Person": {
+      "include": [
+        "affiliation",
+        "authorOrdinal",
+        "authorPosition",
+        "contributions",
+        "contributorType",
+        "displayName",
+        "email",
+        "familyName",
+        "familyNames",
+        "githubId",
+        "givenNames",
+        "hydroshareUserId",
+        "identifiers",
+        "literalName",
+        "login",
+        "name",
+        "nameParticles",
+        "normalizedName",
+        "orcid",
+        "profileUrl",
+        "rawBibtex",
+        "role",
+        "softwareName",
+        "sourceIdentifier",
+        "suffix"
+      ],
+      "exclude": [
+        "alignmentCandidateKey",
+        "identifierRegime",
+        "manifestType",
+        "moduleRoleId",
+        "paperId",
+        "source",
+        "sourcePaperCanonicalKey",
+        "sourceRepoId"
+      ]
+    },
+    "Procedure": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ProcessBasedModel": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "RelatedResearch": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "RepoFile": {
+      "include": [
+        "extension",
+        "fileName",
+        "fileRole",
+        "generatedFromJs",
+        "path",
+        "sourceRepositoryUrl",
+        "sourceUrl"
+      ],
+      "exclude": [
+        "contentAvailable",
+        "downloaded",
+        "fileSha256",
+        "materializedContentSha256",
+        "materializedCorpusPath",
+        "materializedFileSha256",
+        "selectionReason",
+        "sourceHashAvailable",
+        "sourceRepositoryRef"
+      ]
+    },
+    "Repository": {
+      "include": [
+        "archived",
+        "citation",
+        "createdAt",
+        "declaredLicenseMetadata",
+        "defaultBranch",
+        "description",
+        "disabled",
+        "doi",
+        "fileTotalCount",
+        "fork",
+        "forkParent",
+        "fullName",
+        "githubStats",
+        "hasDockerfile",
+        "homepage",
+        "host",
+        "htmlUrl",
+        "label",
+        "language",
+        "name",
+        "originalTargets",
+        "owner",
+        "path",
+        "pushedAt",
+        "referenceStub",
+        "repoId",
+        "role",
+        "topics",
+        "updatedAt",
+        "url",
+        "visibility"
+      ],
+      "exclude": [
+        "archiveFormat",
+        "downloadedFileCount",
+        "identifierRegime",
+        "metricExclusion",
+        "repositoryRef",
+        "selectionReasonHistogram",
+        "sourceDeclarations",
+        "sourceKinds",
+        "sourceRepoId"
+      ]
+    },
+    "RepositoryPurpose": {
+      "include": [
+        "definition",
+        "label"
+      ],
+      "exclude": []
+    },
+    "ResearchGoal": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ResearchProblem": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ResearchQuestion": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ResearchSignificance": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "ResourceType": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "RiverReach": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Section": {
+      "include": [
+        "level",
+        "ordinal",
+        "pageUrl",
+        "parentHeadingOrdinal",
+        "rawText",
+        "text"
+      ],
+      "exclude": [
+        "parentSectionId",
+        "sourceLine"
+      ]
+    },
+    "SpatialCoverage": {
+      "include": [
+        "eastlimit",
+        "northlimit",
+        "projection",
+        "southlimit",
+        "type",
+        "units",
+        "westlimit"
+      ],
+      "exclude": []
+    },
+    "StatisticalModel": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Step": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Subject": {
+      "include": [
+        "label",
+        "normalizedLabel",
+        "preferredLabel",
+        "sourceLabels"
+      ],
+      "exclude": [
+        "sourceDeclarations"
+      ]
+    },
+    "TemporalCoverage": {
+      "include": [
+        "end",
+        "start"
+      ],
+      "exclude": []
+    },
+    "Theme": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "TheoreticalBasis": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Tool": {
+      "include": [
+        "abstract",
+        "canonicalArtifactId",
+        "cffVersion",
+        "dateReleased",
+        "declaredLicense",
+        "declaredLicenseKind",
+        "declaredLicenseSourceValue",
+        "doi",
+        "host",
+        "hydroshareResourceId",
+        "keywords",
+        "label",
+        "launchURL",
+        "manifestType",
+        "name",
+        "referenceStub",
+        "repository",
+        "repositoryCode",
+        "title",
+        "type",
+        "url",
+        "urls",
+        "versionExpression"
+      ],
+      "exclude": [
+        "identifierRegime",
+        "sourceDeclarations",
+        "sourcePath",
+        "sourceRepoId",
+        "sourceType"
+      ]
+    },
+    "ToolConfiguration": {
+      "include": [
+        "descriptor",
+        "launchURL",
+        "requestUrlBase",
+        "requestUrlBaseFile",
+        "toolIconUrl",
+        "toolVersion"
+      ],
+      "exclude": []
+    },
+    "VPU": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Variable": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Venue": {
+      "include": [
+        "name",
+        "normalizedName"
+      ],
+      "exclude": [
+        "sourceDeclarations"
+      ]
+    },
+    "WaterBody": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Watershed": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    },
+    "Workflow": {
+      "include": [
+        "label"
+      ],
+      "exclude": []
+    }
+  }
+}

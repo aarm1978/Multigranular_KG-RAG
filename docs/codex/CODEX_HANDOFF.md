@@ -1,12 +1,12 @@
 # CODEX_HANDOFF.md
 
-## Study 2 Step 17 IN PROGRESS (2026-12-16)
+## Study 2 Step 17 IN PROGRESS — Step 17.1 measured (2026-12-22)
 
-**Next action is independent code review before the researcher-terminal live smoke test.** No paid execution has occurred in Step 17.
+**Next action is researcher review of the revised trajectory and the GraphRAG structural mapping.** The comparison remains open. GraphRAG has textual relationship descriptions and no discrete relation-type field. Do not infer predicates or apply the Multigranular KG file-inventory filter to GraphRAG.
 
-Preserve the accepted local build at `var/study2_step17/inputs/v1/` with 563 artifacts and 1,065 documents (478 GitHub file documents). The [offline workload profiler](../../src/evaluation/step17_workload.py) measures document-local 1,200-token windows with 100-token overlap using `o200k_base`. Use only `documents.jsonl` as input and retain the manifest for attribution.
+GraphRAG 3.3.0 Standard production completed through `finalize_graph` using the [production runner](../../configs/study2_step17/PRODUCTION.md) and the reviewed transition from `acdb083` to `2e8da0e`. The read-only inspection verified all 12 manifest files, the sibling SQLite digest and 145,007 chained events. The checkpoint covers 563 parents, 1,065 documents and 5,977 occurrences (5,965 distinct native IDs). It contains 54,505 entities and 242,317 relationships. All 80 pilot responses and 69,325 production successes reconciled with zero unresolved requests. Preserve native parsing limitations, all pilot evidence, frozen inputs and ignored `var/study2_step17/production/v1/` unchanged. Use an independent copy for later Study 3 continuation.
 
-The [GraphRAG 3.3.0 Standard configuration](../../configs/study2_step17/README.md) targets `graphrag-baseline`. Freeze Study 2 after `finalize_graph`. Study 3 continues from a separate copy without repeating extraction or regenerating graph IDs. Mocked HTTP tests verified request forwarding and the [three-request smoke safeguards](../../src/evaluation/step17_smoke/). Live model and Flex compatibility remain unverified.
+The researcher approved the retrospective [attribute policy 1.1.0](../../configs/study2_step17/step17_attribute_policy_v1_1.json). The [separate revised trajectory](../../results/metrics/step17_1/v1.1.0/trajectory.md) was calculated and verified byte for byte across eight orders and both views. All 370 direct pairs reconciled (291 included, 79 excluded). Order 70 full has 316,028 direct occurrences and 1,666 supplemental labels, ID 4.826422 and RR 1.693369. All acceptance references matched. Historical RR, edge incidence and graph counts were unchanged throughout. See the [methodological decision and reproduction command](../evaluation_decisions.md#step-171-revised-attribute-policy). Keep the original Step 16 series intact.
 
 ## Study 2 Step 16 CLOSED / ACCEPTED (2026-12-16)
 
