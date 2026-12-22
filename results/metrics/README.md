@@ -4,8 +4,9 @@
 
 - [Intrinsic evaluation](study2_intrinsic_evaluation.md) integrates the accepted structural revision with competency questions, extraction, human review, alignment and evidence limits.
 - [Structural trajectory](study2_structural_trajectory.md) reports both views across eight orders, sensitivity, full and pooled consolidation, class breakdowns and provenance.
+- [Fact recoverability](fact_recoverability/README.md) reports eight directed searches, eligible anchors, assertion traceability and evidence limits. See the [aggregate JSON](fact_recoverability/results.json) and [approved protocol](../../docs/study2_step17_2_fact_recoverability_v1.md).
 
-Step 17.1 is accepted. Step 17 remains open for fact recoverability (17.2) and then GraphRAG structural characterization (17.3).
+Step 17.1 is closed. Step 17.2 awaits researcher review before GraphRAG structural characterization (17.3).
 
 ## Reproduction and evidence
 

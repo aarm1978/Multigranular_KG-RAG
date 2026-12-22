@@ -1,7 +1,7 @@
 # Study 2 | Intrinsic evaluation
 
 **RQ2 · Representing relationships within and across scientific artifacts in operational hydrology**\
-Accepted Step 17.1 structural revision · Nonstructural evidence through 16 December 2026
+Accepted Step 17.1 structural revision · Step 16 evidence through 16 December 2026 · Step 17.2 results pending review
 
 The graph connects source-specific assertions through shared referents while preserving which artifact supplied each claim. In [E-21](https://github.com/aarm1978/Multigranular_KG-RAG/blob/6b8d165f4926b774d61cca3084b3c4675497da45/results/metrics/competency_questions/observations.json), a HydroShare resource supplied a gauge and spatial coverage. A paper using the resource supplied the study place. The two dataset records resolved to one referent. The query could therefore recover all three facts while keeping the study place distinct from the dataset’s declared coverage. One dataset satisfied this full pattern.
 
@@ -120,4 +120,12 @@ The [execution record](https://github.com/aarm1978/Multigranular_KG-RAG/blob/6b8
 
 The [structural report](study2_structural_trajectory.md#assembly-and-provenance) links the historical provenance and reconciles the [accepted measurements](step17_1/v1.1.0/trajectory.json) with the snapshot records. Run `python -B -m src.evaluation.study2_structural_report` from the repository root to verify that report. See the [evaluation decisions](../../docs/evaluation_decisions.md#step-171-revised-attribute-policy) and [historical Step 16 synthesis](study2_step16_intrinsic_evaluation.md) for the revision history.
 
-Step 17 remains open. Fact recoverability (17.2) is next, followed by GraphRAG structural characterization (17.3).
+## 6. Fact recoverability · Pending researcher review
+
+The researcher selected [eight patterns](../../docs/study2_step17_2_fact_recoverability_v1.md) after competency assessment and exploratory queries. All eight paths can be expressed in ontology v0.1.9. Six have qualifying tuples in the [offline Order 70 evaluation](fact_recoverability/README.md). Counts describe explicit graph records. The denominators below are anchors entering a branch.
+
+Of 213 papers reporting Methods, 199 report a Finding produced by a reported Method (2,898 tuples). Although 151 papers have both problem-resolution and finding-production branches, only 17 connect them through the same Method (40 combinations involving 19 Methods). This join cannot establish which Finding resolved a particular ResearchProblem. Of 58 papers reporting Hypotheses, 23 reach an owned tester and three reach a Finding through that tester. None of the 14 resulting prefixes extends to a Claim. E-13 allowed independent branches. The graph also has no Repository implementing a Method through C-C16, consistent with E-03.
+
+Of 205 paper referents using a dataset resource or mention, 18 reach a resource (23 logical pairs). Ten generation pairs link nine dataset referents to eight repository referents. Only one generation assertion has exact E-12 confirmation. Ten direct lineage pairs have HydroShare-only evidence. One preserves a version qualifier and nine lack a source predicate. Of 185 documented Tools, 13 reach a curated implementing repository through 94 page–Tool–repository combinations. Another 22 reach only repositories outside the curated roots.
+
+Each counted tuple has a coherent set of assertion locators, including any required identity decisions. The remaining tuples are semantically unreviewed. A zero leaves occurrence in the source corpus undetermined. These observations do not estimate fact recall or QA accuracy. Step 17 remains open for review and subsequent GraphRAG structural characterization.

@@ -1,0 +1,475 @@
+{
+  "competency": {
+    "E-01": {
+      "chainPaths": 2898,
+      "completePapers": 199,
+      "methodPaths": 25806,
+      "reviewedOutcome": "complete"
+    },
+    "E-03": {
+      "chainPaths": 0,
+      "completeRepositories": 0,
+      "implementationPaths": 0,
+      "reviewedOutcome": "empty"
+    },
+    "E-05": {
+      "H": 185,
+      "HminusL": 172,
+      "L": 13,
+      "curatedRoots": 51,
+      "descriptionPaths": 287,
+      "implementationPaths": 121,
+      "inversePaths": 0,
+      "reviewedOutcome": "complete"
+    },
+    "E-06": {
+      "paperDatasetUses": 23,
+      "reviewedOutcome": "partial",
+      "usePaths": 24
+    },
+    "E-10": {
+      "H": 185,
+      "HminusL": 172,
+      "L": 13,
+      "curatedRoots": 51,
+      "descriptionPaths": 287,
+      "implementationPaths": 121,
+      "inversePaths": 0,
+      "reviewedOutcome": "complete"
+    },
+    "E-12": {
+      "generationPaths": 10,
+      "generationSupported": 0,
+      "repositoriesWithGenerationAssertions": 8,
+      "reviewedOutcome": "complete"
+    },
+    "E-13": {
+      "completePapers": 16,
+      "papersSupportingClaims": 124,
+      "papersTestingHypotheses": 23,
+      "reviewedOutcome": "complete",
+      "supportPaths": 261,
+      "testPaths": 56
+    }
+  },
+  "graph": {
+    "edges": 332490,
+    "nodes": 203603
+  },
+  "inputs": {
+    "README.md": "c9db447693d2fb3054680e68f7e1ddb341fe22d6a02f695b14e4bdfc521ac8e9",
+    "manifest.json": "51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3",
+    "observations.json": "8fc5734dde1bb67cae8083107a8df698c45f8c12c2bb9b812aa2450b4c4c896f",
+    "ontology_spec.yaml": "6df101620e6931195b1fe5eb665ff15293f702004ca155c3cdba65d63c2dd2b5",
+    "review_e12_e18.txt": "3ea4af024d66a288a78581253ada0a1fc925eaf7daa7ae69a0c5256e7916c135",
+    "reviewed.json": "1e17762f3b1a2ef8a0d832348506cc8f6d775310bac2f2f856a08841abaa1dd3",
+    "study2_step16_competency_questions.md": "5300cecd8a312860bc7b6eec9bcc71ccd82f9bf1c7c3ebc77e9d7aebfbb7b3df",
+    "study2_step17_2_fact_recoverability_v1.md": "e8c11c34bd133b0d6bff7f517d39baade40d4f08de5d4de939d3a77b5bb9524e"
+  },
+  "inventory": {
+    "consolidatesTo": "D-16",
+    "derivedFrom": "C-D14",
+    "describes": "D-24",
+    "describesTool": "C-DC07",
+    "documentedBy": "D-25",
+    "generatedBy": "D-17",
+    "implementedBy": "D-22",
+    "implementsMethod": "C-C16",
+    "produces": "C-P07",
+    "reports": "C-P05",
+    "resolves": "C-P06",
+    "supports": "C-P09",
+    "testedBy": "C-P08",
+    "usesDataset": "C-P20"
+  },
+  "patterns": {
+    "FR-01": {
+      "anchor": "p",
+      "anchors": {
+        "complete": 199,
+        "curatedComplete": 199,
+        "curatedEntry": 213,
+        "eligible": 213,
+        "fraction": 0.9342723004694836,
+        "incomplete": 14,
+        "independentPopulation": 6792,
+        "missingEntry": 6579,
+        "otherComplete": 0,
+        "otherEntry": 0
+      },
+      "branches": {
+        "methodPaths": 25806,
+        "missingFindingOwnership": 0,
+        "producingPaths": 2898
+      },
+      "limits": "E-01 requires only Method ownership. Here the same paper must also report the Finding.",
+      "logicalTuples": 2898,
+      "physicalTuples": 2898,
+      "representation": "full",
+      "roles": "p m f",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 2898
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 2898,
+        "fullFraction": 1.0,
+        "none": 0,
+        "partial": 0,
+        "unassessed": 0
+      },
+      "tuples": 2898,
+      "witness": "p reports m, p reports f, m produces f"
+    },
+    "FR-02": {
+      "anchor": "p",
+      "anchors": {
+        "complete": 17,
+        "curatedComplete": 17,
+        "curatedEntry": 213,
+        "eligible": 213,
+        "fraction": 0.07981220657276995,
+        "incomplete": 196,
+        "independentPopulation": 6792,
+        "missingEntry": 6579,
+        "otherComplete": 0,
+        "otherEntry": 0
+      },
+      "branches": {
+        "papersWithBothBranches": 151,
+        "producingTuples": 2898,
+        "resolvingTuples": 495,
+        "sharedMethods": 19
+      },
+      "limits": "Both owned branches must share a Method. Combinations cannot establish which finding resolved a problem.",
+      "logicalTuples": 40,
+      "physicalTuples": 40,
+      "representation": "full",
+      "roles": "p q m f",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 40
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 40,
+        "fullFraction": 1.0,
+        "none": 0,
+        "partial": 0,
+        "unassessed": 0
+      },
+      "tuples": 40,
+      "witness": "p reports m, p reports q, p reports f, m resolves q, m produces f"
+    },
+    "FR-03": {
+      "anchor": "p",
+      "anchors": {
+        "complete": 0,
+        "curatedComplete": 0,
+        "curatedEntry": 58,
+        "eligible": 58,
+        "fraction": 0.0,
+        "incomplete": 58,
+        "independentPopulation": 6792,
+        "missingEntry": 6734,
+        "otherComplete": 0,
+        "otherEntry": 0
+      },
+      "branches": {
+        "claimExtensionsBeforeOwnership": 0,
+        "ownedFindingPrefixes": 14,
+        "ownedHypotheses": 153,
+        "ownedTesterPrefixes": 56,
+        "papersWithFinding": 3,
+        "papersWithTester": 23
+      },
+      "limits": "E-13 permits independent branches and Claim supporters. Here one owned tester must produce the supporting Finding. Confirmation is undetermined.",
+      "logicalTuples": 0,
+      "physicalTuples": 0,
+      "representation": "full",
+      "roles": "p h t f c",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 0
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 0,
+        "fullFraction": null,
+        "none": 0,
+        "partial": 0,
+        "reason": "no qualifying tuples",
+        "unassessed": 0
+      },
+      "tuples": 0,
+      "witness": "p reports h, p reports t, p reports f, p reports c, h testedBy t, t produces f, f supports c"
+    },
+    "FR-04": {
+      "anchor": "p",
+      "anchors": {
+        "complete": 18,
+        "curatedComplete": 18,
+        "curatedEntry": 205,
+        "eligible": 205,
+        "fraction": 0.08780487804878048,
+        "incomplete": 187,
+        "independentPopulation": 6779,
+        "missingEntry": 6574,
+        "otherComplete": 0,
+        "otherEntry": 0
+      },
+      "branches": {
+        "curatedResourceTargets": 1,
+        "papersWithMentions": 205,
+        "resourceReferents": 21,
+        "resourceReferentsWithCuratedRoot": 3,
+        "unresolvedMentionPairs": 5644
+      },
+      "limits": "E-06 use only. DatasetMention remains unresolved. Citation cannot substitute for use.",
+      "logicalTuples": 23,
+      "physicalTuples": 24,
+      "representation": "full",
+      "roles": "p d",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 23
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 23,
+        "fullFraction": 1.0,
+        "none": 0,
+        "partial": 0,
+        "unassessed": 0
+      },
+      "tuples": 23,
+      "witness": "p usesDataset d"
+    },
+    "FR-05": {
+      "anchor": "d",
+      "anchors": {
+        "complete": 9,
+        "curatedComplete": 2,
+        "curatedEntry": 2,
+        "eligible": 9,
+        "incomplete": 0,
+        "independentPopulation": 317,
+        "missingEntry": 308,
+        "otherComplete": 7,
+        "otherEntry": 7
+      },
+      "branches": {
+        "curatedRepositoryReferents": 3,
+        "outsideCuratedRoots": 5,
+        "repositories": 8
+      },
+      "limits": "E-12 counts stored generation assertions. Only explicit generation metadata or an exact reviewed witness confirms generation. Execution remains unverified.",
+      "logicalTuples": 10,
+      "physicalTuples": 10,
+      "representation": "full",
+      "roles": "d r",
+      "semantics": {
+        "confirmed": 1,
+        "inconclusive": 0,
+        "unreviewed": 9
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 10,
+        "fullFraction": 1.0,
+        "none": 0,
+        "partial": 0,
+        "unassessed": 0
+      },
+      "tuples": 10,
+      "witness": "d generatedBy r"
+    },
+    "FR-06": {
+      "anchor": "d",
+      "anchors": {
+        "complete": 8,
+        "curatedComplete": 8,
+        "curatedEntry": 8,
+        "eligible": 8,
+        "incomplete": 0,
+        "independentPopulation": 317,
+        "missingEntry": 309,
+        "otherComplete": 0,
+        "otherEntry": 0
+      },
+      "branches": {
+        "crossFamilyEvidence": 0,
+        "derivation": 0,
+        "format": 0,
+        "hydroshareOnly": 10,
+        "multipleQualifiers": 0,
+        "other": 0,
+        "revision": 0,
+        "sameReferentExcluded": 0,
+        "unknownFamily": 0,
+        "unspecified": 9,
+        "version": 1
+      },
+      "limits": "Direct distinct datasets only. Qualifiers can overlap. D-27 isVersionOf applies to computational models. C-D14 has no separate versionedFrom predicate.",
+      "logicalTuples": 10,
+      "physicalTuples": 10,
+      "representation": "full",
+      "roles": "d b",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 10
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 10,
+        "fullFraction": 1.0,
+        "none": 0,
+        "partial": 0,
+        "unassessed": 0
+      },
+      "tuples": 10,
+      "witness": "d derivedFrom b"
+    },
+    "FR-07": {
+      "anchor": "u",
+      "anchors": {
+        "complete": 13,
+        "curatedComplete": 0,
+        "curatedEntry": 0,
+        "eligible": 185,
+        "fraction": 0.07027027027027027,
+        "incomplete": 172,
+        "independentPopulation": 2488,
+        "missingEntry": 2303,
+        "otherComplete": 13,
+        "otherEntry": 185
+      },
+      "branches": {
+        "alignmentOnlyTuples": 94,
+        "curatedRoots": 51,
+        "exactJoinTuples": 0,
+        "externalOnlyTools": 22,
+        "externalTuples": 103,
+        "physicalJoinCombinations": 94,
+        "toolsWithoutImplementation": 150
+      },
+      "limits": "E-05/E-10 require a documented Tool with implementation at a curated GitHub root. External links cannot establish curated implementation.",
+      "logicalTuples": 94,
+      "outsideCuratedRoots": {
+        "physicalTuples": 107,
+        "semantics": {
+          "confirmed": 0,
+          "inconclusive": 0,
+          "unreviewed": 103
+        },
+        "traceability": {
+          "full": 103,
+          "fullFraction": 1.0,
+          "none": 0,
+          "partial": 0,
+          "unassessed": 0
+        },
+        "tuples": 103
+      },
+      "physicalTuples": 94,
+      "representation": "full",
+      "roles": "w u r",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 94
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 94,
+        "fullFraction": 1.0,
+        "none": 0,
+        "partial": 0,
+        "unassessed": 0
+      },
+      "tuples": 94,
+      "witness": "w describesTool u, u implementedBy r"
+    },
+    "FR-08": {
+      "anchor": "p",
+      "anchors": {
+        "complete": 0,
+        "curatedComplete": 0,
+        "curatedEntry": 213,
+        "eligible": 213,
+        "fraction": 0.0,
+        "incomplete": 213,
+        "independentPopulation": 6792,
+        "missingEntry": 6579,
+        "otherComplete": 0,
+        "otherEntry": 0
+      },
+      "branches": {
+        "alignmentOnlyTuples": 0,
+        "connectedRepositories": 0,
+        "exactJoinTuples": 0,
+        "implementedMethods": 0,
+        "implementingRepositories": 0,
+        "reportedMethods": 25806,
+        "sharedMethods": 0
+      },
+      "limits": "E-03 requires the identical Method. Tool implementation cannot substitute for a repository implementing that Method.",
+      "logicalTuples": 0,
+      "physicalTuples": 0,
+      "representation": "full",
+      "roles": "p m r",
+      "semantics": {
+        "confirmed": 0,
+        "inconclusive": 0,
+        "unreviewed": 0
+      },
+      "status": "executed",
+      "traceability": {
+        "full": 0,
+        "fullFraction": null,
+        "none": 0,
+        "partial": 0,
+        "reason": "no qualifying tuples",
+        "unassessed": 0
+      },
+      "tuples": 0,
+      "witness": "p reports m, r implementsMethod m"
+    }
+  },
+  "qualifiers": {
+    "generation": "partial",
+    "physicalSoftwareAbsence": "unsupported",
+    "sourcePredicate": "partial"
+  },
+  "roles": {
+    "b": "DatasetResource",
+    "c": "Claim",
+    "d": "DatasetResource",
+    "e": "Experiment",
+    "f": "Finding",
+    "h": "Hypothesis",
+    "m": "Method",
+    "p": "Paper",
+    "q": "ResearchProblem",
+    "r": "Repository",
+    "t": "Method",
+    "u": "Tool",
+    "w": "DocumentationPage",
+    "x": "DatasetMention"
+  },
+  "snapshot": "f246e3a5ff8cf0652b8e70ac09210da9ba1bf58181f58b9513d1ffd0b934704b",
+  "sourceOccurrence": "undetermined outside exact reviewed evidence",
+  "sourcePredicates": {
+    "dcterms:isFormatOf": "format",
+    "dcterms:isVersionOf": "version",
+    "prov:wasDerivedFrom": "derivation",
+    "prov:wasRevisionOf": "revision"
+  },
+  "version": "17.2/1"
+}
