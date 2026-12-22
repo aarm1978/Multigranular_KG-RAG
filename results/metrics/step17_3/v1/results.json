@@ -1,0 +1,85 @@
+{
+  "coverage": {
+    "distinct_ids": 5965,
+    "documents": 1065,
+    "occurrences": 5977,
+    "parents": 563,
+    "parentsByFamily": {
+      "ciroh_hub": 242,
+      "github": 51,
+      "hydroshare": 42,
+      "publications": 228
+    }
+  },
+  "graphRAG": {
+    "averageIncidentEdgesPerNode": 8.891551,
+    "averageInformativeAttributesPerNode": 2.0,
+    "edges": 242317,
+    "informationDensity": 10.891551,
+    "integrity": {
+      "aggregatedEntityRows": 54593,
+      "isolatedNodes": 3026,
+      "orphanRelationshipsRemoved": 4412,
+      "reciprocalEndpointPairs": 5466,
+      "relationshipsBeforeFiltering": 246729,
+      "selfLoops": 0
+    },
+    "nodes": 54505,
+    "relationalRichness": null,
+    "relationalRichnessReason": "no_discrete_native_relationship_types",
+    "totalIncidentEdgeOccurrences": 484634,
+    "totalInformativeAttributes": 109010
+  },
+  "order70Full": {
+    "averageIncidentEdgesPerNode": 3.266062,
+    "averageInformativeAttributesPerNode": 1.56036,
+    "edges": 332490,
+    "informationDensity": 4.826422,
+    "nodes": 203603,
+    "relationalRichness": 1.693369,
+    "totalIncidentEdgeOccurrences": 664980,
+    "totalInformativeAttributes": 317694
+  },
+  "provenance": {
+    "checkpointFiles": {
+      "execution.json": "cc74bbf5773e91d9a13de9f53480e4f6a1cfec0ce2c26363730d04f3830af34d",
+      "graph/documents.parquet": "541a6e5efa5309a593b48a4056f49254f5a783461fe4df792a9d28f40307be5e",
+      "graph/entities.parquet": "2d8cdb1c45d8d054af586c4850275658012d1f068c5e53a685e332cf8048b752",
+      "graph/relationships.parquet": "44ec8d584e9d40b376560b7f2e76834cfbc6e4b725d6c7e1920237e5b9bac741",
+      "graph/text_units.parquet": "50a03b62c6513f20806f211643616ecb82440634e65ce098e9749ce37e3c5a73",
+      "occurrences.json": "58c7cace46d115818c31ed17d2511fc1c4cbf3ff51cc4e170bdd2aeae06e9c8f",
+      "orphan_diagnostic.json": "d04e45e7e548949faddceebc03dbae68a3b7b5262b00e3635df0cbfacbc39bf1",
+      "population.json": "54a1320a2f7c9a9c880ef8dc444b3cdaa43b5a72d35a094f945a7b477f57bd5c",
+      "provenance.json": "699268e063d773ebec3d3972f1841a5cf70ab68550267a6161c97584a020fce4",
+      "result.json": "d81765b68fe25068c992dc537d4e7cd9afbf1b715e41bb16a6493d78fad8ab20",
+      "selection.json": "f871be37f4479a0abb38b684c3a1fea1867da40d3971e04032a33031c689fa75",
+      "session.json": "754fa27410b0233c3fb3996864140c572b9f9dad2be26af6fc99580406e18730"
+    },
+    "evaluatorSha256": "bc5b09075e2424f96bdec74d32026d67755e1e29f88b2d7b6c60708d1dd864e3",
+    "graphRAGVersion": "3.3.0",
+    "implementationSha256": "d98bfa459a21488c817e067d81ef6aea4ea33e1ee9150e61ac466b308f709063",
+    "inputFiles": {
+      "documents.jsonl": "7b8a9ab2b5bf56292c7fcee42d8e23b18a81372ffcd3f5603a5861eec7b5189a",
+      "manifest.jsonl": "eaf750ff6072a9b39c6069224034b25b8f7f88d273357dfe549cb8f2ceab7e01"
+    },
+    "manifestSha256": "3a28792c936e8c7831a8be0fad396852b7b062afc2a50a1131a6d5dff32b1404",
+    "order70SnapshotSha256": "f246e3a5ff8cf0652b8e70ac09210da9ba1bf58181f58b9513d1ffd0b934704b",
+    "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+    "policyVersion": "1.1.0",
+    "stateSha256": "eda63e0abbae1f08062f4e6c43fe77c69120a15eccefc0ce53a31ef8740178a7",
+    "trajectorySha256": "bc77b88e309ccb8eeb272ca5d86a23737ba6696f92263cb385f6db8bb5ebf55d",
+    "workflow": "finalize_graph"
+  },
+  "rules": {
+    "endpointKey": "exact title",
+    "graphRAGAttributes": [
+      "title",
+      "description"
+    ],
+    "incidence": "both endpoints, self-loop once",
+    "nodeKey": "id",
+    "rounding": "six decimals after division"
+  },
+  "scope": "final full graphs",
+  "version": "17.3/1"
+}

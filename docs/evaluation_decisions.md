@@ -2,7 +2,7 @@
 
 **Multi-Granular Knowledge Graph for Heterogeneous CIROH Artifacts — Intrinsic Evaluation Strategy**
 
-**Current reporting authorities.** The researcher accepted the Step 17.1 measurements under policy 1.1.0. Use the [structural trajectory](../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md). The [metrics index](../results/metrics/README.md) separates these reports from historical evidence. [Step 17.2 fact recoverability](../results/metrics/fact_recoverability/README.md) is closed and accepted. Step 17 remains open with Step 17.3 GraphRAG structural characterization next.
+**Current reporting authorities.** The researcher accepted the Step 17.1 measurements under policy 1.1.0. Use the [structural trajectory](../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md). The [metrics index](../results/metrics/README.md) separates these reports from historical evidence. [Step 17.2 fact recoverability](../results/metrics/fact_recoverability/README.md) is closed and accepted. The [Step 17.3 characterization](../results/metrics/step17_3/v1/README.md) awaits independent researcher review. Step 17 and Study 2 remain open.
 
 **Purpose.** This document records the evaluation design for Study 2: which metrics are
 computed, at which points in KG construction, and how structural comparison against
@@ -229,7 +229,7 @@ It is one leg of the argument, not the whole.
 
 The definitions below document the original Step 16 policy. The
 [Step 17.1 refinement](#step-171-revised-attribute-policy) governs the separate
-retrospective Multigranular KG trajectory.
+retrospective Multigranular KG trajectory. The scoped [Step 17.3 decision](#5-external-comparison-vs-microsoft-graphrag) governs the final comparison, including field selection and the availability of relational richness.
 
 Inspired by the Measure of Information in Nodes and Edges (MINE) benchmark (proposal ref
 [97]). `[CITE-NEEDED: confirm MINE citation [97] resolves to the correct reference in
@@ -414,43 +414,44 @@ lab OpenAI-credit item).
 
 ## 5. External comparison vs. Microsoft GraphRAG
 
-**Step 17 status.** GraphRAG 3.3.0 Standard production completed through
-`finalize_graph` on the four-family corpus. The native relationship table has
-descriptions and no discrete predicate field. The Step 17.1 policy covers the
-Multigranular KG only. Before comparing graphs, approve a compatible interpretation
-of GraphRAG attributes and decide how to handle the absence of typed relations.
-No predicates have been inferred from descriptions.
+**Step 17.3 · Researcher-approved scope, measurement pending independent review.**
+Compare the frozen Microsoft GraphRAG 3.3.0 Standard graph through `finalize_graph`
+with the [Order 70 full record](../results/metrics/step17_1/v1.1.0/trajectory.json)
+under policy 1.1.0. Both populations cover all four artifact families. This decision
+supersedes the earlier expectation of identical field exclusions and two numerical
+cross-graph measures. The internal trajectory, its file-inventory sensitivity view
+and consolidation results remain unchanged. Apply no file-inventory filter to GraphRAG.
 
-**Current authority:** GraphRAG is a structural-only comparator under the amendment. It is
-not a human-reference, semantic-correctness, or model-robustness baseline. The earlier
-paired per-model design is superseded.
+**Native representation.** Each finalized entity is one node keyed by `id`.
+Resolve source and target by exact entity title, retaining every relationship row
+and every isolated entity. Count parallel and reciprocal rows independently. Count
+a self-loop once at its node. Preserve native aggregation, parser limitations and
+orphan filtering. No repair or relationship reclassification is part of measurement.
 
-**What is compared.** The two schema-agnostic metrics only (information density, relational
-richness), on the **final assembled** ontology-guided KG vs. GraphRAG's KG, both over the
-**complete corpus** (all four artifact types). *Decision (argued):* comparing partial
-trajectory points against GraphRAG would be invalid — only same-corpus KGs are comparable,
-so the comparison is at the final state only.
+**Information Density.** Use the same nonempty-value rule, incidence convention and
+six-decimal rounding as Step 17.1. In GraphRAG only `title` and `description`
+can each contribute one property occurrence per node. Title carries descriptive
+content even though endpoints use it for lookup. Entity `type` supplies classification.
+Exclude internal and display IDs, text-unit links, frequency, degree, all other
+administrative or derived fields and all relationship attributes. Sum informative
+occurrences and incident edge occurrences before dividing by all nodes. Round each
+mean independently. Use Order 70’s approved class-specific properties and label
+supplement without reinterpreting them through the GraphRAG schema.
 
-**Formal comparison and supporting sensitivity view.** The formal schema-agnostic
-comparison is GraphRAG `full` versus Multigranular KG `full`, using the same
-administrative/identifier attribute exclusions and metric-counting rules. The
-Multigranular KG `file_inventory_excluded` result is a supporting granularity sensitivity
-analysis, and GraphRAG `full` may be shown alongside it as contextual reference. This does
-not constitute a symmetrically filtered comparison. The file-inventory filter must not be
-claimed or applied symmetrically across the two schemas unless a common cross-schema
-file-inventory identification protocol is defined and frozen before evaluating the
-baseline. The external comparison remains limited to information density and relational
-richness. Consolidation remains an internal pipeline metric, although it is calculated in
-both Multigranular KG variants for consistency.
+**Relational Richness.** The native relationship table supplies free-text descriptions
+and no discrete relationship-type field. Record GraphRAG RR as JSON `null` with
+reason `no_discrete_native_relationship_types` and display “N/A — no discrete native relationship types”.
+Neither a generic label nor a predicate inferred from prose is admissible. No proxy
+or numerical RR comparison is defined. Retain the accepted Multigranular KG RR
+independently.
 
-### Table skeleton — schema-agnostic comparison (Purpose 2)
-
-| Evaluation state | Information density — GraphRAG KG | Information density — Multi-granular KG | Relational richness — GraphRAG KG | Relational richness — Multi-granular KG |
-|---|---|---|---|---|
-| final assembled same-corpus graphs | | | | |
-
-*Reading:* “Multi-granular KG” is the final assembled KG. The comparison supports only
-structural interpretation. See the [production configuration](../configs/study2_step17/PRODUCTION.md).
+The [versioned report](../results/metrics/step17_3/v1/README.md) and
+[aggregate record](../results/metrics/step17_3/v1/results.json) describe these
+final graph populations only. Node granularity, classification, relationship
+multiplicity and attribute modeling affect density. Shared input scope does not
+guarantee the same represented facts or contributions from every source. The
+comparison cannot establish semantic superiority, extraction accuracy, retrieval
+performance or QA effectiveness. Manuscript inclusion remains undecided.
 
 ---
 
@@ -533,8 +534,7 @@ missed-reference statistics. No new N=6 quantitative metric is defined here.
 - `[CITE-NEEDED]` items above: MINE [97] verification; GraphRAG reference; and IE-metrics
   references appropriate to the amended architecture.
 - GraphRAG 3.3.0 Standard and full corpus coverage were verified at Step 17 (§5).
-- Retain the historical attribute policy (§2.1) and approve a common interpretation
-  of informative properties for the external comparison after Step 17.1.
+- Retain the historical attribute policy (§2.1) and use the scoped §5 mapping for Step 17.3.
 - Preserve the frozen Multigranular KG file-inventory class policy and endpoint-derived
   edge filtering as a supporting sensitivity analysis; do not claim symmetric GraphRAG
   filtering without a pre-defined common cross-schema identification protocol.

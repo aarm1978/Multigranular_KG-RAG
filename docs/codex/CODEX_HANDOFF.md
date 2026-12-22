@@ -1,8 +1,10 @@
 # CODEX_HANDOFF.md
 
-## Study 2 Step 17 IN PROGRESS — Step 17.2 CLOSED and ACCEPTED
+## Study 2 Step 17 IN PROGRESS — Step 17.3 pending independent review
 
-**Next action is Step 17.3 GraphRAG structural characterization.** Steps 17.1 and 17.2 are closed. The [fact recoverability report](../../results/metrics/fact_recoverability/README.md) preserves all eight structural outcomes and separates the [approved documentary counts](../../results/metrics/fact_recoverability/documentary.json) for 43 logical pairs. The retrospective review leaves the original E-12 decision intact. All seven flagged locators matched the stored line numbers under newline counting.
+**Next action is independent researcher review of the [Step 17.3 comparison](../../results/metrics/step17_3/v1/README.md).** Both Step 17 and Study 2 remain open. The [approved mapping](../evaluation_decisions.md#5-external-comparison-vs-microsoft-graphrag) gives GraphRAG ID 10.891551 and Order 70 full ID 4.826422. Native GraphRAG RR is unavailable. Order 70 RR remains 1.693369. The sealed checkpoint, input bindings, graph counts and supplied reconciliation references matched. From the repository root in `graphrag-baseline`, verify both aggregate files with `python -B -m src.evaluation.step17_graphrag_structure`. Keep the production checkpoint and sibling state file unchanged.
+
+Steps 17.1 and 17.2 are closed and accepted. The [fact recoverability report](../../results/metrics/fact_recoverability/README.md) preserves all eight structural outcomes and separates the [approved documentary counts](../../results/metrics/fact_recoverability/documentary.json) for 43 logical pairs. The retrospective review leaves the original E-12 decision intact. All seven flagged locators matched the stored line numbers under newline counting.
 
 Preserve the private approval file, original readback, frozen inputs and ignored Step 17.2 witness and review bundles. See the [reconciliation and verification instructions](../evaluation_decisions.md#step-172-documentary-review).
 
