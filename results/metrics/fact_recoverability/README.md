@@ -1,12 +1,12 @@
 # Study 2 · Fact recoverability
 
-Step 17.2 v1 · Executed offline, pending researcher review. The researcher selected these patterns after competency assessment and exploratory queries. The full Order 70 graph contains 203,603 nodes and 332,490 directed edges.
+Step 17.2 · CLOSED and ACCEPTED. Step 17 remains open. The researcher selected these patterns after competency assessment and exploratory queries. The full Order 70 graph contains 203,603 nodes and 332,490 directed edges.
 
 ## Directed searches and documentary support
 
 All eight directed patterns have full structural support in ontology v0.1.9. The first column of counts gives physical role tuples before logical grouping. Paper discourse stays local in FR-01–03 and FR-08. FR-04–07 use shared IDs or direct D-16 memberships at the same granularity. Each eligible anchor counts once if any tuple qualifies.
 
-| Pattern | Roles | Physical | Counted | Anchor | Complete / eligible | Incomplete | Conditional | Full / partial / no trace | Full trace rate | Confirmed / unreviewed |
+| Pattern | Roles | Physical | Counted | Anchor | Complete / eligible | Incomplete | Conditional | Full / partial / no trace | Full trace rate | Original confirmed / unreviewed |
 |---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
 | FR-01 | p m f | 2,898 | 2,898 | p | 199 / 213 | 14 | 93.43% | 2898 / 0 / 0 | 100.00% | 0 / 2898 |
 | FR-02 | p q m f | 40 | 40 | p | 17 / 213 | 196 | 7.98% | 40 / 0 / 0 | 100.00% | 0 / 40 |
@@ -19,7 +19,36 @@ All eight directed patterns have full structural support in ontology v0.1.9. The
 
 Roles in tuple order use p = Paper, m = Method, f = Finding, q = ResearchProblem, h = Hypothesis, t = Method, c = Claim, d = DatasetResource, b = DatasetResource, r = Repository, w = DocumentationPage, u = Tool, x = DatasetMention, e = Experiment. The tester t can also be an Experiment. Entry requires a reported Method (01, 02, 08), a reported Hypothesis (03), a dataset use including mentions (04), generation (05), lineage (06) or documented Tool (07). d and b must be distinct referents.
 
-FR-05 and FR-06 have counts only for graph coverage because entry implies a complete edge. Empty tuple sets have no evidence denominator. Traceability requires one coherent set of located assertions including ownership and any membership decision. A pointer does not confirm meaning. There are no unassessed traceability cases or inconclusive semantic reviews in these results.
+FR-05 and FR-06 have counts only for graph coverage because entry implies a complete edge. Empty tuple sets have no evidence denominator. Traceability requires one coherent set of located assertions including ownership and any membership decision. A pointer does not confirm meaning. The final column preserves the semantic review status at the original offline evaluation, before the complementary review below.
+
+## Retrospective documentary review
+
+The researcher classified all 43 logical pairs in FR-04–06 after the structural searches. Each pair contributes once, including the FR-04 pair with two physical paths. These complementary interpretations leave the eight searches, locator assessments and original E-12 disposition unchanged.
+
+| Pattern | Approved interpretation | Logical pairs |
+|---|---|---:|
+| FR-04 | Availability | 8 |
+| FR-04 | Contextual support | 3 |
+| FR-04 | Product or mixed deposit | 3 |
+| FR-04 | Software or model | 2 |
+| FR-04 | Specific use | 7 |
+| FR-05 | Attributed product | 4 |
+| FR-05 | Collection | 1 |
+| FR-05 | Documented stage | 2 |
+| FR-05 | Generation workflow | 3 |
+| FR-06 | Area selection | 1 |
+| FR-06 | Documented derivation | 8 |
+| FR-06 | Explicit version | 1 |
+
+**FR-04.** Specific use requires an explicit role for the particular dataset or an identified component in the study. Contextual support is separate. Availability, a product or mixed deposit, and a software or model reference do not by themselves establish study use. Neither a list nor a citation suffices.
+
+**FR-05.** The review separates attribution of the product from managing a generation workflow, documenting a stage and collecting data. It does not verify an execution. The single earlier E-12 decision remains limited to its exact assertion.
+
+**FR-06.** Documented derivation links an input to a transformation or identifiable product. Area selection and explicit versioning remain separate. The review supplies no missing RDF predicates.
+
+**Locator exceptions.** Seven flags across five FR-04 pairs concern five availability assertions and two companion citations. The exporter’s range check used Python `splitlines()`, which also breaks on form feed or U+001C in these documents. Every quotation occurred exactly once. Counting newline characters gave the same start and end lines as recorded in all seven cases. The original flags and locators remain intact.
+
+See the [documentary aggregate](documentary.json) and [methodology](../../../docs/evaluation_decisions.md#step-172-documentary-review). The categories describe evidence boundaries and carry no performance score.
 
 ## Branches and limits
 
@@ -57,7 +86,7 @@ Alignment only tuples 0, connected repositories 0, exact join tuples 0, implemen
 
 FR-03 reaches 14 owned Finding prefixes and 0 extensions to Claim before checking Claim ownership. E-13 permits separate test and support paths in the same paper. FR-08 has 0 Repository → implementsMethod → Method paths. A zero establishes only that this directed search returned no tuple. Source occurrence remains undetermined outside exact reviewed evidence. No recall, accuracy, extraction failure or ontology failure follows.
 
-FR-05 has partial structured support for the generation qualifier. Only [E-12 case 05](../competency_questions/README.md) confirms a generation assertion. The other stored assertions remain unreviewed. FR-06 has partial qualifier support through assertion attributes. Only an explicit dcterms:isVersionOf identifies a version here. HydroShare-only pairs number 10. Pairs supported across families number 0.
+FR-05 has partial structured support for the generation qualifier. At Step 16, only [E-12 case 05](../competency_questions/README.md) confirmed a generation assertion. The later classifications describe all ten pairs. FR-06 has partial qualifier support through assertion attributes. Only an explicit dcterms:isVersionOf identifies a version here. HydroShare-only pairs number 10. Pairs supported across families number 0.
 
 FR-07 also allows `w describes u` or `u documentedBy w` in place of `w describesTool u`. Alignment-only combinations require D-16 to join Tool occurrences. External results are separate. Physical absence of software is unsupported.
 
@@ -67,7 +96,9 @@ The [aggregate JSON](results.json) records each entry population, missing entrie
 
 Inventory IDs · C-P05 reports, C-P06 resolves, C-P07 produces, C-P08 testedBy, C-P09 supports, C-P20 usesDataset, D-17 generatedBy, C-D14 derivedFrom, C-DC07 describesTool, D-24 describes, D-25 documentedBy, D-22 implementedBy, C-C16 implementsMethod, D-16 consolidatesTo.
 
-From the repository root in `multigranular-kg`, run `python -B -m src.evaluation.step17_facts` with the frozen assembly and original private readback available. Each run verifies both published files and creates a fresh ignored review directory. Use `--preview` to create local outputs only. See the [approved protocol](../../../docs/study2_step17_2_fact_recoverability_v1.md).
+From the repository root in `multigranular-kg`, run `python -B -m src.evaluation.step17_facts` with the frozen assembly and original private readback available. This verifies the original measurements and current rendering and creates a fresh ignored witness directory. Its `--preview` option writes only local outputs.
+
+To verify the classification aggregate and rendered report, run `python -B -m src.evaluation.step17_documentary_review APPROVAL_JSON`, replacing the argument with the original private file path. Add `--write` to regenerate only documentary.json and this report. See the [approved protocol](../../../docs/study2_step17_2_fact_recoverability_v1.md).
 
 Input SHA-256 digests
 

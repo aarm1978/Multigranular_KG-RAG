@@ -1,0 +1,59 @@
+{
+  "bindings": {
+    "approval": "55b7067129a95ee1f39ab97af3b97fb4f4f6456e6c212724821ef97ed339d0f5",
+    "assembly": "51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3",
+    "export": "f9ce34267858271f2495f797cc58719497f9eac5167548a5e9c45640f1345dd5",
+    "priorWitnesses": "8d3b7c86f7699a6a468b7d23f12c71562b5e81d01d53d04354baad484979e5be",
+    "readback": "3ea4af024d66a288a78581253ada0a1fc925eaf7daa7ae69a0c5256e7916c135",
+    "snapshot": "f246e3a5ff8cf0652b8e70ac09210da9ba1bf58181f58b9513d1ffd0b934704b",
+    "structuralResults": "fcbd742c9cc87a2303e4cd733d7015cb223096b415ac53f005fa2f655b45ec86"
+  },
+  "counts": {
+    "FR-04": {
+      "Availability": 8,
+      "Contextual support": 3,
+      "Product or mixed deposit": 3,
+      "Software or model": 2,
+      "Specific use": 7
+    },
+    "FR-05": {
+      "Attributed product": 4,
+      "Collection": 1,
+      "Documented stage": 2,
+      "Generation workflow": 3
+    },
+    "FR-06": {
+      "Area selection": 1,
+      "Documented derivation": 8,
+      "Explicit version": 1
+    }
+  },
+  "locatorExceptions": {
+    "affectedPairs": 5,
+    "byRelation": {
+      "referencesDataset": 2,
+      "usesDataset": 5
+    },
+    "matchingLineRanges": 7
+  },
+  "reconciliation": {
+    "distinctMemberships": 8,
+    "logical": {
+      "FR-04": 23,
+      "FR-05": 10,
+      "FR-06": 10
+    },
+    "physical": {
+      "FR-04": 24,
+      "FR-05": 10,
+      "FR-06": 10
+    },
+    "rawSupportCount": 61,
+    "relatedCitations": 9,
+    "storedRangeExceptions": 7
+  },
+  "scope": "Retrospective complementary interpretation of FR-04, FR-05 and FR-06",
+  "status": "researcher approved",
+  "unit": "distinct logical pair",
+  "version": "17.2/documentary/1"
+}

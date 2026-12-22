@@ -1,10 +1,12 @@
 # CODEX_HANDOFF.md
 
-## Study 2 Step 17 IN PROGRESS — Step 17.2 pending review
+## Study 2 Step 17 IN PROGRESS — Step 17.2 CLOSED and ACCEPTED
 
-**Next action is researcher review of Step 17.2 fact recoverability.** Step 17.1 is closed. The [protocol](../study2_step17_2_fact_recoverability_v1.md) and [offline results](../../results/metrics/fact_recoverability/README.md) cover eight patterns. Six have matches. FR-03 stops at Finding and FR-08 lacks the repository implementation branch. Verify from the repository root with `python -B -m src.evaluation.step17_facts` in `multigranular-kg`. Preserve the private readback and ignored `var/study2_step17/fact_recoverability/` review bundles.
+**Next action is Step 17.3 GraphRAG structural characterization.** Steps 17.1 and 17.2 are closed. The [fact recoverability report](../../results/metrics/fact_recoverability/README.md) preserves all eight structural outcomes and separates the [approved documentary counts](../../results/metrics/fact_recoverability/documentary.json) for 43 logical pairs. The retrospective review leaves the original E-12 decision intact. All seven flagged locators matched the stored line numbers under newline counting.
 
-Step 17.3 GraphRAG structural characterization follows review. The comparison remains open. GraphRAG has textual relationship descriptions and no discrete relation-type field. Do not infer predicates or apply the Multigranular KG file-inventory filter to GraphRAG.
+Preserve the private approval file, original readback, frozen inputs and ignored Step 17.2 witness and review bundles. See the [reconciliation and verification instructions](../evaluation_decisions.md#step-172-documentary-review).
+
+The comparison remains open. GraphRAG has textual relationship descriptions and no discrete relation-type field. Do not infer predicates or apply the Multigranular KG file-inventory filter to GraphRAG.
 
 Use the current [structural trajectory](../../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../../results/metrics/study2_intrinsic_evaluation.md). The researcher accepted the revised measurements at `1743f207`. The current report reconciles full CR 0.968468 and pooled CR 0.475994 from historical class counts. Order 70 file-inventory exclusion changes ID by −0.140389 (−2.909%). Verify with `python -B -m src.evaluation.study2_structural_report` using tracked aggregates only.
 

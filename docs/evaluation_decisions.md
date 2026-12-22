@@ -2,7 +2,7 @@
 
 **Multi-Granular Knowledge Graph for Heterogeneous CIROH Artifacts — Intrinsic Evaluation Strategy**
 
-**Current reporting authorities.** The researcher accepted the Step 17.1 measurements under policy 1.1.0. Use the [structural trajectory](../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md). The [metrics index](../results/metrics/README.md) separates these reports from historical evidence. Step 17 remains open for Step 17.2 fact recoverability followed by Step 17.3 GraphRAG structural characterization.
+**Current reporting authorities.** The researcher accepted the Step 17.1 measurements under policy 1.1.0. Use the [structural trajectory](../results/metrics/study2_structural_trajectory.md) and [integrated intrinsic evaluation](../results/metrics/study2_intrinsic_evaluation.md). The [metrics index](../results/metrics/README.md) separates these reports from historical evidence. [Step 17.2 fact recoverability](../results/metrics/fact_recoverability/README.md) is closed and accepted. Step 17 remains open with Step 17.3 GraphRAG structural characterization next.
 
 **Purpose.** This document records the evaluation design for Study 2: which metrics are
 computed, at which points in KG construction, and how structural comparison against
@@ -619,3 +619,17 @@ after checking all source digests, view partitions, counts, incidences, relation
 richness and the pair union. The [JSON report](../results/metrics/step17_1/v1.1.0/trajectory.json)
 records source and policy hashes for each view, historical record hashes by order
 and the reused evaluator digest.
+
+## Step 17.2 documentary review
+
+**CLOSED and ACCEPTED.** The researcher selected the [eight recovery patterns](study2_step17_2_fact_recoverability_v1.md) after competency assessment and exploratory queries. The complementary documentary review took place after the structural evaluation. The researcher approved all 43 classifications in the private input. Its original proposal label remains part of the historical file. No reviewed disposition was assigned by a text rule.
+
+Keep three observations separate. A directed graph search yields structural tuples. A coherent set of assertion and identity locators establishes traceability. Documentary review interprets the evidence available for an individual pair. The original [eight-pattern record](../results/metrics/fact_recoverability/results.json) retains the review status at execution. The [documentary summary](../results/metrics/fact_recoverability/documentary.json) counts each logical pair once, preserving alternatives, companion citations and identity decisions as evidence. There is no combined score, precision, recall or accuracy estimate.
+
+- **FR-04** requires a role in the study for the specific data or an identified component to count as specific use. Contextual support, availability, a product or mixed deposit, and software or a model are separate dispositions. Listing, depositing or citing a resource alone cannot establish that role.
+- **FR-05** separates attribution of a product, management of a generation workflow, a documented stage and collection. These describe what sources attribute. Execution remains unverified. The original E-12 decision concerns one exact assertion and retains that scope.
+- **FR-06** requires a documented link from an input to a transformation or identifiable product for derivation. Explicit version and area selection are separate categories. The eight documentary derivations supply no additional RDF qualifiers. Only one assertion carries an explicit version predicate.
+
+Seven assertion flags across five FR-04 pairs arose from how the exporter split lines. Five availability declarations and two reference-list citations failed its range containment check with Python `splitlines()`, which also splits at form feed and U+001C. In each pinned Markdown document the corresponding literal occurred exactly once. Counting newline characters reproduced both recorded line numbers for all seven. The stored ranges contained the quotations under newline splitting. Retain both observations without relocating evidence or changing the historical flags.
+
+From the repository root in `multigranular-kg`, run `python -B -m src.evaluation.step17_documentary_review APPROVAL_JSON` with the original private file path. The verifier needs the original private witness run, documentary export, E-12 readback, frozen Assembly, inventories and referenced Markdown. It checks byte digests, ordered roles, directed assertions, citations, memberships and all support records before aggregating. Add `--write` to regenerate the documentary JSON and current fact report only. The tracked digest identifies the approved input without disclosing case identities, text or rationales.
