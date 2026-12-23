@@ -1,4 +1,4 @@
-"""Private, resumable Step 13 recovery. Only classify live, submit-all and collect may contact OpenAI."""
+"""Private, resumable Step 13 recovery. Only live, submit-all and collect may contact OpenAI."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import recovery_plan as plan
+from . import recovery_retry as retry
 from .batch_transport import BatchAPI, HTTPFailure, decode
 from .batch_recovery import nonexecution, nonexecution_outcome
 from .recovery_plan import OUT, ROOT, MODEL, base, batch, canonical_json, read, require, save, sha
@@ -63,7 +64,7 @@ def outcome(folder: Path, rid: str, digest: str) -> dict:
 
 
 def inputs(stage: str, a, units: list):
-    """Require a complete associated classification export or a native retry decision."""
+    """Prepare classification or require a complete associated export for extraction."""
     if stage == "classify":
         yield from plan.classifications(a, units)
     elif stage == "extract":
@@ -86,21 +87,100 @@ def inputs(stage: str, a, units: list):
         )
         yield from plan.extractions(a, units, records, export_hash)
     else:
-        folder = OUT / "extract"
-        result = verified_result(folder)
-        for job in sealed(folder / "manifest.json")["jobs"]:
-            for item in job["items"]:
-                rid = item["id"]
-                prior = outcome(folder, rid, result["outcomes"][rid])
-                if prior["retryEligible"]:
-                    require(not prior["processable"] and "attempt" in prior, "INVALID_RETRY")
-                    yield dict(load_item(folder, item), first=prior["attempt"])
+        raise ValueError("RETRY_LIVE_ONLY")
+
+
+def retry_bundle(folder: Path) -> dict:
+    """Resolve the single eligible attempt from the sealed extraction result."""
+    parent = folder.parent / "extract"
+    require(sha((parent / "result.json").read_bytes()) == retry.PARENT, "EXTRACTION_RESULT_DRIFT")
+    result = verified_result(parent)
+    require(result["counts"] == {"processed": 655, "retryEligible": 1}, "RETRY_POPULATION")
+    prior = outcome(parent, retry.RID, result["outcomes"][retry.RID])
+    original = read(parent / "requests" / (retry.RID + ".json"))
+    return retry.bundle(original, prior)
+
+
+def prepare_retry(folder: Path) -> dict:
+    """Use the normal manifest join keys but never generate a retry Batch file."""
+    p = retry_bundle(folder)
+    digest = save(folder / "requests" / (retry.RID + ".json"), p)
+    require(digest == retry.PREPARED, "RETRY_BUNDLE_DRIFT")
+    item = dict(id=retry.RID, digest=digest)
+    return sealed(
+        folder / "manifest.json",
+        dict(
+            stage="retry",
+            model=MODEL,
+            limits=LIMITS,
+            requests=1,
+            jobs=[dict(digest=retry.SECOND, items=[item])],
+            transport="synchronous",
+            inputByteAllowance=len(canonical_json(p["body"])) + 4096,
+            source=sha((OUT / "source.json").read_bytes()),
+            parentResult=retry.PARENT,
+            generationBudgetException=p["generationBudgetException"],
+        ),
+    )
+
+
+def retry_live(folder: Path, m: dict, a, key: str) -> None:
+    """Stop on prior Batch evidence or an unanswered POST, even after interruption."""
+    require(folder == OUT / "retry" and m.get("transport") == "synchronous", "RETRY_LIVE_ONLY")
+    require(
+        all(x.name in ("requests", "live", "outcomes") for x in folder.iterdir() if x.is_dir())
+        and not any(folder.glob("*.jsonl")),
+        "RETRY_BATCH_STATE",
+    )
+    p = load_item(folder, m["jobs"][0]["items"][0])
+    require(
+        sha(canonical_json(p) + b"\n") == retry.PREPARED
+        and canonical_json(p) == canonical_json(retry_bundle(folder)),
+        "RETRY_BUNDLE_DRIFT",
+    )
+    state = folder / "live" / retry.RID
+    manifest = sha((folder / "manifest.json").read_bytes())
+    intent = dict(manifest=manifest, exception=p["generationBudgetException"])
+    raw = state / "response.json"
+    if not state.exists():
+        require(
+            not any(folder.glob("result.*")) and not (folder / "outcomes").exists(), "MISSING_LIVE_EVIDENCE"
+        )
+        save(state / "intent.json", intent)
+        try:
+            payload = retry.post(key, canonical_json(p["body"]))
+        except base.provider.OpenAIHTTPError as exc:
+            save(state / "http-error.json", exc.diagnostic)
+            raise
+        save(state / "response.sha256", save(raw, payload))
+    require((state / "response.sha256").exists(), "UNCERTAIN_RETRY_RECONCILE")
+    require(
+        read(state / "intent.json") == intent and sha(raw.read_bytes()) == read(state / "response.sha256"),
+        "RETRY_RECEIPT_DRIFT",
+    )
+    result = retry.process(a, p, read(raw))
+    result["delivery"]["responseSha256"] = read(state / "response.sha256")
+    digest = save(folder / "outcomes" / (retry.RID + ".json"), result)
+    sealed(
+        folder / "result.json",
+        dict(
+            manifest=manifest,
+            outcomes={retry.RID: digest},
+            transport="synchronous",
+            counts={result["delivery"]["disposition"]: 1},
+            usagePricedUSD=result["delivery"]["cost"]["estimatedUSD"],
+            unknownUsage=0,
+        ),
+    )
+    require(result["processable"], "FINAL_ATTEMPT_HELD")
 
 
 def prepare(stage: str, a) -> dict:
     """Seal complete Batch files, including exact bindings for each custom ID."""
     units = plan.inventory(a)
     folder = OUT / stage
+    if stage == "retry":
+        return prepare_retry(folder)
     jobs = []
     lines = bytearray()
     items = []
@@ -203,6 +283,16 @@ def manifest_for(folder: Path) -> dict:
         parent = OUT / STAGES[STAGES.index(folder.name) - 1]
         verified_result(parent)
         require(m["parentResult"] == sha((parent / "result.json").read_bytes()), "PARENT_DRIFT")
+    if folder.name == "retry":
+        require(
+            m.get("transport") == "synchronous"
+            and m["requests"] == 1
+            and len(m["jobs"]) == 1
+            and [i["id"] for i in m["jobs"][0]["items"]] == [retry.RID],
+            "RETRY_MANIFEST",
+        )
+        load_item(folder, m["jobs"][0]["items"][0])
+        return m
     for job in m["jobs"]:
         require(sha((folder / (job["digest"] + ".jsonl")).read_bytes()) == job["digest"], "SHARD_DRIFT")
         for i in job["items"]:
@@ -225,6 +315,7 @@ def verified_result(folder: Path) -> dict:
 def submit(api: BatchAPI, folder: Path, digest: str) -> None:
     """Never repeat an uncertain POST. Resume acknowledged uploads and skip existing jobs."""
     require(folder.name != "classify", "CLASSIFICATION_LIVE_ONLY")
+    require(folder.name != "retry", "RETRY_LIVE_ONLY")
     state = folder / digest
     meta = dict(recovery=digest, stage=folder.name)
     upload = state / "upload.json"
@@ -422,6 +513,7 @@ def process(a, stage: str, p: dict, row: dict, batch_id: str) -> tuple:
 
 def collect(api: BatchAPI, folder: Path, m: dict, a) -> None:
     """Collect all submitted shards without posting. Seal only complete results."""
+    require(folder.name != "retry", "RETRY_LIVE_ONLY")
     if (folder / "result.sha256").exists():
         verified_result(folder)
         return
@@ -490,7 +582,7 @@ def status(folder: Path) -> dict:
                 "ready",
             )
         ] += 1
-    if folder.name == "classify" and not any((folder / j["digest"]).exists() for j in m["jobs"]):
+    if folder.name in ("classify", "retry") and not any((folder / j["digest"]).exists() for j in m["jobs"]):
         states = Counter()
         for job in m["jobs"]:
             for item in job["items"]:
@@ -499,7 +591,7 @@ def status(folder: Path) -> dict:
                 if (state / "hold.json").exists():
                     states["held"] += 1
                 elif (folder / "outcomes" / (rid + ".json")).exists():
-                    states["associated"] += 1
+                    states["outcome" if folder.name == "retry" else "associated"] += 1
                 elif (state / "response.sha256").exists():
                     states["received"] += 1
                 elif state.exists():
@@ -527,8 +619,10 @@ def main() -> None:
     args = parser.parse_args()
     if args.stage == "classify" and args.action in ("collect", "submit-all"):
         parser.error("Use classify live for synchronous classification")
-    if args.action == "live" and args.stage != "classify":
-        parser.error("Only classification supports live")
+    if args.stage == "retry" and args.action in ("collect", "submit-all"):
+        parser.error("Use retry live for the final attempt")
+    if args.action == "live" and args.stage == "extract":
+        parser.error("Extraction uses Batch")
     folder = OUT / args.stage
     key = personal_key(ROOT / ".env")
     if args.action != "status":
@@ -543,7 +637,10 @@ def main() -> None:
                 api = BatchAPI(key)
                 if args.action == "live":
                     plan.inventory(a)
-                    live(api, folder, m, a, args.workers)
+                    if args.stage == "retry":
+                        retry_live(folder, m, a, key)
+                    else:
+                        live(api, folder, m, a, args.workers)
                 elif args.action == "submit-all":
                     plan.inventory(a)  # Recheck Markdown and canonical bindings before submission.
                     # A later shard may already have an uncertain POST from a prior run.
