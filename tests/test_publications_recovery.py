@@ -1,5 +1,7 @@
 """Offline recovery fixtures. No real credentials, transport, or historical writes."""
 import json
+from threading import Barrier, Lock
+from types import SimpleNamespace
 from unittest.mock import Mock
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
@@ -106,6 +108,92 @@ class RecoveryTest(TestCase):
         with self.assertRaises(ValueError):
             run.decode(b'{"x":1,"x":2}')
 
+    def fixture(self, count):
+        """Provide sealed local inputs without private dependencies."""
+        folder = self.tmp_path / "classify"
+        items = []
+        for i in range(count):
+            rid = str(i)
+            body = {"model": run.MODEL, "input": rid}
+            binding = dict(requestID=rid, requestBodySha256=run.sha(run.canonical_json(body)))
+            digest = run.save(folder / "requests" / (rid + ".json"), dict(body=body, binding=binding))
+            items.append(dict(id=rid, digest=digest))
+        m = dict(requests=count, inputByteAllowance=1000, jobs=[dict(digest="shard", items=items)])
+        run.sealed(folder / "manifest.json", m)
+        paired = Mock()
+        paired.usage_cost.return_value = dict(estimatedUSD=0.05)
+        self.enterContext(patch.object(run, "associate", side_effect=lambda *args: dict(records=[])))
+        return folder, m, SimpleNamespace(paired=paired)
+
+    def test_live_cli_credential_and_workers(self):
+        """The CLI ignores ambient credentials and forwards only the personal file value."""
+        folder, m, a = self.fixture(1)
+        self.enterContext(patch.object(run, "ROOT", self.tmp_path))
+        self.enterContext(patch("sys.argv", ["recovery", "classify", "live"]))
+        self.enterContext(patch.object(plan, "authorities", return_value=a))
+        self.enterContext(patch.object(plan, "inventory"))
+        self.enterContext(patch.object(run, "manifest_for", return_value=m))
+        dispatch = self.enterContext(patch.object(run, "live"))
+        with self.assertRaisesRegex(ValueError, "ANDRES_API_KEY"):
+            run.main()
+        dispatch.assert_not_called()
+        (self.tmp_path / ".env").write_text("OPENAI_API_KEY=lab\nANDRES_API_KEY=personal-test")
+        run.main()
+        self.assertEqual(dispatch.call_args.args[0].key, "personal-test")
+        self.assertEqual(dispatch.call_args.args[-1], 4)
+
+    def test_workers_and_resume(self):
+        """Block the first wave until all four workers arrive, then extend partial state."""
+        folder, m, a = self.fixture(8)
+        barrier = Barrier(4, timeout=5)
+        lock = Lock()
+        calls = []
+        api = Mock()
+
+        def respond(method, path, data):
+            """Interrupt a second wave without issuing any retry."""
+            rid = int(json.loads(data)["input"])
+            with lock:
+                calls.append(rid)
+            if rid < 4:
+                barrier.wait()
+            if rid == 4:
+                raise TimeoutError()
+            return b'{"service_tier":"default","usage":{}}'
+
+        api.request.side_effect = respond
+        with self.assertRaises(TimeoutError):
+            run.live(api, folder, m, a)
+        self.assertEqual(sorted(calls[:4]), list(range(4)))
+        previous = list(calls)
+        with self.assertRaisesRegex(ValueError, "UNCERTAIN_LIVE_REQUEST"):
+            run.live(api, folder, m, a)
+        self.assertEqual(previous, calls)
+        self.assertFalse((folder / "result.json").exists())
+
+    def test_resume_received_and_held(self):
+        """Recover durable responses without reissuing, and stop on invalid tiers."""
+        folder, m, a = self.fixture(2)
+        api = Mock()
+        api.request.return_value = b'{"service_tier":"default","usage":{}}'
+        original = run.save
+
+        def interrupt(path, value):
+            """Simulate interruption between receipt and association."""
+            if path.parent.name == "outcomes":
+                raise InterruptedError()
+            return original(path, value)
+
+        with patch.object(run, "save", side_effect=interrupt), self.assertRaises(InterruptedError):
+            run.live(api, folder, m, a, 1)
+        api.request.return_value = b'{"service_tier":"batch","usage":{}}'
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "CLASSIFICATION_HOLD"):
+                run.live(api, folder, m, a, 1)
+        self.assertEqual(api.request.call_count, 2)
+        self.assertEqual(run.status(folder)["jobs"], {"associated": 1, "held": 1})
+        self.assertFalse((folder / "result.json").exists())
+
     @skipUnless(plan.HINTS.exists(), "private Step 13 preparation required")
     def test_private_offline_plan(self):
         """Reproduce a historical request and exercise a synthetic recovery through native retry."""
@@ -143,13 +231,15 @@ class RecoveryTest(TestCase):
         with self.assertRaises(FileNotFoundError):
             run.prepare("extract", a)
         api = Mock()
-        api.upload.return_value = {"id": "file"}
-        api.create.return_value = dict(
-            id="batch", input_file_id="file", metadata=dict(recovery=job["digest"], stage="classify")
-        )
-        run.submit(api, folder, job["digest"])
-        api.retrieve.return_value = dict(api.create.return_value, status="completed", output_file_id="out")
-        lines = []
+        responses = {}
+        with self.assertRaisesRegex(ValueError, "CLASSIFICATION_LIVE_ONLY"):
+            run.submit(api, folder, job["digest"])
+        state = folder / job["digest"]
+        state.mkdir()
+        with self.assertRaisesRegex(ValueError, "CLASSIFIER_BATCH_STATE"):
+            run.live(api, folder, m, a)
+        state.rmdir()
+        api.request.assert_not_called()
         for item in job["items"]:
             p = run.load_item(folder, item)
             self.assertTrue(p["body"]["model"] == plan.MODEL)
@@ -168,7 +258,11 @@ class RecoveryTest(TestCase):
             body = dict(
                 status="completed",
                 model=plan.MODEL,
-                service_tier="batch",
+                service_tier="default",
+                usage=dict(
+                    input_tokens=1000, output_tokens=100, input_tokens_details=dict(cache_write_tokens=0)
+                ),
+                id=item["id"],
                 output=[
                     dict(
                         type="message",
@@ -176,11 +270,20 @@ class RecoveryTest(TestCase):
                     )
                 ],
             )
-            lines.append(
-                json.dumps(dict(custom_id=item["custom_id"], response=dict(status_code=200, body=body)))
-            )
-        api.content.return_value = "\n".join(reversed(lines)).encode()
-        run.collect(api, folder, m, a)
+            responses[run.canonical_json(p["body"])] = run.canonical_json(body)
+
+        def respond(method, path, data):
+            """Reject any alteration of the prepared bytes."""
+            self.assertEqual((method, path), ("POST", "/responses"))
+            return responses[data]
+
+        api.request.side_effect = respond
+        run.live(api, folder, m, a)
+        run.live(api, folder, m, a)
+        self.assertEqual(api.request.call_count, 72)
+        self.assertAlmostEqual(run.status(folder)["usagePricedUSD"], 72 * 0.003)
+        with self.assertRaisesRegex(ValueError, "CLASSIFICATION_LIVE_ONLY"):
+            run.submit(api, folder, job["digest"])
         self.assertTrue(run.status(folder)["results"] == {"associated": 72})
         extraction = run.prepare("extract", a)
         self.assertGreater(extraction["requests"], 5)

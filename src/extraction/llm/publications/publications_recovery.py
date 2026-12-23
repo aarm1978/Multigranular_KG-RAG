@@ -1,4 +1,4 @@
-"""Private, resumable Step 13 recovery. Only submit-all and collect may contact OpenAI."""
+"""Private, resumable Step 13 recovery. Only classify live, submit-all and collect may contact OpenAI."""
 from __future__ import annotations
 
 import argparse
@@ -7,10 +7,11 @@ import json
 import re
 from jsonschema import ValidationError
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import recovery_plan as plan
-from .batch_transport import BatchAPI, decode
+from .batch_transport import BatchAPI, HTTPFailure, decode
 from .batch_recovery import nonexecution, nonexecution_outcome
 from .recovery_plan import OUT, ROOT, MODEL, base, batch, canonical_json, read, require, save, sha
 
@@ -68,7 +69,11 @@ def inputs(stage: str, a, units: list):
     elif stage == "extract":
         folder = OUT / "classify"
         result = verified_result(folder)
-        require(result["counts"] == {"associated": len(result["outcomes"])}, "CLASSIFIER_HOLD")
+        require(
+            result.get("transport") == "synchronous"
+            and result["counts"] == {"associated": len(result["outcomes"])},
+            "CLASSIFIER_HOLD",
+        )
         records = []
         for rid, digest in sorted(result["outcomes"].items()):
             for row in outcome(folder, rid, digest)["records"]:
@@ -131,6 +136,8 @@ def prepare(stage: str, a) -> dict:
             covered.extend(s["sourceUnitID"] for s in binding["sources"])
         else:
             covered.append(binding["passIdentity"])
+            if len(seen) % 50 == 0:
+                print(f"Prepared {len(seen)} {stage} requests", flush=True)
         digest = save(folder / "requests" / (rid + ".json"), p)
         cid = sha(canonical_json([stage, rid, digest]))
         line = canonical_json(dict(custom_id=cid, method="POST", url="/v1/responses", body=b)) + b"\n"
@@ -217,6 +224,7 @@ def verified_result(folder: Path) -> dict:
 
 def submit(api: BatchAPI, folder: Path, digest: str) -> None:
     """Never repeat an uncertain POST. Resume acknowledged uploads and skip existing jobs."""
+    require(folder.name != "classify", "CLASSIFICATION_LIVE_ONLY")
     state = folder / digest
     meta = dict(recovery=digest, stage=folder.name)
     upload = state / "upload.json"
@@ -286,6 +294,113 @@ def download(api: BatchAPI, folder: Path, job: dict):
     return ack["id"], rows
 
 
+def associate(a, p: dict, response: dict) -> dict:
+    """Run the original model-bound validator and exact v0.3 unit association."""
+    a.paired.rebind(base.provider.validate_provider_response, REQUESTED_MODEL=MODEL)(response)
+    obj = decode(base.provider.extract_model_output(response))
+    binding = p["binding"]
+    require(binding["requestBodySha256"] == sha(canonical_json(p["body"])), "CLASSIFIER_BINDING")
+    return a.classifier.associate(obj, binding, sha(canonical_json(binding)), a.schema)
+
+
+def live(api: BatchAPI, folder: Path, m: dict, a, workers: int = 4) -> None:
+    """Resume sealed synchronous requests under the existing exclusive writer lock."""
+    require(folder.name == "classify" and 1 <= workers <= 16, "LIVE_CONFIGURATION")
+    require(not any((folder / j["digest"]).exists() for j in m["jobs"]), "CLASSIFIER_BATCH_STATE")
+    items = [i for j in m["jobs"] for i in j["items"]]
+    manifest = sha((folder / "manifest.json").read_bytes())
+    require(len({i["id"] for i in items}) == len(items) == m["requests"], "LIVE_COVERAGE")
+    live_root = folder / "live"
+    finished = (folder / "result.json").exists() or (folder / "result.sha256").exists()
+    ready, saved = [], []
+    for item in items:
+        rid = item["id"]
+        state = live_root / rid
+        if state.exists():
+            require((state / "response.sha256").exists(), "UNCERTAIN_LIVE_REQUEST")
+            saved.append(item)
+        else:
+            require(
+                not finished and not (folder / "outcomes" / (rid + ".json")).exists(), "MISSING_LIVE_EVIDENCE"
+            )
+            ready.append(item)
+
+    def classify(item: dict) -> tuple:
+        """Bind an intent before one POST. Only a checksummed response permits local recovery."""
+        rid = item["id"]
+        state = live_root / rid
+        p = load_item(folder, item)
+        data = canonical_json(p["body"])
+        require(
+            p["binding"]["requestID"] == rid
+            and p["binding"]["requestBodySha256"] == sha(data)
+            and p["body"]["model"] == MODEL,
+            "LIVE_BINDING",
+        )
+        intent = dict(
+            manifest=manifest, requestID=rid, preparedSha256=item["digest"], transport="synchronous"
+        )
+        raw = state / "response.json"
+        if not state.exists():
+            save(state / "intent.json", intent)
+            try:
+                payload = api.request("POST", "/responses", data)
+            except HTTPFailure as exc:
+                save(state / "http-error.json", exc.evidence)
+                raise
+            save(state / "response.sha256", save(raw, payload))
+        require(
+            read(state / "intent.json") == intent
+            and sha(raw.read_bytes()) == read(state / "response.sha256"),
+            "LIVE_RESPONSE_DRIFT",
+        )
+        response = read(raw)
+        cost = a.paired.usage_cost(response, base.PRICING)
+        try:
+            require(response.get("service_tier") == "default", "CLASSIFIER_TIER")
+            require(cost["estimatedUSD"] is not None, "UNKNOWN_USAGE")
+            result = associate(a, p, response)
+        except (ValueError, base.provider.OpenAIProviderError, ValidationError) as exc:
+            save(
+                state / "hold.json",
+                dict(reason=type(exc).__name__, cost=cost, responseSha256=read(state / "response.sha256")),
+            )
+            raise ValueError("CLASSIFICATION_HOLD") from None
+        result["delivery"] = dict(
+            transport="synchronous",
+            responseSha256=read(state / "response.sha256"),
+            responseID=response.get("id"),
+            usage=response["usage"],
+            pricing=base.PRICING,
+            cost=cost,
+            disposition="associated",
+        )
+        return rid, save(folder / "outcomes" / (rid + ".json"), result), cost["estimatedUSD"]
+
+    outcomes = {}
+    costs = {}
+    # Resolve every previous response before permitting another provider call.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for group in (saved, ready):
+            for offset in range(0, len(group), workers):
+                for rid, digest, cost in pool.map(classify, group[offset : offset + workers]):
+                    outcomes[rid] = digest
+                    costs[rid] = cost
+                print(f"Classification {len(outcomes)}/{len(items)} associated", flush=True)
+    require(len(outcomes) == m["requests"], "INCOMPLETE_CLASSIFICATION")
+    sealed(
+        folder / "result.json",
+        dict(
+            manifest=manifest,
+            outcomes=outcomes,
+            counts={"associated": len(outcomes)},
+            transport="synchronous",
+            usagePricedUSD=sum(costs[i["id"]] for i in items),
+            unknownUsage=0,
+        ),
+    )
+
+
 def process(a, stage: str, p: dict, row: dict, batch_id: str) -> tuple:
     """Apply the frozen classifier association or original native acceptance controller."""
     if nonexecution({"row": row}):
@@ -293,12 +408,8 @@ def process(a, stage: str, p: dict, row: dict, batch_id: str) -> tuple:
     if stage == "classify":
         require(not row.get("error") and row["response"]["status_code"] == 200, "CLASSIFIER_PROVIDER_HOLD")
         response = row["response"]["body"]
-        a.paired.rebind(base.provider.validate_provider_response, REQUESTED_MODEL=MODEL)(response)
         require(response.get("service_tier") in ("default", "batch"), "CLASSIFIER_TIER")
-        obj = decode(base.provider.extract_model_output(response))
-        binding = p["binding"]
-        require(binding["requestBodySha256"] == sha(canonical_json(p["body"])), "CLASSIFIER_BINDING")
-        return "associated", a.classifier.associate(obj, binding, sha(canonical_json(binding)), a.schema)
+        return "associated", associate(a, p, response)
     number = 2 if stage == "retry" else 1
     p["providerInput"] = p["providerInput"].encode()
     receipt = batch.response_record(row, p, a.paired, batch_id, number)
@@ -379,6 +490,22 @@ def status(folder: Path) -> dict:
                 "ready",
             )
         ] += 1
+    if folder.name == "classify" and not any((folder / j["digest"]).exists() for j in m["jobs"]):
+        states = Counter()
+        for job in m["jobs"]:
+            for item in job["items"]:
+                rid = item["id"]
+                state = folder / "live" / rid
+                if (state / "hold.json").exists():
+                    states["held"] += 1
+                elif (folder / "outcomes" / (rid + ".json")).exists():
+                    states["associated"] += 1
+                elif (state / "response.sha256").exists():
+                    states["received"] += 1
+                elif state.exists():
+                    states["uncertain"] += 1
+                else:
+                    states["ready"] += 1
     result = sealed(folder / "result.json") if (folder / "result.sha256").exists() else None
     return dict(
         stage=folder.name,
@@ -395,8 +522,13 @@ def main() -> None:
     """Serialize recovery commands and isolate every write from production v1."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=STAGES)
-    parser.add_argument("action", choices=("prepare", "submit-all", "collect", "status"))
+    parser.add_argument("action", choices=("prepare", "live", "submit-all", "collect", "status"))
+    parser.add_argument("--workers", type=int, choices=range(1, 17), default=4)
     args = parser.parse_args()
+    if args.stage == "classify" and args.action in ("collect", "submit-all"):
+        parser.error("Use classify live for synchronous classification")
+    if args.action == "live" and args.stage != "classify":
+        parser.error("Only classification supports live")
     folder = OUT / args.stage
     key = personal_key(ROOT / ".env")
     if args.action != "status":
@@ -409,10 +541,38 @@ def main() -> None:
             else:
                 m = manifest_for(folder)
                 api = BatchAPI(key)
-                if args.action == "submit-all":
+                if args.action == "live":
+                    plan.inventory(a)
+                    live(api, folder, m, a, args.workers)
+                elif args.action == "submit-all":
                     plan.inventory(a)  # Recheck Markdown and canonical bindings before submission.
+                    # A later shard may already have an uncertain POST from a prior run.
                     for job in m["jobs"]:
+                        state = folder / job["digest"]
+                        for operation in ("upload", "create"):
+                            receipt = "upload.json" if operation == "upload" else "created.json"
+                            require(
+                                not (state / (operation + "-intent.json")).exists()
+                                or (state / receipt).exists(),
+                                "UNCERTAIN_BATCH_SUBMISSION",
+                            )
+                    total = new = created = 0
+                    for index, job in enumerate(m["jobs"], 1):
+                        existing = (folder / job["digest"] / "created.json").exists()
                         submit(api, folder, job["digest"])
+                        total += len(job["items"])
+                        if not existing:
+                            new += len(job["items"])
+                            created += 1
+                        print(
+                            f"Batch {index}/{len(m['jobs'])} acknowledged, {total}/{m['requests']} requests",
+                            flush=True,
+                        )
+                    require(total == m["requests"], "SUBMISSION_COVERAGE")
+                    print(
+                        f"New submissions: {created} batches, {new} requests. Previously acknowledged: {total-new} requests.",
+                        flush=True,
+                    )
                 else:
                     collect(api, folder, m, a)
     print(json.dumps(status(folder), sort_keys=True))
