@@ -43,7 +43,11 @@ class GuardTests(TestCase):
 
     def test_uncertain_submission(self):
         """An interrupted creation can never trigger a second upload or creation."""
-        with TemporaryDirectory() as d, patch.object(tr, "WORK", Path(d)):
+        with (
+            TemporaryDirectory() as d,
+            patch.object(tr, "WORK", Path(d)),
+            patch.object(tr, "DEST", Path(d) / "unpublished"),
+        ):
             api = Mock()
             api.upload.return_value = dict(id="file", filename="abc.jsonl", bytes=1)
             (Path(d) / "abc.jsonl").write_bytes(b"x")
