@@ -1,5 +1,18 @@
 # CODEX_HANDOFF.md
 
+## Publications recovery R6 closed on codex/publications-recovery
+
+The [recovery report](../../results/metrics/publications_recovery/v1/README.md)
+and [closure ledger](../../results/metrics/publications_recovery/v1/closure.json)
+cover all 228 publications. Order 70 has 213,834 nodes and 350,700 edges,
+ID 4.818626, RR 1.699356, full CR 0.968412 and pooled eight-class CR 0.479526.
+The researcher completed RDF verification, isolated Neo4j readback and
+competency replay. Reviewed outcomes are 17 complete, six partial and two
+empty with E-15 excluded. Retain the original evaluation objects and NWM
+restrictions. No further recovery runs or consumer switch are pending.
+Keep both databases intact. The checkpoint below describes the historical
+experiment and remains separate from recovery.
+
 ## Study 2 experimental and technical work COMPLETE
 
 **Step 17 and Steps 17.1, 17.2 and 17.3 are CLOSED and ACCEPTED.** The researcher accepted the independently reviewed [Step 17.3 characterization](../../results/metrics/step17_3/v1/README.md) measured at `6f883582`. The [final results inventory](../STUDY2_FINAL_RESULTS_INVENTORY.md) is the navigation authority.

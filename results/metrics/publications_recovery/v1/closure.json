@@ -1,0 +1,548 @@
+{
+  "applicable": 25,
+  "changedFields": {
+    "E-01": [
+      "counts"
+    ],
+    "E-02": [
+      "counts"
+    ],
+    "E-04": [
+      "counts"
+    ],
+    "E-08": [
+      "counts"
+    ],
+    "E-11": [
+      "counts"
+    ],
+    "E-13": [
+      "counts"
+    ],
+    "E-14": [
+      "counts"
+    ],
+    "E-16": [
+      "examples",
+      "attributes",
+      "counts"
+    ],
+    "E-21": [
+      "counts"
+    ],
+    "E-23": [
+      "counts"
+    ],
+    "E-24": [
+      "counts"
+    ],
+    "E-25": [
+      "identities",
+      "counts"
+    ],
+    "E-26": [
+      "counts"
+    ]
+  },
+  "executionCommit": "b7c13f784f22af5ec286a6d516be49d493c66cc5",
+  "hashes": {
+    "competency": "eacfea2022515c2c7c8d0d292e81a9968fe7dc55e71d3f50b2fe6aed7b0b8cee",
+    "facts.json": "6308c4ea2055a3b2c837fa40fd7385458052c1eeeb94b11ecb343ad7ff464334",
+    "historicalReadback": "3ea4af024d66a288a78581253ada0a1fc925eaf7daa7ae69a0c5256e7916c135",
+    "protocol": "5300cecd8a312860bc7b6eec9bcc71ccd82f9bf1c7c3ebc77e9d7aebfbb7b3df",
+    "rdfManifest": "38c5bd00095701995b8294989ee95e560b771108d292bc53bf16ad4c553909dd",
+    "readback": "d11f6c7fab59c11f1208fcbd4e187587eedf9249f0fe9e5d900aa41fb9ad61af",
+    "representations.json": "3fd907e9c81c2579ff189a2909103962e9b9788d326503be2a6679e0fa3a1975",
+    "structure.json": "d55586d504f4184aa539711eda726b42949e9ed207633297f46194449d3fe4cc"
+  },
+  "neo4j": {
+    "counts": {
+      "edges": 350700,
+      "nodes": 213834
+    },
+    "database": "multigranularkgrecovery",
+    "manifest": "09c4bb2517e80937930e38581e796bef771fc2e73a6ab34fee0919acf814d324",
+    "verification": {
+      "authorityOnly": 86,
+      "bridges": 150,
+      "canonicals": 1736,
+      "families": [
+        "ciroh_hub",
+        "github",
+        "hydroshare",
+        "publications"
+      ],
+      "graphPaths": 214607,
+      "hubPaperBridge": true,
+      "isolated": 0,
+      "literalOccurrences": 737618,
+      "reused": 3,
+      "reusedSourceSupports": 818,
+      "sourceLinks": 537
+    }
+  },
+  "nwm": {
+    "generic": {
+      "pages": 0,
+      "papers": 7,
+      "referents": 17,
+      "repositories": 0
+    },
+    "release": {
+      "pages": 1,
+      "papers": 22,
+      "referents": 33,
+      "repositories": 0
+    },
+    "unresolved": {
+      "pages": 2,
+      "papers": 47,
+      "referents": 61,
+      "repositories": 0
+    }
+  },
+  "observed": {
+    "complete": 15,
+    "empty": 2,
+    "excluded": 1,
+    "partial": 5,
+    "pending review": 3
+  },
+  "questions": [
+    {
+      "authority": "retained observation",
+      "counts": {
+        "chainPaths": 3025,
+        "completePapers": 210,
+        "methodPaths": 27283
+      },
+      "execution": "ok",
+      "id": "E-01",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "mentionOnlyPaperModelPairs": 1053,
+        "mentionPaths": 1484,
+        "modelsWithTwoUsingPapers": 55,
+        "usePaths": 4641
+      },
+      "execution": "ok",
+      "id": "E-02",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "chainPaths": 0,
+        "completeRepositories": 0,
+        "implementationPaths": 0
+      },
+      "execution": "ok",
+      "id": "E-03",
+      "observed": "empty",
+      "outcome": "empty",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "completePapers": 15,
+        "datasetPaths": 24,
+        "unresolvedPaths": 5912,
+        "watershedPaths": 2315
+      },
+      "execution": "ok",
+      "id": "E-04",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "H": 185,
+        "HminusL": 172,
+        "L": 13,
+        "curatedRoots": 51,
+        "descriptionPaths": 287,
+        "implementationPaths": 121,
+        "inversePaths": 0
+      },
+      "execution": "ok",
+      "id": "E-05",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "citationPaths": 117,
+        "paperDatasetUses": 23,
+        "repositoryPaths": 28,
+        "sharedDatasets": 0,
+        "useAndCitationPairs": 9,
+        "usePaths": 24,
+        "verifiedCitationPairs": 117
+      },
+      "execution": "ok",
+      "id": "E-06",
+      "observed": "partial",
+      "outcome": "partial",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "authorPaths": 1658,
+        "contributorPaths": 355,
+        "exactIdentifiers": 0,
+        "identifierPaths": 24,
+        "sharedNodes": 0
+      },
+      "execution": "ok",
+      "id": "E-07",
+      "observed": "empty",
+      "outcome": "empty",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "RepositoryImplementations": 0,
+        "ToolImplementations": 0,
+        "generatedByAssertions": 10,
+        "generatedBySelected": 1,
+        "implementedByAssertions": 158,
+        "implementedBySelected": 1,
+        "implementsMethodAssertions": 0,
+        "producesAssertions": 5895,
+        "producesSelected": 1,
+        "usesDatasetAssertions": 6028,
+        "usesDatasetSelected": 1,
+        "usesModelAssertions": 4683,
+        "usesModelSelected": 1
+      },
+      "execution": "ok",
+      "id": "E-08",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "catalogPaths": 33,
+        "completeProducts": 11,
+        "descriptionPaths": 320,
+        "inversePaths": 0,
+        "procedurePaths": 192,
+        "reviewPages": 55,
+        "stepsPaths": 513
+      },
+      "execution": "ok",
+      "id": "E-09",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 1
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "H": 185,
+        "HminusL": 172,
+        "L": 13,
+        "curatedRoots": 51,
+        "descriptionPaths": 287,
+        "implementationPaths": 121,
+        "inversePaths": 0
+      },
+      "execution": "ok",
+      "id": "E-10",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "completePapers": 0,
+        "reachPaths": 1831,
+        "variablePaths": 19679
+      },
+      "execution": "ok",
+      "id": "E-11",
+      "observed": "partial",
+      "outcome": "partial",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "researcher",
+      "counts": {
+        "generationLocated": 10,
+        "generationPaths": 10,
+        "generationSupported": 0,
+        "generationUnconfirmed": 10,
+        "repositories": 0,
+        "repositoriesWithGenerationAssertions": 8
+      },
+      "execution": "ok",
+      "id": "E-12",
+      "observed": "pending review",
+      "outcome": "complete",
+      "reviewFlags": 1
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "completePapers": 19,
+        "papersSupportingClaims": 130,
+        "papersTestingHypotheses": 26,
+        "supportPaths": 274,
+        "testPaths": 61
+      },
+      "execution": "ok",
+      "id": "E-13",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "catalogPaths": 33,
+        "completeProducts": 1,
+        "componentPaths": 969,
+        "datasetPaths": 14,
+        "descriptionPaths": 320,
+        "inversePaths": 0,
+        "paperPaths": 15,
+        "repositoryPaths": 158
+      },
+      "execution": "ok",
+      "id": "E-14",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 3
+    },
+    {
+      "execution": "excluded",
+      "id": "E-15"
+    },
+    {
+      "authority": "researcher",
+      "counts": {
+        "completeReferents": 0,
+        "describingPageGenericReferents": 0,
+        "implementationGenericReferents": 0,
+        "releaseCandidates": 98,
+        "unresolvedCandidates": 331,
+        "usingPaperGenericReferents": 7
+      },
+      "execution": "ok",
+      "id": "E-16",
+      "observed": "pending review",
+      "outcome": "partial",
+      "reviewFlags": 1
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "completeRepositories": 23,
+        "configurationFiles": 74,
+        "curatedRoots": 51,
+        "dependencyPaths": 308,
+        "filePaths": 11944
+      },
+      "execution": "ok",
+      "id": "E-17",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "researcher",
+      "counts": {
+        "algorithmLocated": 21,
+        "algorithmPaths": 21,
+        "algorithmSupported": 0,
+        "algorithmUnconfirmed": 21,
+        "completeRepositories": 0,
+        "functionLocated": 86,
+        "functionPaths": 86,
+        "functionSupported": 0,
+        "functionUnconfirmed": 86,
+        "repositoriesForProseReview": 11,
+        "repositoriesWithBothAssertions": 11
+      },
+      "execution": "ok",
+      "id": "E-18",
+      "observed": "pending review",
+      "outcome": "complete",
+      "reviewFlags": 2
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "collectionPaths": 20,
+        "configPaths": 1,
+        "launchPaths": 1,
+        "memberPaths": 18,
+        "resourceCollectionPairs": 31
+      },
+      "execution": "ok",
+      "id": "E-19",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "announcementPaths": 65,
+        "completeNotes": 19,
+        "notePagePairs": 28,
+        "noteRepositoryPRs": 152,
+        "notes": 29
+      },
+      "execution": "ok",
+      "id": "E-20",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "completeDatasets": 1,
+        "datasetsWithMediatedPlace": 21,
+        "featurePaths": 44,
+        "geometryPaths": 31,
+        "placePaths": 4885,
+        "usePaths": 24
+      },
+      "execution": "ok",
+      "id": "E-21",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "DatasetResourceFunding": 49,
+        "DatasetResourceWithROR": 15,
+        "DatasetResourceWithoutROR": 46,
+        "PaperFunding": 0,
+        "PaperWithROR": 0,
+        "PaperWithoutROR": 0,
+        "agencyPaths": 61,
+        "fundingPaths": 49
+      },
+      "execution": "ok",
+      "id": "E-22",
+      "observed": "partial",
+      "outcome": "partial",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "algorithmPaths": 201,
+        "appliedPaths": 1929,
+        "completeModels": 138
+      },
+      "execution": "ok",
+      "id": "E-23",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "ambiguousValues": 511,
+        "completeModels": 235,
+        "experimentPaths": 3037,
+        "findingPaths": 1985,
+        "metricPaths": 5373,
+        "missingValues": 1245,
+        "modelBound": 4147,
+        "withValue": 2391
+      },
+      "execution": "ok",
+      "id": "E-24",
+      "observed": "complete",
+      "outcome": "complete",
+      "reviewFlags": 1
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "calibratedRangeCandidates": 0,
+        "modelPaths": 2906,
+        "paperModelParameters": 1336,
+        "parameterPaths": 5638,
+        "reportPaths": 30848,
+        "repositoryPaths": 158,
+        "sharedModelParameterCandidates": 0
+      },
+      "execution": "ok",
+      "id": "E-25",
+      "observed": "partial",
+      "outcome": "partial",
+      "reviewFlags": 0
+    },
+    {
+      "authority": "retained observation",
+      "counts": {
+        "archivePaths": 0,
+        "citedSoftwareDOIs": 20,
+        "curatedRoots": 51,
+        "identifierCandidates": 0,
+        "softwarePaths": 1796,
+        "storedArchivePairs": 0,
+        "verifiedIdentifierJoins": 0
+      },
+      "execution": "ok",
+      "id": "E-26",
+      "observed": "partial",
+      "outcome": "partial",
+      "reviewFlags": 0
+    }
+  ],
+  "rdf": {
+    "outputs": {
+      "ciroh_ontology.owl": "cf318846d977f894dad1caa07d390e2ac2253bd2a6f8ecd1e1e43058891dc89a",
+      "data.nq": "3dfb322ea589a2991acb6bb834b42cf3e53acf126e419435d95fcc9c98f54c45",
+      "summary.json": "7eda4507c9828bc9974aa716bae02664ae4a678bac3a86e6b5907e399ba3b89d"
+    },
+    "summary": {
+      "attributes": 463698,
+      "auxiliaryResources": 1796487,
+      "edges": 350700,
+      "evidence": 739277,
+      "nodes": 213834,
+      "quads": 18446890,
+      "reviewEvidence": 169,
+      "supports": 593343
+    },
+    "verification": "independent researcher-terminal parse"
+  },
+  "readbackCases": {
+    "E-12": "05",
+    "E-18": "02"
+  },
+  "summary": {
+    "complete": 17,
+    "empty": 2,
+    "partial": 6
+  },
+  "version": "R6-closure/1"
+}

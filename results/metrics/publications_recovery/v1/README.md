@@ -4,6 +4,19 @@ These results use the four R5 packages accepted at `0002399a`. The aggregate
 JSON files bind the inputs and implementation by SHA-256. Historical reports,
 human judgments and experimental populations retain their original scope.
 
+## Closed recovery
+
+The [closure record](closure.json) binds the approved outcomes, per-question
+counts, changed fields, original protocol, terminal artifacts and RDF output
+hashes. Its SHA-256 is `0e5422ecded215166088718f52ca711dffe43af3651e0014064bc5c9250e065e`.
+The [original protocol](../../../../docs/study2_step16_competency_questions.md)
+keeps representation support separate from observed instance evidence.
+
+Verify the existing record from the repository root with
+`python -B -m src.evaluation.recovery_closure verify`. This reads files only,
+including a byte hash of the 6.6 GiB dataset. Keep both databases and
+consumer configuration unchanged. No further execution is required.
+
 ## R6.1 · Structural results
 
 **Full KG CR 0.968412** (212,040 → 205,342, down 6,698 or 3.159%) and
@@ -33,8 +46,13 @@ excluded gap at historical line 118 and earlier holds and removals.
 The offline projection checked all 213,834 nodes and 350,700 edges, 737,618
 literal occurrences, 214,607 graph paths and 150 bridges. The RDF smoke test
 round-tripped 32,473 quads across 641 nodes and 366 edges including all
-typed relationships. Full N-Quads production and parsing, server readback
-and the Cypher evaluation remain researcher-terminal operations.
+typed relationships. The researcher subsequently built and independently parsed all 18,446,890
+quads, including 593,343 supports, 739,277 evidence items and 169 review
+evidence items. The isolated Neo4j load and exhaustive readback verified the
+same node and edge populations, all four families, 1,736 canonicals, three
+reused typed assertions and zero isolates. The RDF counts and literal
+occurrences have different units. Readback preserved 86 authority-only
+bindings and 818 reused source supports.
 
 ## R6.3 · Dependent evaluations
 
@@ -51,12 +69,42 @@ index changes provenance bindings. The original classifications remain in the
 [accepted review](../../fact_recoverability/documentary.json). Only the exact
 E-12 generation witness qualifies for its prior confirmation in this replay.
 
-The seven comparable offline question checks show count changes for E-01 and
-E-13. Inspect E-18 readback 02 (describesAlgorithm) and E-25 (usesModel and
-its retired membership edge). The underlying source assertions survive but
-their canonical targets changed. Recheck the evidence in context before any
-new assessment. The full 25 applicable questions still require Cypher replay.
-E-15 remains excluded. No recovery answerability score has been assigned.
+### Recovered competency evaluation
+
+All 25 applicable questions executed successfully. The 15 complete, five
+partial and two empty observations were retained. Three pending observations
+received separate researcher dispositions. E-15 remains excluded.
+
+| Final outcome | Count | Question numbers |
+|---|---:|---|
+| Complete | 17 | 01, 02, 04, 05, 08, 09, 10, 12, 13, 14, 17, 18, 19, 20, 21, 23, 24 |
+| Partial | 6 | 06, 11, 16, 22, 25, 26 |
+| Empty | 2 | 03, 07 |
+
+- **E-12 Complete.** Case 05 retains explicit documentation of catalog
+  generation by the repository. This establishes one example without
+  verifying execution or the other nine assertions.
+- **E-16 Partial.** Seven of 17 generic NWM referents have paper use.
+  None has a qualifying implementation or describing page. Keep the 33
+  release and 61 unresolved referents separate, allowing overlap. Preserve
+  the 39-member hold and withheld relations. Downloading or processing
+  output cannot establish implementation.
+- **E-18 Complete.** Both case 02 prose assertions survive in GEE_Workshop.
+  The changed XGBoost canonical membership leaves the function and algorithm
+  evidence intact. This does not establish that the function implements
+  XGBoost. The researcher approved the recovered case independently.
+- **E-25 Partial.** The model membership changed. No shared model–parameter
+  or calibrated range candidate qualified.
+- **E-09, E-14 and E-24 Complete** retain the scope flags on 55 pages,
+  three page-attribution flags and 511 ambiguous value paths respectively.
+  E-24 has 235 qualifying models.
+
+The seven comparable offline checks agree with the recovered Cypher counts.
+E-01 complete papers increased from 199 to 210 and E-13 from 16 to 19.
+The final outcome totals match the historical totals despite changed counts
+and witnesses. Completion establishes the operational criterion only. Empty
+means no qualifying match. Neither implies corpus coverage, extraction recall
+or QA accuracy. The [fact report](facts.md) records the earlier offline stage.
 
 The [frozen GraphRAG baseline](../../step17_3/v1/README.md) already covers
 all 228 publications among 563 parents. Only the Order 70 side changes.
@@ -64,7 +112,7 @@ GraphRAG has 54,505 nodes, 242,317 edges and ID 10.891551. Recovered Order 70
 has ID 4.818626 and RR 1.699356. GraphRAG RR is unavailable. This descriptive
 comparison requires no new extraction, indexing or provider work.
 
-## Reproduce offline
+## Original execution procedure (already completed)
 
 Use the existing multigranular-kg Python 3.12 environment with RDFLib 7.6.0,
 the Neo4j driver and the private R5, historical and review inputs. Run serially
@@ -92,7 +140,7 @@ alone suffice.
 examples and changed question bindings. Its qualifier examples preserve the
 original execution-time distinction between traceability and interpretation.
 
-## Full RDF export
+### Full RDF export (completed)
 
 Budget about 10 GiB free for the separate package, based on the 6.3 GiB
 historical dataset. The writer stages and renames a fresh directory. The
@@ -107,9 +155,9 @@ python -B -m src.assembly.recovery_representation rdf-verify
 Destination is `var/study2_step15/rdf-extended/v1/`. The historical export
 and ontology stay fixed.
 
-## Proposed database transition for review
+### Isolated database load (completed)
 
-After approval, provision a dedicated empty database named
+The following commands document the completed run. Do not rerun against either existing database. A fresh reproduction requires a dedicated empty database named
 `multigranularkgrecovery`, with enough space for a second full store,
 constraints and transaction logs. Use an isolated instance if the existing
 deployment cannot host another named database. Configure the existing Neo4j
