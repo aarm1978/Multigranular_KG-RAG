@@ -1,0 +1,60 @@
+{
+  "canonical": {
+    "added": 159,
+    "changed": 0,
+    "retired": 80
+  },
+  "delta": {
+    "edges": {
+      "added": 19137,
+      "changed": 192,
+      "retired": 927
+    },
+    "nodes": {
+      "added": 10318,
+      "changed": 0,
+      "retired": 87
+    }
+  },
+  "inputs": {
+    "src/assembly/neo4j_import.py": "95c358dbf7494f42656188a3591214cca382885c4bea1c13429810f32ce76028",
+    "src/assembly/neo4j_properties.py": "8e8d173e3b981fd9f6c0d840d4d67b9626524dc8bbf0ee9fd8372bb5e3f1f6fd",
+    "src/assembly/neo4j_readback.py": "72e7f56571f2e73bf400462418ef29cad7bfd4cdbd437168b3095e57e309d390",
+    "src/assembly/rdf.py": "45e0c3745e02bdda36f24df255ddd484af0434c610fdf7e3ebb054fb04f33db1",
+    "src/assembly/rdf_terms.py": "8cf345b5346358cbd4acc09b305f359334b7d246ad76a249ee69f023dbd43c0a",
+    "src/assembly/rdf_verify.py": "fe9703572bd6c3f96149c5d427dcf8232c6d90e5e742102db5df77d0b15cff60",
+    "src/assembly/recovery_representation.py": "55e2c9b4ff8ff1ab7d213ff04ff15f87c5d1426d60104ed96e850d0982477aa4",
+    "src/ontology/ciroh_ontology.owl": "cf318846d977f894dad1caa07d390e2ac2253bd2a6f8ecd1e1e43058891dc89a",
+    "src/ontology/ontology_spec.yaml": "6df101620e6931195b1fe5eb665ff15293f702004ca155c3cdba65d63c2dd2b5",
+    "var/study2_step14/order60-extended/v1/manifest.json": "3ff63511e40ac2ab3352fe420818231d82abca5a94b6b7688e55cf90acdd93b6",
+    "var/study2_step14/relation-final-extension/v1/historical-lineage.jsonl": "4ba0294bc0d898c5abf166fe4acacb08b6b51bf29e07639e2f7161afac95f9ec",
+    "var/study2_step15/assembly-extended/v1/manifest.json": "a7bccf969503406af968a59f35e3337ed3843f81b4fc16dd985bc8903c1d6b82",
+    "var/study2_step15/source-links-extended/v1/manifest.json": "46894b7f3b31dc07a5b64ef9d0d58c0727aa3935728b7868eccf6d8950864a91",
+    "var/study2_step15/source-navigation-extended/v1/manifest.json": "09c4bb2517e80937930e38581e796bef771fc2e73a6ab34fee0919acf814d324",
+    "var/study2_step15/source-navigation/v1/manifest.json": "51a8e054c7d8acc62c833fb7269772badacd00c0a9102731add7dd3b4630dbe3"
+  },
+  "rdfSample": {
+    "attributes": 1268,
+    "auxiliaryResources": 3849,
+    "edges": 366,
+    "evidence": 1386,
+    "nodes": 641,
+    "quads": 32473,
+    "reviewEvidence": 136,
+    "sha256": "2f31476cf15894098705e7670569c30efe3abdc753593288e814591c21d5ae0b",
+    "supports": 1059
+  },
+  "target": {
+    "edges": 350700,
+    "nodes": 213834
+  },
+  "transitionSha256": "1ed00b93a7e12a8c7fd9fff800e1ee26d56066d9b5b6639048cfacd68e61fa83",
+  "typedLineage": {
+    "excluded_gap": 1,
+    "held_incident": 3,
+    "held_review": 4,
+    "reconfirmed": 15,
+    "removed": 4,
+    "unchanged": 194
+  }
+}

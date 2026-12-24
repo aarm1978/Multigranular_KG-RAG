@@ -1,0 +1,1535 @@
+{
+  "comparison": {
+    "frozenCoverage": {
+      "distinct_ids": 5965,
+      "documents": 1065,
+      "occurrences": 5977,
+      "parents": 563,
+      "parentsByFamily": {
+        "ciroh_hub": 242,
+        "github": 51,
+        "hydroshare": 42,
+        "publications": 228
+      }
+    },
+    "frozenGraphRAG": {
+      "averageIncidentEdgesPerNode": 8.891551,
+      "averageInformativeAttributesPerNode": 2.0,
+      "edges": 242317,
+      "informationDensity": 10.891551,
+      "integrity": {
+        "aggregatedEntityRows": 54593,
+        "isolatedNodes": 3026,
+        "orphanRelationshipsRemoved": 4412,
+        "reciprocalEndpointPairs": 5466,
+        "relationshipsBeforeFiltering": 246729,
+        "selfLoops": 0
+      },
+      "nodes": 54505,
+      "relationalRichness": null,
+      "relationalRichnessReason": "no_discrete_native_relationship_types",
+      "totalIncidentEdgeOccurrences": 484634,
+      "totalInformativeAttributes": 109010
+    },
+    "order70Full": {
+      "averageIncidentEdgesPerNode": 3.280114,
+      "averageInformativeAttributesPerNode": 1.538511,
+      "edges": 350700,
+      "informationDensity": 4.818626,
+      "nodes": 213834,
+      "relationalRichness": 1.699356,
+      "totalIncidentEdgeOccurrences": 701400,
+      "totalInformativeAttributes": 328986
+    },
+    "rules": {
+      "endpointKey": "exact title",
+      "graphRAGAttributes": [
+        "title",
+        "description"
+      ],
+      "incidence": "both endpoints, self-loop once",
+      "nodeKey": "id",
+      "rounding": "six decimals after division"
+    }
+  },
+  "consolidation": {
+    "fileInventoryExcluded": {
+      "byClass": {
+        "AgentBasedModel": {
+          "baseline": 25,
+          "cr": 0.56,
+          "logical": 14,
+          "percent": 44.0,
+          "reduction": 11
+        },
+        "Algorithm": {
+          "baseline": 1321,
+          "cr": 0.592733,
+          "logical": 783,
+          "percent": 40.726722,
+          "reduction": 538
+        },
+        "Aquifer": {
+          "baseline": 46,
+          "cr": 1.0,
+          "logical": 46,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Award": {
+          "baseline": 20,
+          "cr": 1.0,
+          "logical": 20,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Background": {
+          "baseline": 2219,
+          "cr": 1.0,
+          "logical": 2219,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Claim": {
+          "baseline": 3781,
+          "cr": 1.0,
+          "logical": 3781,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Concept": {
+          "baseline": 13014,
+          "cr": 1.0,
+          "logical": 13014,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ConceptualModel": {
+          "baseline": 138,
+          "cr": 0.594203,
+          "logical": 82,
+          "percent": 40.57971,
+          "reduction": 56
+        },
+        "Conclusion": {
+          "baseline": 1101,
+          "cr": 1.0,
+          "logical": 1101,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Contribution": {
+          "baseline": 1293,
+          "cr": 1.0,
+          "logical": 1293,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DataDescription": {
+          "baseline": 10969,
+          "cr": 1.0,
+          "logical": 10969,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DatasetMention": {
+          "baseline": 8646,
+          "cr": 1.0,
+          "logical": 8646,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DatasetResource": {
+          "baseline": 328,
+          "cr": 0.966463,
+          "logical": 317,
+          "percent": 3.353659,
+          "reduction": 11
+        },
+        "Definition": {
+          "baseline": 2722,
+          "cr": 1.0,
+          "logical": 2722,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Dependency": {
+          "baseline": 308,
+          "cr": 1.0,
+          "logical": 308,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Discussion": {
+          "baseline": 3745,
+          "cr": 1.0,
+          "logical": 3745,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DocumentationPage": {
+          "baseline": 242,
+          "cr": 1.0,
+          "logical": 242,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "EvaluationMetric": {
+          "baseline": 9962,
+          "cr": 1.0,
+          "logical": 9962,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "EvidenceSpan": {
+          "baseline": 0,
+          "cr": null,
+          "logical": 0,
+          "percent": null,
+          "reduction": 0
+        },
+        "Example": {
+          "baseline": 230,
+          "cr": 1.0,
+          "logical": 230,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Examples": {
+          "baseline": 537,
+          "cr": 1.0,
+          "logical": 537,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ExecutionEnvironment": {
+          "baseline": 35,
+          "cr": 1.0,
+          "logical": 35,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Experiment": {
+          "baseline": 3565,
+          "cr": 1.0,
+          "logical": 3565,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Finding": {
+          "baseline": 22385,
+          "cr": 1.0,
+          "logical": 22385,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Function": {
+          "baseline": 86,
+          "cr": 1.0,
+          "logical": 86,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "FutureWork": {
+          "baseline": 1470,
+          "cr": 1.0,
+          "logical": 1470,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Gauge": {
+          "baseline": 1123,
+          "cr": 1.0,
+          "logical": 1123,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "HydrologicFeature": {
+          "baseline": 7,
+          "cr": 1.0,
+          "logical": 7,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Hypothesis": {
+          "baseline": 170,
+          "cr": 1.0,
+          "logical": 170,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Identifier": {
+          "baseline": 1199,
+          "cr": 1.0,
+          "logical": 1199,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "License": {
+          "baseline": 41,
+          "cr": 1.0,
+          "logical": 41,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Limitation": {
+          "baseline": 2712,
+          "cr": 1.0,
+          "logical": 2712,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Link": {
+          "baseline": 1767,
+          "cr": 1.0,
+          "logical": 1767,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "MLModel": {
+          "baseline": 2345,
+          "cr": 0.56887,
+          "logical": 1334,
+          "percent": 43.113006,
+          "reduction": 1011
+        },
+        "Measurement": {
+          "baseline": 15,
+          "cr": 1.0,
+          "logical": 15,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Method": {
+          "baseline": 27306,
+          "cr": 1.0,
+          "logical": 27306,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ModelVersion": {
+          "baseline": 8,
+          "cr": 1.0,
+          "logical": 8,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "NamedPlace": {
+          "baseline": 4340,
+          "cr": 1.0,
+          "logical": 4340,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Organization": {
+          "baseline": 4790,
+          "cr": 1.0,
+          "logical": 4790,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Paper": {
+          "baseline": 6786,
+          "cr": 0.998968,
+          "logical": 6779,
+          "percent": 0.103154,
+          "reduction": 7
+        },
+        "Parameter": {
+          "baseline": 7672,
+          "cr": 1.0,
+          "logical": 7672,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Person": {
+          "baseline": 2207,
+          "cr": 1.0,
+          "logical": 2207,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Procedure": {
+          "baseline": 192,
+          "cr": 1.0,
+          "logical": 192,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ProcessBasedModel": {
+          "baseline": 2505,
+          "cr": 0.408383,
+          "logical": 1023,
+          "percent": 59.161677,
+          "reduction": 1482
+        },
+        "RelatedResearch": {
+          "baseline": 6337,
+          "cr": 1.0,
+          "logical": 6337,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Repository": {
+          "baseline": 696,
+          "cr": 0.989943,
+          "logical": 689,
+          "percent": 1.005747,
+          "reduction": 7
+        },
+        "RepositoryPurpose": {
+          "baseline": 6,
+          "cr": 1.0,
+          "logical": 6,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchGoal": {
+          "baseline": 1010,
+          "cr": 1.0,
+          "logical": 1010,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchProblem": {
+          "baseline": 2359,
+          "cr": 1.0,
+          "logical": 2359,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchQuestion": {
+          "baseline": 375,
+          "cr": 1.0,
+          "logical": 375,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchSignificance": {
+          "baseline": 555,
+          "cr": 1.0,
+          "logical": 555,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResourceType": {
+          "baseline": 3,
+          "cr": 1.0,
+          "logical": 3,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "RiverReach": {
+          "baseline": 1646,
+          "cr": 1.0,
+          "logical": 1646,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Section": {
+          "baseline": 1583,
+          "cr": 1.0,
+          "logical": 1583,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "SpatialCoverage": {
+          "baseline": 31,
+          "cr": 1.0,
+          "logical": 31,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "StatisticalModel": {
+          "baseline": 263,
+          "cr": 0.619772,
+          "logical": 163,
+          "percent": 38.022814,
+          "reduction": 100
+        },
+        "Step": {
+          "baseline": 513,
+          "cr": 1.0,
+          "logical": 513,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Subject": {
+          "baseline": 600,
+          "cr": 1.0,
+          "logical": 600,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "TemporalCoverage": {
+          "baseline": 21,
+          "cr": 1.0,
+          "logical": 21,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Theme": {
+          "baseline": 599,
+          "cr": 1.0,
+          "logical": 599,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "TheoreticalBasis": {
+          "baseline": 461,
+          "cr": 1.0,
+          "logical": 461,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Tool": {
+          "baseline": 6101,
+          "cr": 0.431241,
+          "logical": 2631,
+          "percent": 56.875922,
+          "reduction": 3470
+        },
+        "ToolConfiguration": {
+          "baseline": 1,
+          "cr": 1.0,
+          "logical": 1,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "VPU": {
+          "baseline": 32,
+          "cr": 1.0,
+          "logical": 32,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Variable": {
+          "baseline": 20008,
+          "cr": 1.0,
+          "logical": 20008,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Venue": {
+          "baseline": 84,
+          "cr": 1.0,
+          "logical": 84,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "WaterBody": {
+          "baseline": 700,
+          "cr": 1.0,
+          "logical": 700,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Watershed": {
+          "baseline": 1859,
+          "cr": 1.0,
+          "logical": 1859,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Workflow": {
+          "baseline": 123,
+          "cr": 0.95935,
+          "logical": 118,
+          "percent": 4.065041,
+          "reduction": 5
+        }
+      },
+      "globalCR": {
+        "baseline": 199339,
+        "cr": 0.966399,
+        "logical": 192641,
+        "percent": 3.360105,
+        "reduction": 6698
+      },
+      "identity": {
+        "canonicalGroups": 1736,
+        "mappedRepresentatives": 8434,
+        "unmappedRepresentatives": 190905
+      },
+      "pooledCR": {
+        "baseline": 12821,
+        "cr": 0.479526,
+        "logical": 6148,
+        "percent": 52.047422,
+        "reduction": 6673
+      },
+      "populationSharePercent": 6.431757,
+      "reductionSharePercent": 99.626754
+    },
+    "full": {
+      "byClass": {
+        "AgentBasedModel": {
+          "baseline": 25,
+          "cr": 0.56,
+          "logical": 14,
+          "percent": 44.0,
+          "reduction": 11
+        },
+        "Algorithm": {
+          "baseline": 1321,
+          "cr": 0.592733,
+          "logical": 783,
+          "percent": 40.726722,
+          "reduction": 538
+        },
+        "Aquifer": {
+          "baseline": 46,
+          "cr": 1.0,
+          "logical": 46,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Award": {
+          "baseline": 20,
+          "cr": 1.0,
+          "logical": 20,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Background": {
+          "baseline": 2219,
+          "cr": 1.0,
+          "logical": 2219,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Claim": {
+          "baseline": 3781,
+          "cr": 1.0,
+          "logical": 3781,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Concept": {
+          "baseline": 13014,
+          "cr": 1.0,
+          "logical": 13014,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ConceptualModel": {
+          "baseline": 138,
+          "cr": 0.594203,
+          "logical": 82,
+          "percent": 40.57971,
+          "reduction": 56
+        },
+        "Conclusion": {
+          "baseline": 1101,
+          "cr": 1.0,
+          "logical": 1101,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Contribution": {
+          "baseline": 1293,
+          "cr": 1.0,
+          "logical": 1293,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DataDescription": {
+          "baseline": 10969,
+          "cr": 1.0,
+          "logical": 10969,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DatasetFile": {
+          "baseline": 757,
+          "cr": 1.0,
+          "logical": 757,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DatasetMention": {
+          "baseline": 8646,
+          "cr": 1.0,
+          "logical": 8646,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DatasetResource": {
+          "baseline": 328,
+          "cr": 0.966463,
+          "logical": 317,
+          "percent": 3.353659,
+          "reduction": 11
+        },
+        "Definition": {
+          "baseline": 2722,
+          "cr": 1.0,
+          "logical": 2722,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Dependency": {
+          "baseline": 308,
+          "cr": 1.0,
+          "logical": 308,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Discussion": {
+          "baseline": 3745,
+          "cr": 1.0,
+          "logical": 3745,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "DocumentationPage": {
+          "baseline": 242,
+          "cr": 1.0,
+          "logical": 242,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "EvaluationMetric": {
+          "baseline": 9962,
+          "cr": 1.0,
+          "logical": 9962,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "EvidenceSpan": {
+          "baseline": 0,
+          "cr": null,
+          "logical": 0,
+          "percent": null,
+          "reduction": 0
+        },
+        "Example": {
+          "baseline": 230,
+          "cr": 1.0,
+          "logical": 230,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Examples": {
+          "baseline": 537,
+          "cr": 1.0,
+          "logical": 537,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ExecutionEnvironment": {
+          "baseline": 35,
+          "cr": 1.0,
+          "logical": 35,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Experiment": {
+          "baseline": 3565,
+          "cr": 1.0,
+          "logical": 3565,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "File": {
+          "baseline": 11702,
+          "cr": 1.0,
+          "logical": 11702,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Finding": {
+          "baseline": 22385,
+          "cr": 1.0,
+          "logical": 22385,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Function": {
+          "baseline": 86,
+          "cr": 1.0,
+          "logical": 86,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "FutureWork": {
+          "baseline": 1470,
+          "cr": 1.0,
+          "logical": 1470,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Gauge": {
+          "baseline": 1123,
+          "cr": 1.0,
+          "logical": 1123,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "HydrologicFeature": {
+          "baseline": 7,
+          "cr": 1.0,
+          "logical": 7,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Hypothesis": {
+          "baseline": 170,
+          "cr": 1.0,
+          "logical": 170,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Identifier": {
+          "baseline": 1199,
+          "cr": 1.0,
+          "logical": 1199,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "License": {
+          "baseline": 41,
+          "cr": 1.0,
+          "logical": 41,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Limitation": {
+          "baseline": 2712,
+          "cr": 1.0,
+          "logical": 2712,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Link": {
+          "baseline": 1767,
+          "cr": 1.0,
+          "logical": 1767,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "MLModel": {
+          "baseline": 2345,
+          "cr": 0.56887,
+          "logical": 1334,
+          "percent": 43.113006,
+          "reduction": 1011
+        },
+        "Measurement": {
+          "baseline": 15,
+          "cr": 1.0,
+          "logical": 15,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Method": {
+          "baseline": 27306,
+          "cr": 1.0,
+          "logical": 27306,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ModelVersion": {
+          "baseline": 8,
+          "cr": 1.0,
+          "logical": 8,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "NamedPlace": {
+          "baseline": 4340,
+          "cr": 1.0,
+          "logical": 4340,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Organization": {
+          "baseline": 4790,
+          "cr": 1.0,
+          "logical": 4790,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Paper": {
+          "baseline": 6786,
+          "cr": 0.998968,
+          "logical": 6779,
+          "percent": 0.103154,
+          "reduction": 7
+        },
+        "Parameter": {
+          "baseline": 7672,
+          "cr": 1.0,
+          "logical": 7672,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Person": {
+          "baseline": 2207,
+          "cr": 1.0,
+          "logical": 2207,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Procedure": {
+          "baseline": 192,
+          "cr": 1.0,
+          "logical": 192,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ProcessBasedModel": {
+          "baseline": 2505,
+          "cr": 0.408383,
+          "logical": 1023,
+          "percent": 59.161677,
+          "reduction": 1482
+        },
+        "RelatedResearch": {
+          "baseline": 6337,
+          "cr": 1.0,
+          "logical": 6337,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "RepoFile": {
+          "baseline": 242,
+          "cr": 1.0,
+          "logical": 242,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Repository": {
+          "baseline": 696,
+          "cr": 0.989943,
+          "logical": 689,
+          "percent": 1.005747,
+          "reduction": 7
+        },
+        "RepositoryPurpose": {
+          "baseline": 6,
+          "cr": 1.0,
+          "logical": 6,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchGoal": {
+          "baseline": 1010,
+          "cr": 1.0,
+          "logical": 1010,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchProblem": {
+          "baseline": 2359,
+          "cr": 1.0,
+          "logical": 2359,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchQuestion": {
+          "baseline": 375,
+          "cr": 1.0,
+          "logical": 375,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResearchSignificance": {
+          "baseline": 555,
+          "cr": 1.0,
+          "logical": 555,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "ResourceType": {
+          "baseline": 3,
+          "cr": 1.0,
+          "logical": 3,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "RiverReach": {
+          "baseline": 1646,
+          "cr": 1.0,
+          "logical": 1646,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Section": {
+          "baseline": 1583,
+          "cr": 1.0,
+          "logical": 1583,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "SpatialCoverage": {
+          "baseline": 31,
+          "cr": 1.0,
+          "logical": 31,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "StatisticalModel": {
+          "baseline": 263,
+          "cr": 0.619772,
+          "logical": 163,
+          "percent": 38.022814,
+          "reduction": 100
+        },
+        "Step": {
+          "baseline": 513,
+          "cr": 1.0,
+          "logical": 513,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Subject": {
+          "baseline": 600,
+          "cr": 1.0,
+          "logical": 600,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "TemporalCoverage": {
+          "baseline": 21,
+          "cr": 1.0,
+          "logical": 21,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Theme": {
+          "baseline": 599,
+          "cr": 1.0,
+          "logical": 599,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "TheoreticalBasis": {
+          "baseline": 461,
+          "cr": 1.0,
+          "logical": 461,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Tool": {
+          "baseline": 6101,
+          "cr": 0.431241,
+          "logical": 2631,
+          "percent": 56.875922,
+          "reduction": 3470
+        },
+        "ToolConfiguration": {
+          "baseline": 1,
+          "cr": 1.0,
+          "logical": 1,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "VPU": {
+          "baseline": 32,
+          "cr": 1.0,
+          "logical": 32,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Variable": {
+          "baseline": 20008,
+          "cr": 1.0,
+          "logical": 20008,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Venue": {
+          "baseline": 84,
+          "cr": 1.0,
+          "logical": 84,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "WaterBody": {
+          "baseline": 700,
+          "cr": 1.0,
+          "logical": 700,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Watershed": {
+          "baseline": 1859,
+          "cr": 1.0,
+          "logical": 1859,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "Workflow": {
+          "baseline": 123,
+          "cr": 0.95935,
+          "logical": 118,
+          "percent": 4.065041,
+          "reduction": 5
+        }
+      },
+      "globalCR": {
+        "baseline": 212040,
+        "cr": 0.968412,
+        "logical": 205342,
+        "percent": 3.158838,
+        "reduction": 6698
+      },
+      "identity": {
+        "canonicalGroups": 1736,
+        "mappedRepresentatives": 8434,
+        "unmappedRepresentatives": 203606
+      },
+      "pooledCR": {
+        "baseline": 12821,
+        "cr": 0.479526,
+        "logical": 6148,
+        "percent": 52.047422,
+        "reduction": 6673
+      },
+      "populationSharePercent": 6.046501,
+      "reductionSharePercent": 99.626754
+    }
+  },
+  "discovery": [
+    "Tool",
+    "Algorithm",
+    "Workflow",
+    "AgentBasedModel",
+    "ConceptualModel",
+    "MLModel",
+    "ProcessBasedModel",
+    "StatisticalModel"
+  ],
+  "inheritedOrders": [
+    10,
+    20,
+    30,
+    40
+  ],
+  "inputs": {
+    "configs/study2_step17/step17_attribute_policy_v1_1.json": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+    "results/metrics/step17_1/v1.1.0/trajectory.json": "bc77b88e309ccb8eeb272ca5d86a23737ba6696f92263cb385f6db8bb5ebf55d",
+    "results/metrics/step17_3/v1/results.json": "238517efad6aea0b805724700e35630ef2a41b38ff31b09c8b54e7347ac1336e",
+    "src/evaluation/compute_structural_metrics.py": "bc5b09075e2424f96bdec74d32026d67755e1e29f88b2d7b6c60708d1dd864e3",
+    "src/evaluation/recovery_structure.py": "da8cefc210c37233adbcaeec4bae6f3458870017832d55ecb758f07644145a3c",
+    "src/evaluation/step16_order70.py": "18abf39511ecd6075521b547f3ffca72049a69c953b7c6fdf346e6874db3f9e9",
+    "src/evaluation/step17_trajectory.py": "c9b6fe7316e4cec3584475af631bd9eec706d2b5791e6693d56058a89c880daa",
+    "src/evaluation/study2_structural_report.py": "01e06ff21734163e0e39033b7d5083159c9ef3cc01c0f37ecbbc579bd18f0836",
+    "var/study2_step13/order50-extended/v2/snapshot.json": "3ee25c24f2c3ad07a859d5515a892d6ee5de617a67cae49e9c723d36c9ae53b6",
+    "var/study2_step14/alignment-extension/v1/manifest.json": "4c87c3d3d3db56003a2060163d9b973cccfd9ad11b4eefdce22ba6eed41de7a4",
+    "var/study2_step14/deduplicated-alignment/v1/alignment/historical-approvals.jsonl": "cce59ea77cc2b18487d6d89fcd0d118fa406290f16b8a1c51edb04de7d2b069b",
+    "var/study2_step14/deduplicated-alignment/v1/alignment/identity-dispositions.jsonl": "de67baf9eda0cbf1ad66a5cbf49d8dd1d116b434296801029372d30b11af18ab",
+    "var/study2_step14/deduplicated-alignment/v1/alignment/relation-dispositions.jsonl": "949376259df22192712caa343d7ce5c0de3b17b01dc1d4c0965caa3db38065ab",
+    "var/study2_step14/deduplicated-alignment/v1/manifest.json": "cda29232f06164b54939c4d5c51e3cf20bbd2c4c9beb3927ace5350aae77a533",
+    "var/study2_step14/final-alignment/v1/manifest.json": "3c81df6cd3c15ab4a41ba851cf85a3861e863d0936087dc774a4bcd18ca19935",
+    "var/study2_step14/identity-final-extension/v1/manifest.json": "5c28bf53f340aa2a50c281261b7c70cd41639d193acb03fb7bf4b48546a32249",
+    "var/study2_step14/materialized-alignment/v1/manifest.json": "ee99da268cb9fb0dcabdbcd1b76af24012bac4f15642fec45cf6b02c4f9fd422",
+    "var/study2_step14/order55-extended/v1/graph/snapshot.json": "f432d61059015f050c3ca8a78d73e03c9a6fea8c99bcd3bb5636d6013c3719e4",
+    "var/study2_step14/order55-extended/v1/manifest.json": "37718e0ef04a8ca6977eb5a8b50f18749fe8049323c77d742140e616112f7112",
+    "var/study2_step14/order60-extended/v1/groups.jsonl": "cdba97df3a33cc0ad16bec6cf598d139a1d3758c6ea9498d774bbc93962cd14b",
+    "var/study2_step14/order60-extended/v1/manifest.json": "3ff63511e40ac2ab3352fe420818231d82abca5a94b6b7688e55cf90acdd93b6",
+    "var/study2_step14/order60-extended/v1/snapshot.json": "3e9f2077cf8471655169d44c6139a2f3a6ab7b45600d08cc338690b8a328da28",
+    "var/study2_step14/relation-final-extension/v1/manifest.json": "f442cc9f5f399cdb5ed9482358dd8d53f5bf7f2ce91aa963b1431667e3e77f64",
+    "var/study2_step15/assembly-extended/v1/manifest.json": "a7bccf969503406af968a59f35e3337ed3843f81b4fc16dd985bc8903c1d6b82",
+    "var/study2_step15/source-links-extended/v1/manifest.json": "46894b7f3b31dc07a5b64ef9d0d58c0727aa3935728b7868eccf6d8950864a91",
+    "var/study2_step15/source-navigation-extended/v1/manifest.json": "09c4bb2517e80937930e38581e796bef771fc2e73a6ab34fee0919acf814d324",
+    "var/study2_step15/source-navigation-extended/v1/snapshot.json": "01e06e0bc66cba14a8bcca4fab91bca1ea3503ab2251b82358b6d623911ec651"
+  },
+  "observedPairsAffected": 370,
+  "policy": "1.1.0",
+  "stages": {
+    "10": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 3.190476,
+        "averageInformativeAttributesPerNode": 2.584249,
+        "cr": 1.0,
+        "direct": 1411,
+        "edges": 871,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 546,
+          "uniqueCanonicalEntities": 546
+        },
+        "informationDensity": 5.774725,
+        "nodes": 546,
+        "nodesWithAttributes": 545,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.747253,
+        "sourceSha256": "4fbfcb2548f51323e9bfc83a0ea9ffa76bfa8344f9c86c4550efce7373515576",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 1742,
+        "totalInformativeAttributes": 1411,
+        "totalPerNodeDistinctRelationTypes": 954
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 2.498849,
+        "averageInformativeAttributesPerNode": 2.825019,
+        "cr": 1.0,
+        "direct": 3681,
+        "edges": 1628,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 1303,
+          "uniqueCanonicalEntities": 1303
+        },
+        "informationDensity": 5.323868,
+        "nodes": 1303,
+        "nodesWithAttributes": 1302,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.342287,
+        "sourceSha256": "4fbfcb2548f51323e9bfc83a0ea9ffa76bfa8344f9c86c4550efce7373515576",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 3256,
+        "totalInformativeAttributes": 3681,
+        "totalPerNodeDistinctRelationTypes": 1749
+      }
+    },
+    "20": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 2.381773,
+        "averageInformativeAttributesPerNode": 4.152709,
+        "cr": 1.0,
+        "direct": 6744,
+        "edges": 1934,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 1624,
+          "uniqueCanonicalEntities": 1624
+        },
+        "informationDensity": 6.534483,
+        "nodes": 1624,
+        "nodesWithAttributes": 1623,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.394089,
+        "sourceSha256": "57e60ab935fe1041fc80e9aca87feee024a9c28163b00776bf20f90a0bb3154c",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 3868,
+        "totalInformativeAttributes": 6744,
+        "totalPerNodeDistinctRelationTypes": 2264
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 2.044025,
+        "averageInformativeAttributesPerNode": 4.776326,
+        "cr": 1.0,
+        "direct": 67265,
+        "edges": 14393,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 14083,
+          "uniqueCanonicalEntities": 14083
+        },
+        "informationDensity": 6.820351,
+        "nodes": 14083,
+        "nodesWithAttributes": 14082,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.051765,
+        "sourceSha256": "57e60ab935fe1041fc80e9aca87feee024a9c28163b00776bf20f90a0bb3154c",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 28786,
+        "totalInformativeAttributes": 67265,
+        "totalPerNodeDistinctRelationTypes": 14812
+      }
+    },
+    "30": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 2.676145,
+        "averageInformativeAttributesPerNode": 5.705075,
+        "cr": 1.0,
+        "direct": 34510,
+        "edges": 8094,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 6049,
+          "uniqueCanonicalEntities": 6049
+        },
+        "informationDensity": 8.38122,
+        "nodes": 6049,
+        "nodesWithAttributes": 6048,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.400066,
+        "sourceSha256": "5a3230fe1170713cc39a43802fb7970c6af55d1ad1598a3bfc5ccd3c59a4f03b",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 16188,
+        "totalInformativeAttributes": 34510,
+        "totalPerNodeDistinctRelationTypes": 8469
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 2.243947,
+        "averageInformativeAttributesPerNode": 5.158667,
+        "cr": 1.0,
+        "direct": 96725,
+        "edges": 21037,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 18750,
+          "uniqueCanonicalEntities": 18750
+        },
+        "informationDensity": 7.402613,
+        "nodes": 18750,
+        "nodesWithAttributes": 18749,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.15968,
+        "sourceSha256": "5a3230fe1170713cc39a43802fb7970c6af55d1ad1598a3bfc5ccd3c59a4f03b",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 42074,
+        "totalInformativeAttributes": 96725,
+        "totalPerNodeDistinctRelationTypes": 21744
+      }
+    },
+    "40": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 2.529895,
+        "averageInformativeAttributesPerNode": 4.422413,
+        "cr": 1.0,
+        "direct": 69454,
+        "edges": 19866,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 15705,
+          "uniqueCanonicalEntities": 15705
+        },
+        "informationDensity": 6.952308,
+        "nodes": 15705,
+        "nodesWithAttributes": 15704,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.213435,
+        "sourceSha256": "b5e28c5437be2df9a615f2e17c919279dae262515def4f69458bf3547e17e127",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 39732,
+        "totalInformativeAttributes": 69454,
+        "totalPerNodeDistinctRelationTypes": 19057
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 2.310005,
+        "averageInformativeAttributesPerNode": 4.635253,
+        "cr": 1.0,
+        "direct": 131669,
+        "edges": 32809,
+        "historicalConsolidation": {
+          "ratio": 1.0,
+          "totalEntityMentions": 28406,
+          "uniqueCanonicalEntities": 28406
+        },
+        "informationDensity": 6.945258,
+        "nodes": 28406,
+        "nodesWithAttributes": 28405,
+        "nodesWithoutAttributes": 1,
+        "policySha256": "50b99acab17fe8cfcf082b9a540b784e2a4c2d6e93323735782b46fa118cb4c3",
+        "relationalRichness": 1.13821,
+        "sourceSha256": "b5e28c5437be2df9a615f2e17c919279dae262515def4f69458bf3547e17e127",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 65618,
+        "totalInformativeAttributes": 131669,
+        "totalPerNodeDistinctRelationTypes": 32332
+      }
+    },
+    "50": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 3.209856,
+        "averageInformativeAttributesPerNode": 1.306966,
+        "cr": 1.0,
+        "direct": 279428,
+        "edges": 343132,
+        "globalCR": {
+          "baseline": 213799,
+          "cr": 1.0,
+          "logical": 213799,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "informationDensity": 4.516822,
+        "nodes": 213799,
+        "nodesWithAttributes": 213798,
+        "nodesWithoutAttributes": 1,
+        "relationalRichness": 1.658226,
+        "sourceSha256": "3ee25c24f2c3ad07a859d5515a892d6ee5de617a67cae49e9c723d36c9ae53b6",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 686264,
+        "totalInformativeAttributes": 279428,
+        "totalPerNodeDistinctRelationTypes": 354527
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 3.14415,
+        "averageInformativeAttributesPerNode": 1.508358,
+        "cr": 1.0,
+        "direct": 341643,
+        "edges": 356075,
+        "globalCR": {
+          "baseline": 226500,
+          "cr": 1.0,
+          "logical": 226500,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "informationDensity": 4.652508,
+        "nodes": 226500,
+        "nodesWithAttributes": 226499,
+        "nodesWithoutAttributes": 1,
+        "relationalRichness": 1.62385,
+        "sourceSha256": "3ee25c24f2c3ad07a859d5515a892d6ee5de617a67cae49e9c723d36c9ae53b6",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 712150,
+        "totalInformativeAttributes": 341643,
+        "totalPerNodeDistinctRelationTypes": 367802
+      }
+    },
+    "55": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 3.294538,
+        "averageInformativeAttributesPerNode": 1.329233,
+        "cr": 1.0,
+        "direct": 264968,
+        "edges": 328365,
+        "globalCR": {
+          "baseline": 199339,
+          "cr": 1.0,
+          "logical": 199339,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "informationDensity": 4.623772,
+        "nodes": 199339,
+        "nodesWithAttributes": 199338,
+        "nodesWithoutAttributes": 1,
+        "relationalRichness": 1.699677,
+        "sourceSha256": "f432d61059015f050c3ca8a78d73e03c9a6fea8c99bcd3bb5636d6013c3719e4",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 656730,
+        "totalInformativeAttributes": 264968,
+        "totalPerNodeDistinctRelationTypes": 338812
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 3.219279,
+        "averageInformativeAttributesPerNode": 1.543025,
+        "cr": 1.0,
+        "direct": 327183,
+        "edges": 341308,
+        "globalCR": {
+          "baseline": 212040,
+          "cr": 1.0,
+          "logical": 212040,
+          "percent": 0.0,
+          "reduction": 0
+        },
+        "informationDensity": 4.762304,
+        "nodes": 212040,
+        "nodesWithAttributes": 212039,
+        "nodesWithoutAttributes": 1,
+        "relationalRichness": 1.660474,
+        "sourceSha256": "f432d61059015f050c3ca8a78d73e03c9a6fea8c99bcd3bb5636d6013c3719e4",
+        "supplementalPreferredLabel": 0,
+        "totalIncidentEdgeOccurrences": 682616,
+        "totalInformativeAttributes": 327183,
+        "totalPerNodeDistinctRelationTypes": 352087
+      }
+    },
+    "60": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 3.352102,
+        "averageInformativeAttributesPerNode": 1.326435,
+        "cr": 0.966399,
+        "direct": 264968,
+        "edges": 337012,
+        "globalCR": {
+          "baseline": 199339,
+          "cr": 0.966399,
+          "logical": 192641,
+          "percent": 3.360105,
+          "reduction": 6698
+        },
+        "informationDensity": 4.678538,
+        "nodes": 201075,
+        "nodesWithAttributes": 201072,
+        "nodesWithoutAttributes": 3,
+        "relationalRichness": 1.736864,
+        "sourceSha256": "3e9f2077cf8471655169d44c6139a2f3a6ab7b45600d08cc338690b8a328da28",
+        "supplementalPreferredLabel": 1745,
+        "totalIncidentEdgeOccurrences": 674024,
+        "totalInformativeAttributes": 266713,
+        "totalPerNodeDistinctRelationTypes": 349240
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 3.274035,
+        "averageInformativeAttributesPerNode": 1.538657,
+        "cr": 0.968412,
+        "direct": 327183,
+        "edges": 349955,
+        "globalCR": {
+          "baseline": 212040,
+          "cr": 0.968412,
+          "logical": 205342,
+          "percent": 3.158838,
+          "reduction": 6698
+        },
+        "informationDensity": 4.812692,
+        "nodes": 213776,
+        "nodesWithAttributes": 213773,
+        "nodesWithoutAttributes": 3,
+        "relationalRichness": 1.69577,
+        "sourceSha256": "3e9f2077cf8471655169d44c6139a2f3a6ab7b45600d08cc338690b8a328da28",
+        "supplementalPreferredLabel": 1745,
+        "totalIncidentEdgeOccurrences": 699910,
+        "totalInformativeAttributes": 328928,
+        "totalPerNodeDistinctRelationTypes": 362515
+      }
+    },
+    "70": {
+      "fileInventoryExcluded": {
+        "averageIncidentEdgesPerNode": 3.358544,
+        "averageInformativeAttributesPerNode": 1.326341,
+        "cr": 0.966399,
+        "direct": 265026,
+        "edges": 337757,
+        "globalCR": {
+          "baseline": 199339,
+          "cr": 0.966399,
+          "logical": 192641,
+          "percent": 3.360105,
+          "reduction": 6698
+        },
+        "informationDensity": 4.684885,
+        "nodes": 201133,
+        "nodesWithAttributes": 201130,
+        "nodesWithoutAttributes": 3,
+        "relationalRichness": 1.740664,
+        "sourceSha256": "01e06e0bc66cba14a8bcca4fab91bca1ea3503ab2251b82358b6d623911ec651",
+        "supplementalPreferredLabel": 1745,
+        "totalIncidentEdgeOccurrences": 675514,
+        "totalInformativeAttributes": 266771,
+        "totalPerNodeDistinctRelationTypes": 350105
+      },
+      "full": {
+        "averageIncidentEdgesPerNode": 3.280114,
+        "averageInformativeAttributesPerNode": 1.538511,
+        "cr": 0.968412,
+        "direct": 327241,
+        "edges": 350700,
+        "globalCR": {
+          "baseline": 212040,
+          "cr": 0.968412,
+          "logical": 205342,
+          "percent": 3.158838,
+          "reduction": 6698
+        },
+        "informationDensity": 4.818626,
+        "nodes": 213834,
+        "nodesWithAttributes": 213831,
+        "nodesWithoutAttributes": 3,
+        "relationalRichness": 1.699356,
+        "sourceSha256": "01e06e0bc66cba14a8bcca4fab91bca1ea3503ab2251b82358b6d623911ec651",
+        "supplementalPreferredLabel": 1745,
+        "totalIncidentEdgeOccurrences": 701400,
+        "totalInformativeAttributes": 328986,
+        "totalPerNodeDistinctRelationTypes": 363380
+      }
+    }
+  }
+}
